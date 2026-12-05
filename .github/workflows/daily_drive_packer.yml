@@ -4,12 +4,12 @@ on:
   schedule:
     # 每天北京时间 07:20 (UTC 23:20) 自动唤醒云电脑，合并当天 4 集主循环题材并直传 YouTube
     - cron: '20 23 * * *'
-    # 每天北京时间 19:30 (UTC 11:30) 自动唤醒云电脑，打包当天原创热血国漫并直传 YouTube
+    # 每天北京时间 19:30 (UTC 11:30) 自动唤醒云电脑，打包当天 20 分钟原创热血国漫并直传 YouTube
     - cron: '30 11 * * *'
   workflow_dispatch:
     inputs:
       pack_track:
-        description: '打包赛道 (daily=每日4集主循环, anime=每日原创热血国漫)'
+        description: '打包赛道 (daily=每日4集主循环, anime=每日20分钟原创热血国漫)'
         required: true
         default: 'daily'
         type: choice
@@ -50,7 +50,7 @@ jobs:
               if data is not None: headers["Content-Type"] = "application/json"
               if mutating: headers["Idempotency-Key"] = str(uuid.uuid4())
               req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
-              with urllib.request.urlopen(req, timeout=180) as r:
+              with urllib.request.urlopen(req, timeout=600) as r:
                   raw = r.read().decode("utf-8")
                   return r.status, json.loads(raw) if raw.strip() else {}
           _, resp = api_req("GET", "/v1/machines")
@@ -71,8 +71,9 @@ jobs:
               prefix = " ".join(f"{k}={json.dumps(v)}" for k, v in envs.items())
               cmd = (
                   "set -e; cd /data/workspace/frontier-tech-daily-youtube && git pull origin main && "
-                  "pip3 install -q -r requirements.txt && "
-                  f"{prefix} python3 src/pack_from_drive.py && "
+                  "if [ ! -x .venv/bin/python ]; then python3 -m venv .venv; fi && "
+                  ".venv/bin/pip install -q -r requirements.txt && "
+                  f"{prefix} .venv/bin/python src/pack_from_drive.py && "
                   "git add data/ && (git diff --staged --quiet || git commit -m 'chore: packed 4K HQ video from Drive') && git push origin main"
               )
               _, res = api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": cmd}, mutating=True)

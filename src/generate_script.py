@@ -1,14 +1,13 @@
 """
-纯 GitHub Models 高深度播客编剧引擎（优先调用强推理模型 gpt-4.1 / gpt-4o，自动回退 gpt-4.1-mini）
-强化真实双人思辨张力：拒绝念稿腔与复读机，融入反问、通俗比喻、反共识见解与可落地建议。
+纯 GitHub Models 高深度播客编剧引擎（直接复用 GitHub Actions 内置 GITHUB_TOKEN）
+支持 models.github.ai 与 models.inference.ai.azure.com 双端点回退、Markdown JSON 自动清洗与详细日志。
 """
 import os
+import re
 import json
 import time
 import datetime
 import requests
-
-GITHUB_MODELS_URL = "https://models.github.ai/inference/chat/completions"
 
 REPORT_PROMPTS = {
     "daily_ai_github": (
@@ -34,48 +33,74 @@ REPORT_PROMPTS = {
 }
 
 
+def _extract_json(raw_text: str) -> dict:
+    txt = (raw_text or "").strip()
+    if not txt:
+        raise ValueError("Empty content returned by model")
+    # 清理 ```json ... ``` 包裹
+    m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", txt, flags=re.DOTALL)
+    if m:
+        txt = m.group(1).strip()
+    else:
+        first = txt.find("{")
+        last = txt.rfind("}")
+        if first != -1 and last != -1 and last > first:
+            txt = txt[first : last + 1]
+    return json.loads(txt)
+
+
 def _call_github_models(system_prompt: str, user_prompt: str, max_tokens: int = 4096) -> dict:
     token = os.environ["GITHUB_TOKEN"]
     primary_model = os.environ.get("GITHUB_MODEL", "openai/gpt-4.1")
-    candidates = [primary_model, "openai/gpt-4.1-mini", "openai/gpt-4o-mini"]
+    endpoints_and_models = [
+        ("https://models.github.ai/inference/chat/completions", primary_model),
+        ("https://models.github.ai/inference/chat/completions", "openai/gpt-4.1-mini"),
+        ("https://models.github.ai/inference/chat/completions", "openai/gpt-4o-mini"),
+        ("https://models.inference.ai.azure.com/chat/completions", "gpt-4o-mini"),
+    ]
     seen = []
-    for m in candidates:
-        if m not in seen:
-            seen.append(m)
+    for pair in endpoints_and_models:
+        if pair not in seen:
+            seen.append(pair)
 
     last_err = None
-    for model in seen:
-        for attempt in range(3):
+    for url, model in seen:
+        for attempt in range(2):
             try:
+                payload = {
+                    "model": model,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                    "temperature": 0.6,
+                    "max_tokens": max_tokens,
+                }
+                if attempt == 0:
+                    payload["response_format"] = {"type": "json_object"}
                 resp = requests.post(
-                    GITHUB_MODELS_URL,
+                    url,
                     headers={
                         "Authorization": f"Bearer {token}",
                         "Content-Type": "application/json",
-                        "Accept": "application/vnd.github+json",
+                        "Accept": "application/json",
                     },
-                    json={
-                        "model": model,
-                        "messages": [
-                            {"role": "system", "content": system_prompt},
-                            {"role": "user", "content": user_prompt},
-                        ],
-                        "temperature": 0.65,
-                        "max_tokens": max_tokens,
-                        "response_format": {"type": "json_object"},
-                    },
+                    json=payload,
                     timeout=120,
                 )
                 if resp.status_code == 429:
-                    time.sleep(8 * (attempt + 1))
+                    print(f"[WARN] 429 rate-limit on {model}, sleeping...")
+                    time.sleep(10 * (attempt + 1))
                     continue
-                resp.raise_for_status()
-                content = resp.json()["choices"][0]["message"]["content"]
-                return json.loads(content)
+                if resp.status_code >= 400:
+                    raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:260]}")
+                body = resp.json()
+                content = body["choices"][0]["message"]["content"]
+                return _extract_json(content)
             except Exception as e:
                 last_err = e
-                print(f"[WARN] GitHub Models ({model}, attempt {attempt+1}) failed: {e}")
-                time.sleep(3)
+                print(f"[WARN] GitHub Models ({url} | {model}, attempt {attempt+1}) failed: {e}")
+                time.sleep(2)
     raise RuntimeError(f"GitHub Models failed across all candidates: {last_err}")
 
 
@@ -98,7 +123,7 @@ def generate_briefing_plan(
     sys_prompt = (
         "你是顶级中文深度科技播客总编兼脚本导演。你的对话写得像《硅谷101》和《科技早知道》的王牌对谈："
         "口语自然、观点锐利、善用生活化比喻、两位主播有真实追问与观点碰撞，绝不说官话和正确废话。"
-        "你只输出合法 JSON，绝不编造素材外的事实或 URL。"
+        "你必须严格输出合法 JSON 对象，绝不编造素材外的事实或 URL。"
     )
 
     outline_prompt = f"""今天是 {today_str}，本期栏目：【{report_name}】。
@@ -147,7 +172,7 @@ def generate_briefing_plan(
 请专门深度拆解第 {idx}/{len(selected)} 个议题，总口播字数目标约 {chars_per_topic} 中文字。
 写作导演要求（决定播客好不好听的关键）：
 1. 禁止干巴巴念新闻稿！用“抛悬念 → 讲透来龙去脉 → 举生活化比喻 → 互相追问质疑 → 亮出反共识洞察”的节奏。
-2. 两位主播要有真实对话感（例如“等一下，我打断一下”“听起来很猛，但落地有个死穴”“打个比方你就懂了”），严禁互相拍彩虹屁或复读对方的话。
+2. 两位主播要有真实对话感，严禁互相拍彩虹屁或复读对方的话。
 3. 分为两段：
    - dialogue_news（8–12 轮）：细说完整脉络、核心数据、技术原理/各方博弈。
    - dialogue_insight（6–10 轮）：亮出「深度见解」与「可落地实操/避坑建议」。

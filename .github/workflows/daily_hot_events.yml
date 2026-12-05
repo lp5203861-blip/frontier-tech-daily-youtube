@@ -1,0 +1,46 @@
+name: 05 全圈层热门事件每日快报 (YouTube 4K)
+
+on:
+  schedule:
+    # 每天 UTC 09:00 = 北京时间 17:00（东京时间 18:00），确保傍晚 18:00 左右上传完成
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+    inputs:
+      target_minutes:
+        description: '目标时长（分钟，建议 25-40）'
+        required: false
+        default: '30'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg poppler-utils fonts-noto-cjk libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf2.0-0 libcairo2
+          pip install -r requirements.txt
+      - env:
+          REPORT_TYPE: daily_hot_events
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-pro' }}
+          TARGET_MINUTES: ${{ github.event.inputs.target_minutes || '30' }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY_STATUS: ${{ vars.YT_PRIVACY_STATUS || 'private' }}
+        run: python src/pipeline.py
+      - run: |
+          git config user.name "frontier-tech-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/
+          git diff --staged --quiet || git commit -m "chore: publish daily hot events briefing $(date -u +%Y-%m-%d)"
+          git push

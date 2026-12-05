@@ -5,6 +5,7 @@
 - weekday_us_stocks: 美股指数 / 英伟达 NVDA / 半导体与 AI 算力资本开支
 - weekly_macro_policy: 国家宏观政策 / 自动化 / 嵌入式与智能制造扶持动态
 - weekly_reflection: 读取本周 data/archive/ 历史归档做深度复盘与 Top 10
+- daily_hot_events: 全球全圈层热门事件（不限圈子：商业/科技/社会/文娱游戏/国际大事）
 """
 import datetime
 import json
@@ -37,6 +38,14 @@ FEEDS_BY_TYPE = {
         ("Embedded.com", "https://www.embedded.com/feed/"),
         ("Reuters Tech", "https://news.google.com/rss/search?q=China+industrial+automation+OR+embedded+OR+semiconductor+policy&hl=en-US&gl=US&ceid=US:en"),
         ("中文政策与制造趋势", "https://news.google.com/rss/search?q=%E5%B7%A5%E4%BF%A1%E9%83%A8+%E6%99%BA%E8%83%BD%E5%88%B6%E9%80%A0+OR+%E5%B5%8C%E5%85%A5%E5%BC%8F+OR+%E5%B7%A5%E4%B8%9A%E8%87%AA%E5%8A%A8%E5%8C%96+%E6%94%BF%E7%AD%96&hl=zh-CN&gl=CN&ceid=CN:zh-Hans"),
+    ],
+    "daily_hot_events": [
+        ("Google News 中文头条", "https://news.google.com/rss?hl=zh-CN&gl=CN&ceid=CN:zh-Hans"),
+        ("Google News Global Top", "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en"),
+        ("BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml"),
+        ("BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml"),
+        ("IGN Gaming & Culture", "https://feeds.feedburner.com/ign/all"),
+        ("The Verge", "https://www.theverge.com/rss/index.xml"),
     ],
 }
 
@@ -134,13 +143,14 @@ def collect_daily_news(report_type: str = "daily_ai_github", root_dir: Path | No
         if archive:
             print(f"[INFO] Loaded {len(archive)} archived reports for weekly reflection.")
             return archive
-        # 若首周暂无归档，回退抓取本周前沿要点
         report_type = "daily_ai_github"
 
     raw = []
     if report_type == "daily_ai_github":
         raw.extend(_fetch_github_trending(8))
         raw.extend(_fetch_hacker_news(12))
+    elif report_type == "daily_hot_events":
+        raw.extend(_fetch_hacker_news(6))
     raw.extend(_fetch_rss(FEEDS_BY_TYPE.get(report_type, FEEDS_BY_TYPE["daily_ai_github"]), per_feed=6))
 
     seen = set()

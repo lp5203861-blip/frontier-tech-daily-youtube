@@ -1,7 +1,7 @@
 """
 使用 Gemini API 按报告类型（report_type）生成：
 1) 结构化黑科技视觉分镜 JSON（每条含“核心事实页 + Gemini 深度见解与实战建议页”）
-2) 双人深度对话播客逐字稿（陆远 & 苏晴）
+2) 双人深度对话播客逐字稿（每句自带中文 text + 地道英文 en 双语字幕）
 """
 import os
 import json
@@ -64,7 +64,7 @@ def generate_briefing_plan(
    - 环节 A（news）：讲清一手事实、底层原理、关键数字与出处。
    - 环节 B（insight）：必须明确给出「Gemini 深度见解」与「可落地实操建议」，直指盲点与风险，拒绝正确废话。
 3. 严禁编造素材里没有的事实、数字或链接；所有 source_url 必须原样来自下方素材（若素材为归档周复盘则填原条目链接或留空）。
-4. 口播稿自然流畅，不要使用 Markdown 符号、星号或括号动作提示。
+4. 双语字幕硬要求：每条对话 turn 必须拆成适中长度（每句 18–38 个中文字，方便单行显示），并同时提供自然地道的英文翻译字段 "en"；不要使用 Markdown 符号、星号或括号动作提示。
 
 请严格输出以下 JSON 结构：
 {{
@@ -74,8 +74,8 @@ def generate_briefing_plan(
   "episode_title": "18字以内的主标题（不含日期）",
   "episode_subtitle": "一句30字以内的副标题概括本期核心主题",
   "intro_dialogue": [
-    {{"speaker": "陆远", "text": "..."}},
-    {{"speaker": "苏晴", "text": "..."}}
+    {{"speaker": "陆远", "text": "中文台词", "en": "English subtitle"}},
+    {{"speaker": "苏晴", "text": "中文台词", "en": "English subtitle"}}
   ],
   "topics": [
     {{
@@ -106,18 +106,18 @@ def generate_briefing_plan(
         {{"title": "4-10字建议标题", "body": "45字以内实操建议"}}
       ],
       "dialogue_news": [
-        {{"speaker": "苏晴", "text": "..."}},
-        {{"speaker": "陆远", "text": "..."}}
+        {{"speaker": "苏晴", "text": "中文台词", "en": "English subtitle"}},
+        {{"speaker": "陆远", "text": "中文台词", "en": "English subtitle"}}
       ],
       "dialogue_insight": [
-        {{"speaker": "陆远", "text": "..."}},
-        {{"speaker": "苏晴", "text": "..."}}
+        {{"speaker": "陆远", "text": "中文台词", "en": "English subtitle"}},
+        {{"speaker": "苏晴", "text": "中文台词", "en": "English subtitle"}}
       ]
     }}
   ],
   "outro_dialogue": [
-    {{"speaker": "苏晴", "text": "..."}},
-    {{"speaker": "陆远", "text": "..."}}
+    {{"speaker": "苏晴", "text": "中文台词", "en": "English subtitle"}},
+    {{"speaker": "陆远", "text": "中文台词", "en": "English subtitle"}}
   ]
 }}
 
@@ -134,5 +134,5 @@ def generate_briefing_plan(
         ),
     )
     plan = json.loads(response.text)
-    print(f"[INFO] [{report_type}] Generated plan: {plan.get('episode_title')} ({len(plan.get('topics', []))} topics)")
+    print(f"[INFO] [{report_type}] Generated bilingual plan: {plan.get('episode_title')} ({len(plan.get('topics', []))} topics)")
     return plan

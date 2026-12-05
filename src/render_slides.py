@@ -1,6 +1,6 @@
 """
-黑科技极简风 1920x1080 视觉卡片渲染器（WeasyPrint + Poppler）
-每个议题自动渲染 2 页：新闻核心数据页（青蓝） + Gemini 见解与实战建议页（琥珀金）
+黑科技极简风 原生 4K (3840x2160) 视觉卡片渲染器（WeasyPrint 矢量 PDF + Poppler 192 DPI）
+底部预留充足安全区，给双语字幕 + 实时音频波形 + 进度条互不遮挡。
 """
 import html
 import subprocess
@@ -18,7 +18,7 @@ html, body {
 }
 .canvas {
   position: relative; width: 1920px; height: 1080px;
-  padding: 58px 92px 136px 92px;
+  padding: 50px 92px 210px 92px;
   background-color: #070A0F;
   background-image:
     radial-gradient(circle at 82% 16%, rgba(56, 189, 248, 0.11) 0%, rgba(7, 10, 15, 0) 44%),
@@ -35,35 +35,35 @@ html, body {
 }
 .topbar {
   display: flex; justify-content: space-between; align-items: center;
-  padding-bottom: 22px; border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  padding-bottom: 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.09);
 }
 .brand {
   display: flex; align-items: center;
   font-family: "Noto Sans Mono CJK SC", monospace;
-  font-size: 20px; letter-spacing: 2px; color: #94A3B8;
+  font-size: 19px; letter-spacing: 2px; color: #94A3B8;
 }
 .brand-dot {
   display: inline-block; width: 10px; height: 10px; border-radius: 2px;
   background: #38BDF8; margin-right: 14px;
 }
 .insight-theme .brand-dot { background: #F59E0B; }
-.meta-right { font-family: "Noto Sans Mono CJK SC", monospace; font-size: 20px; color: #64748B; }
-.meta-right span { margin-left: 26px; }
-.meta-right strong { color: #CBD5E1; font-weight: 600; margin-left: 26px; }
-.main { margin-top: 46px; }
+.meta-right { font-family: "Noto Sans Mono CJK SC", monospace; font-size: 19px; color: #64748B; }
+.meta-right span { margin-left: 24px; }
+.meta-right strong { color: #CBD5E1; font-weight: 600; margin-left: 24px; }
+.main { margin-top: 34px; }
 .kicker {
   font-family: "Noto Sans Mono CJK SC", monospace;
-  font-size: 22px; letter-spacing: 2px; color: #38BDF8; margin-bottom: 18px;
+  font-size: 20px; letter-spacing: 2px; color: #38BDF8; margin-bottom: 14px;
 }
 .insight-theme .kicker { color: #F59E0B; }
 .kicker-line {
-  display: inline-block; width: 34px; height: 2px; background: #38BDF8;
-  vertical-align: middle; margin-right: 14px;
+  display: inline-block; width: 32px; height: 2px; background: #38BDF8;
+  vertical-align: middle; margin-right: 12px;
 }
 .insight-theme .kicker-line { background: #F59E0B; }
-h1 { font-size: 70px; line-height: 1.18; font-weight: 700; color: #F8FAFC; }
-h2 { font-size: 50px; line-height: 1.22; font-weight: 700; color: #F8FAFC; margin-bottom: 32px; }
-.subtitle { font-size: 28px; line-height: 1.55; color: #94A3B8; max-width: 1380px; margin-top: 22px; }
+h1 { font-size: 66px; line-height: 1.18; font-weight: 700; color: #F8FAFC; }
+h2 { font-size: 46px; line-height: 1.22; font-weight: 700; color: #F8FAFC; margin-bottom: 26px; }
+.subtitle { font-size: 26px; line-height: 1.5; color: #94A3B8; max-width: 1380px; margin-top: 18px; }
 .row-2 { display: flex; justify-content: space-between; align-items: stretch; }
 .col-left-narrow { width: 41%; }
 .col-right-wide { width: 56%; }
@@ -71,49 +71,49 @@ h2 { font-size: 50px; line-height: 1.22; font-weight: 700; color: #F8FAFC; margi
 .panel {
   background: rgba(15, 21, 32, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px; padding: 38px 42px;
+  border-radius: 16px; padding: 32px 38px;
 }
 .panel-accent {
   background: rgba(18, 22, 31, 0.92);
   border: 1px solid rgba(245, 158, 11, 0.35);
-  border-radius: 16px; padding: 38px 42px;
+  border-radius: 16px; padding: 32px 38px;
 }
 .big-metric {
   font-family: "Noto Sans Mono CJK SC", monospace;
-  font-size: 112px; font-weight: 700; line-height: 1.04; color: #38BDF8;
+  font-size: 104px; font-weight: 700; line-height: 1.04; color: #38BDF8;
 }
-.big-metric-label { font-size: 25px; color: #E2E8F0; margin-top: 14px; font-weight: 600; }
-.big-metric-sub { font-size: 20px; color: #64748B; margin-top: 8px; }
+.big-metric-label { font-size: 24px; color: #E2E8F0; margin-top: 12px; font-weight: 600; }
+.big-metric-sub { font-size: 19px; color: #64748B; margin-top: 6px; }
 .stat-row {
   display: flex; justify-content: space-between;
-  margin-top: 32px; padding-top: 26px; border-top: 1px solid rgba(255, 255, 255, 0.09);
+  margin-top: 26px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.09);
 }
 .stat-box { width: 48%; }
-.stat-val { font-family: "Noto Sans Mono CJK SC", monospace; font-size: 34px; font-weight: 700; color: #F8FAFC; }
-.stat-lbl { font-size: 18px; color: #94A3B8; margin-top: 6px; }
+.stat-val { font-family: "Noto Sans Mono CJK SC", monospace; font-size: 32px; font-weight: 700; color: #F8FAFC; }
+.stat-lbl { font-size: 17px; color: #94A3B8; margin-top: 5px; }
 .bullet-item {
-  display: flex; align-items: flex-start; margin-bottom: 24px;
-  font-size: 25px; line-height: 1.52; color: #E2E8F0;
+  display: flex; align-items: flex-start; margin-bottom: 20px;
+  font-size: 24px; line-height: 1.48; color: #E2E8F0;
 }
 .bullet-item:last-child { margin-bottom: 0; }
 .bullet-num {
-  font-family: "Noto Sans Mono CJK SC", monospace; font-size: 20px; font-weight: 700;
-  color: #38BDF8; width: 42px; flex-shrink: 0; padding-top: 5px;
+  font-family: "Noto Sans Mono CJK SC", monospace; font-size: 19px; font-weight: 700;
+  color: #38BDF8; width: 40px; flex-shrink: 0; padding-top: 4px;
 }
 .insight-num { color: #F59E0B; }
 .bullet-text strong { color: #FFFFFF; font-weight: 700; }
-.agenda-grid { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 40px; }
+.agenda-grid { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 30px; }
 .agenda-card {
   width: 48.8%; background: rgba(15, 21, 32, 0.86);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px; padding: 22px 28px; margin-bottom: 20px;
+  border-radius: 14px; padding: 18px 26px; margin-bottom: 16px;
 }
-.agenda-idx { font-family: "Noto Sans Mono CJK SC", monospace; font-size: 17px; color: #38BDF8; margin-bottom: 8px; }
-.agenda-title { font-size: 26px; font-weight: 700; color: #F8FAFC; }
+.agenda-idx { font-family: "Noto Sans Mono CJK SC", monospace; font-size: 16px; color: #38BDF8; margin-bottom: 6px; }
+.agenda-title { font-size: 24px; font-weight: 700; color: #F8FAFC; }
 .footer-progress {
-  position: absolute; left: 92px; right: 92px; bottom: 34px;
+  position: absolute; left: 92px; right: 92px; bottom: 26px;
   display: flex; justify-content: space-between; align-items: center;
-  font-family: "Noto Sans Mono CJK SC", monospace; font-size: 18px; color: #64748B;
+  font-family: "Noto Sans Mono CJK SC", monospace; font-size: 17px; color: #64748B;
 }
 .progress-track { width: 520px; height: 4px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; overflow: hidden; }
 .progress-fill { height: 100%; background: #38BDF8; }
@@ -131,26 +131,26 @@ def _wrap_page(idx: int, total: int, date_str: str, label: str, body: str, sourc
     return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><style>{COMMON_CSS}</style></head>
 <body><div class="{cls}">
   <div class="topbar">
-    <div class="brand"><span class="brand-dot"></span><span>FRONTIER TECH DAILY // 前沿科技日报</span></div>
+    <div class="brand"><span class="brand-dot"></span><span>FRONTIER TECH DAILY // 4K UHD BRIEFING</span></div>
     <div class="meta-right"><span>{_esc(date_str)}</span><strong>{_esc(label)}</strong><span>{idx:02d} / {total:02d}</span></div>
   </div>
   <div class="main">{body}</div>
   <div class="footer-progress">
     <span>{_esc(source_note)}</span>
     <div class="progress-track"><div class="progress-fill" style="width:{pct}%"></div></div>
-    <span>DUAL-HOST AI BRIEFING</span>
+    <span>4K · BILINGUAL · DUAL-HOST</span>
   </div>
 </div></body></html>"""
 
 
 def render_all_slides(plan: dict, out_dir: Path) -> list[Path]:
+    """原生 192 DPI 矢量光栅化输出 3840x2160 真 4K PNG"""
     out_dir.mkdir(parents=True, exist_ok=True)
     date_str = plan.get("date", "")
     topics = plan.get("topics", [])
     total = 2 + len(topics) * 2
     pages_html = []
 
-    # 1. Cover
     agenda_cards = "".join(
         f'<div class="agenda-card"><div class="agenda-idx">TOPIC {i:02d} // {_esc(t.get("category"))}</div>'
         f'<div class="agenda-title">{_esc(t.get("short_title"))}</div></div>'
@@ -158,14 +158,13 @@ def render_all_slides(plan: dict, out_dir: Path) -> list[Path]:
     )
     pages_html.append(_wrap_page(
         1, total, date_str, "OVERVIEW",
-        f'<div class="kicker"><span class="kicker-line"></span>ISSUE {_esc(date_str)} · 双人深度前沿日报</div>'
+        f'<div class="kicker"><span class="kicker-line"></span>{_esc(plan.get("report_name", "前沿科技日报"))} · {_esc(date_str)}</div>'
         f'<h1>{_esc(plan.get("episode_title"))}</h1>'
         f'<p class="subtitle">{_esc(plan.get("episode_subtitle"))}</p>'
         f'<div class="agenda-grid">{agenda_cards}</div>',
         "HOSTS: 陆远 & 苏晴 · 每则动态附 GEMINI 见解与建议",
     ))
 
-    # 2. Topic slides (News + Insight pair)
     slide_idx = 2
     for t_idx, t in enumerate(topics, 1):
         sub_stats_html = "".join(
@@ -211,21 +210,20 @@ def render_all_slides(plan: dict, out_dir: Path) -> list[Path]:
             f'<div class="kicker"><span class="kicker-line"></span>GEMINI 见解与实战建议 // TOPIC {t_idx:02d}</div>'
             f'<h2>{_esc(t.get("insight_headline"))}</h2>'
             f'<div class="row-2">'
-            f'  <div class="panel-accent col-half"><div class="kicker" style="margin-bottom:20px;">核心见解</div>{insights_html}</div>'
-            f'  <div class="panel col-half"><div class="kicker" style="color:#38BDF8;margin-bottom:20px;">给开发者的实操建议</div>{advice_html}</div>'
+            f'  <div class="panel-accent col-half"><div class="kicker" style="margin-bottom:16px;">核心见解</div>{insights_html}</div>'
+            f'  <div class="panel col-half"><div class="kicker" style="color:#38BDF8;margin-bottom:16px;">给开发者的实操建议</div>{advice_html}</div>'
             f'</div>',
             f'GEMINI ANALYSIS & ACTIONABLE ADVICE // TOPIC {t_idx:02d}',
             insight=True,
         ))
         slide_idx += 1
 
-    # 3. Outro
     pages_html.append(_wrap_page(
         total, total, date_str, "WRAP UP",
-        f'<div class="kicker"><span class="kicker-line"></span>DAILY BRIEFING COMPLETE // {_esc(date_str)}</div>'
-        f'<h1>今日前沿科技日报播报完毕</h1>'
-        f'<p class="subtitle">完整原文链接、论文地址与章节跳转已附在视频简介区。明天早上 08:00，同一时间继续跟踪最硬核的技术前沿。</p>',
-        "AUTOMATED BY GITHUB ACTIONS + GEMINI + YOUTUBE",
+        f'<div class="kicker"><span class="kicker-line"></span>BRIEFING COMPLETE // {_esc(date_str)}</div>'
+        f'<h1>本期深度视频讲解播报完毕</h1>'
+        f'<p class="subtitle">完整原文链接、论文地址与章节跳转已附在视频简介区。下期准时再见。</p>',
+        "AUTOMATED BY GITHUB ACTIONS + GEMINI + YOUTUBE 4K",
     ))
 
     png_paths = []
@@ -234,10 +232,11 @@ def render_all_slides(plan: dict, out_dir: Path) -> list[Path]:
         prefix = out_dir / f"slide_{i:02d}"
         png_p = out_dir / f"slide_{i:02d}.png"
         weasyprint.HTML(string=html_str).write_pdf(str(pdf_p))
-        subprocess.run(["pdftoppm", "-png", "-r", "96", "-singlefile", str(pdf_p), str(prefix)], check=True)
+        # 192 DPI = 原生 3840x2160 真 4K 矢量渲染
+        subprocess.run(["pdftoppm", "-png", "-r", "192", "-singlefile", str(pdf_p), str(prefix)], check=True)
         im = Image.open(png_p)
-        if im.size != (1920, 1080):
-            im.resize((1920, 1080), Image.Resampling.LANCZOS).save(png_p)
+        if im.size != (3840, 2160):
+            im.resize((3840, 2160), Image.Resampling.LANCZOS).save(png_p)
         png_paths.append(png_p)
-        print(f"[SLIDE] Rendered {png_p.name}")
+        print(f"[SLIDE 4K] Rendered {png_p.name} ({Image.open(png_p).size})")
     return png_paths

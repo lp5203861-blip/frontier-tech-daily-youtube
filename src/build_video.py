@@ -1,8 +1,8 @@
 """
-1080p 视频合成模块（FFmpeg）
-支持 30-60 分钟长片高速编码：按页分段生成视频流并拼接，叠加底部青蓝色实时音频波形，
-同时输出 YouTube 章节时间戳（00:00 格式）。
+4K UHD (3840x2160) 视频合成模块（FFmpeg）
+集成：原生 4K 黑科技视觉页 + 底部实时青蓝音频波形 + 烧录中英双语 ASS 字幕 + 自动闪避 BGM 音轨
 """
+import os
 import subprocess
 from pathlib import Path
 
@@ -25,7 +25,7 @@ def build_chapters(plan: dict, slide_durations: list[float]) -> list[tuple[str, 
         chapters.append((_fmt_ts(t), f"{i:02d} 见解与建议｜{topic.get('short_title', '')}"))
         t += slide_durations[idx]
         idx += 1
-    chapters.append((_fmt_ts(t), "今日总结与预告"))
+    chapters.append((_fmt_ts(t), "本期总结与预告"))
     return chapters
 
 
@@ -33,39 +33,48 @@ def compose_video(
     slide_pngs: list[Path],
     slide_durations: list[float],
     master_wav: Path,
+    subtitles_ass: Path,
     out_mp4: Path,
     work_dir: Path,
 ) -> Path:
     """
-    采用 concat demuxer 拼接静止帧（内存极低、60 分钟在 2 核 CPU 上仅需约 5 分钟）
-    并叠加底部实时音频波形，输出 1080p H.264 MP4。
+    4K (3840x2160) 高效编码：12fps 兼顾丝滑动态波形与 GitHub Actions 2核 CPU 渲染速度，
+    同时硬烧录 4K 矢量中英双语字幕（字迹与画面同级锐利）。
     """
+    fps = int(os.environ.get("VIDEO_FPS", "12"))
     vlist = work_dir / "slides_concat.txt"
     lines = []
     for p, dur in zip(slide_pngs, slide_durations):
         lines.append(f"file '{p.resolve()}'")
         lines.append(f"duration {dur:.3f}")
-    # FFmpeg concat demuxer 要求最后一张图重复一次以保留时长
     lines.append(f"file '{slide_pngs[-1].resolve()}'")
     vlist.write_text("\n".join(lines), encoding="utf-8")
+
+    ass_escaped = (
+        str(subtitles_ass.resolve())
+        .replace("\\", "/")
+        .replace(":", "\\:")
+        .replace("'", "\\'")
+    )
 
     cmd = [
         "ffmpeg", "-y",
         "-f", "concat", "-safe", "0", "-i", str(vlist),
         "-i", str(master_wav),
         "-filter_complex",
-        "[0:v]fps=20,format=yuv420p,setsar=1[bg];"
-        "[1:a]showwaves=s=1736x64:mode=cline:rate=20:colors=0x38BDF8@0.85,format=rgba[wave];"
-        "[bg][wave]overlay=x=92:y=924:shortest=1,format=yuv420p[vout]",
+        f"[0:v]fps={fps},format=yuv420p,setsar=1[bg];"
+        f"[1:a]showwaves=s=3472x76:mode=cline:rate={fps}:colors=0x38BDF8@0.85,format=rgba[wave];"
+        f"[bg][wave]overlay=x=184:y=1984:shortest=1[with_wave];"
+        f"[with_wave]ass=filename='{ass_escaped}',format=yuv420p[vout]",
         "-map", "[vout]",
         "-map", "1:a",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-        "-c:a", "aac", "-b:a", "128k",
+        "-c:a", "aac", "-b:a", "192k",
         "-movflags", "+faststart",
         "-shortest",
         str(out_mp4),
     ]
     subprocess.run(cmd, check=True)
     size_mb = out_mp4.stat().st_size / (1024 * 1024)
-    print(f"[VIDEO] Built {out_mp4.name} ({size_mb:.1f} MB)")
+    print(f"[VIDEO 4K] Built {out_mp4.name} (3840x2160, {size_mb:.1f} MB)")
     return out_mp4

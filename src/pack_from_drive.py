@@ -3,6 +3,8 @@
 从 Google Drive 的 `daily-video-inbox` 目录拉取 Gemini 当天生成的分集素材：
 - daily 赛道：合并 1–4 集（~28 分钟）+ 科技氛围三层 BGM + 4K 30fps CRF 17；
 - anime 赛道：合并上/中/下 3 篇（~21 分钟）+ 专属国风热血史诗 BGM + 4K 30fps CRF 17；
+优先使用 Gemini 原生双人自然对话音频（NotebookLM 同源真人感），自动按字符权重对齐
+每一页 4K 画面与中英双语 ASS 字幕；仅在缺失外置音频时回退到 edge-tts。
 """
 import os
 import io
@@ -63,14 +65,74 @@ def _probe_duration(p: Path) -> float:
     return float(out)
 
 
+def _collect_slide_turns(plan: dict) -> list[list[dict]]:
+    """按 render_all_slides 的页面顺序提取每一页的对话台词列表。"""
+    segments = [plan.get("intro_dialogue", [])]
+    for t in plan.get("topics", []):
+        segments.append(t.get("dialogue_news", []))
+        segments.append(t.get("dialogue_insight", []))
+    segments.append(plan.get("outro_dialogue", []))
+    return segments
+
+
+def _align_subtitles_and_slides(
+    merged_plan: dict, wav_durs: list[float], chime_sec: float = 0.45
+) -> tuple[list[float], list[dict]]:
+    """
+    将外置高质量人声音频与所有 4K 幻灯片及双语字幕精确对齐：
+    - 若外置音频段数与页面数一致，每页精准对应各自音频时长；
+    - 否则按每页台词字数权重把总音频时长平滑分配给各页，再按单句字数权重生成每条中英字幕起止时间。
+    """
+    slide_turns = _collect_slide_turns(merged_plan)
+    n_slides = len(slide_turns)
+    total_audio = sum(wav_durs) + chime_sec * max(len(wav_durs) - 1, 0)
+
+    if len(wav_durs) == n_slides:
+        slide_durs = [
+            d + (chime_sec if i < n_slides - 1 else 0.0)
+            for i, d in enumerate(wav_durs)
+        ]
+    else:
+        weights = [
+            max(sum(len(turn.get("text", "").strip()) for turn in turns), 12)
+            for turns in slide_turns
+        ]
+        total_w = sum(weights)
+        slide_durs = [total_audio * (w / total_w) for w in weights]
+
+    sub_events: list[dict] = []
+    cursor = 0.0
+    for s_idx, (turns, s_dur) in enumerate(zip(slide_turns, slide_durs)):
+        valid_turns = [t for t in turns if t.get("text", "").strip()]
+        if not valid_turns:
+            cursor += s_dur
+            continue
+        speak_dur = max(s_dur - (chime_sec if s_idx < n_slides - 1 else 0.0), 1.0)
+        t_weights = [max(len(t["text"].strip()), 4) for t in valid_turns]
+        t_total = sum(t_weights)
+        local_cur = cursor
+        for t, tw in zip(valid_turns, t_weights):
+            d = speak_dur * (tw / t_total)
+            sub_events.append({
+                "start": local_cur,
+                "end": max(local_cur + d - 0.08, local_cur + 0.3),
+                "speaker": t.get("speaker", "陆远"),
+                "zh": t["text"].strip(),
+                "en": t.get("en", "").strip(),
+            })
+            local_cur += d
+        cursor += s_dur
+
+    return slide_durs, sub_events
+
+
 def _merge_plans_and_audio(ep_dirs: list[Path], work_dir: Path) -> tuple[dict, Path, list[float], Path]:
     from tts_engine import write_bilingual_ass, synthesize_all_segments
 
     merged_plan = None
     all_topics = []
     audio_segments = []
-    slide_durs = []
-    sub_events = []
+    wav_durs = []
 
     chime_wav = work_dir / "chime_045s.wav"
     generate_transition_chime(chime_wav, sr=48000)
@@ -83,34 +145,40 @@ def _merge_plans_and_audio(ep_dirs: list[Path], work_dir: Path) -> tuple[dict, P
         all_topics.extend(plan.get("topics", []))
 
         ep_stem = ep_file.stem.replace("_plan", "")
-        wav_candidates = sorted(ep_file.parent.glob(f"{ep_stem}*.wav"))
-        if wav_candidates:
-            for w in wav_candidates:
-                norm_w = work_dir / f"ep{ep_idx}_{w.name}"
-                subprocess.run([
-                    "ffmpeg", "-y", "-i", str(w),
-                    "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(norm_w),
-                ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                d = _probe_duration(norm_w)
-                audio_segments.append(norm_w)
-                slide_durs.append(d + 0.45)
+        wav_candidates = sorted(
+            list(ep_file.parent.glob(f"{ep_stem}*.wav"))
+            + list(ep_file.parent.glob(f"{ep_stem}*.mp3"))
+        )
+        for w_idx, w in enumerate(wav_candidates, 1):
+            norm_w = work_dir / f"ep{ep_idx:02d}_w{w_idx:02d}_{w.stem}.wav"
+            subprocess.run([
+                "ffmpeg", "-y", "-i", str(w),
+                "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(norm_w),
+            ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            d = _probe_duration(norm_w)
+            if audio_segments:
                 audio_segments.append(chime_wav)
+            audio_segments.append(norm_w)
+            wav_durs.append(d)
 
     merged_plan["topics"] = all_topics
 
     if not audio_segments:
+        print("[TTS] No external native WAV found in Drive inbox; falling back to edge-tts.")
         voice_wav, slide_durs, sub_ass = synthesize_all_segments(merged_plan, work_dir)
         return merged_plan, voice_wav, slide_durs, sub_ass
 
+    print(f"[TTS] Using {len(wav_durs)} external natural-voice audio file(s) (total {sum(wav_durs)/60:.1f} min)!")
     concat_txt = work_dir / "ext_audio_concat.txt"
     concat_txt.write_text("\n".join(f"file '{p.resolve()}'" for p in audio_segments), encoding="utf-8")
     voice_wav = work_dir / "ext_voice_48k.wav"
     subprocess.run([
         "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_txt),
-        "-af", "highpass=f=85,loudnorm=I=-16:TP=-1.5:LRA=11",
+        "-af", "highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=11",
         "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(voice_wav),
     ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
+    slide_durs, sub_events = _align_subtitles_and_slides(merged_plan, wav_durs, chime_sec=0.45)
     sub_ass = work_dir / "subtitles.ass"
     write_bilingual_ass(sub_events, sub_ass)
     return merged_plan, voice_wav, slide_durs, sub_ass
@@ -178,7 +246,7 @@ def main():
         q=f"'{target_folder}' in parents and trashed=false",
         fields="files(id, name, mimeType)",
         orderBy="name",
-        pageSize=50,
+        pageSize=100,
     ).execute()
     files = res.get("files", [])
     plan_files = [f for f in files if f["name"].endswith("_plan.json") and (track in f["name"] or date_tag in f["name"] or target_folder != root_folder)]

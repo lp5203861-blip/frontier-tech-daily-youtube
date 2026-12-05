@@ -2,7 +2,6 @@ name: 05 全圈层热门事件每日快报 (YouTube 4K)
 
 on:
   schedule:
-    # 每天 UTC 09:00 = 北京时间 17:00（东京时间 18:00），确保傍晚 18:00 左右上传完成
     - cron: '0 9 * * *'
   workflow_dispatch:
     inputs:
@@ -13,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  models: read
 
 jobs:
   build-and-upload:
@@ -30,8 +30,8 @@ jobs:
           pip install -r requirements.txt
       - env:
           REPORT_TYPE: daily_hot_events
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-pro' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_MODEL: ${{ vars.GITHUB_MODEL || 'openai/gpt-4.1-mini' }}
           TARGET_MINUTES: ${{ github.event.inputs.target_minutes || '30' }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}

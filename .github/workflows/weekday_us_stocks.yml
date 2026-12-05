@@ -1,8 +1,7 @@
-name: 02 美股指数与英伟达每日观察 (YouTube)
+name: 02 美股指数与英伟达每日观察 (YouTube 4K)
 
 on:
   schedule:
-    # 交易日（周一至周五）UTC 23:15 = 北京时间 07:15（确保 08:30 前上传完成）
     - cron: '15 23 * * 1-5'
   workflow_dispatch:
     inputs:
@@ -13,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  models: read
 
 jobs:
   build-and-upload:
@@ -30,8 +30,8 @@ jobs:
           pip install -r requirements.txt
       - env:
           REPORT_TYPE: weekday_us_stocks
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-pro' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_MODEL: ${{ vars.GITHUB_MODEL || 'openai/gpt-4.1-mini' }}
           TARGET_MINUTES: ${{ github.event.inputs.target_minutes || '20' }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}

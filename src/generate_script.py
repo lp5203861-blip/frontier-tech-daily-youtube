@@ -1,13 +1,15 @@
 """
-使用 Gemini API 按报告类型（report_type）生成：
-1) 结构化黑科技视觉分镜 JSON（每条含“核心事实页 + Gemini 深度见解与实战建议页”）
-2) 双人深度对话播客逐字稿（每句自带中文 text + 地道英文 en 双语字幕）
+纯 GitHub Models 零额外密钥编剧引擎（直接复用 GitHub Actions 内置 GITHUB_TOKEN）
+采用“1 次选题总纲 + 逐议题深度拆解”分段生成策略，轻松突破单次输出长度限制，
+稳定产出 20–60 分钟双人深度对谈 + 每条附见解与建议 + 中英双语字幕 JSON。
 """
 import os
 import json
+import time
 import datetime
-from google import genai
-from google.genai import types
+import requests
+
+GITHUB_MODELS_URL = "https://models.github.ai/inference/chat/completions"
 
 REPORT_PROMPTS = {
     "daily_ai_github": (
@@ -28,9 +30,54 @@ REPORT_PROMPTS = {
     ),
     "daily_hot_events": (
         "全圈层热门事件每日快报",
-        "不限圈子（横跨国际大事、商业财经、科技数码、影视游戏文娱、社会热点与科学破圈事件），精选过去 24 小时最受关注的 5–6 件热门事件。硬要求：拒绝一句话念标题，每一件都要细说！讲清事件起因与完整时间线、各方核心争议与利益博弈、背后的深层逻辑；随后必须给出 Gemini 独到见解与给普通人/从业者的现实启发或避坑建议。",
+        "不限圈子（横跨国际大事、商业财经、科技数码、影视游戏文娱、社会热点与科学破圈事件），精选过去 24 小时最受关注的热门事件。硬要求：拒绝一句话念标题，每一件都要细说！讲清事件起因与完整时间线、各方核心争议与利益博弈、背后的深层逻辑；随后必须给出深度见解与给普通人/从业者的现实启发或避坑建议。",
     ),
 }
+
+
+def _call_github_models(system_prompt: str, user_prompt: str, max_tokens: int = 4096) -> dict:
+    token = os.environ["GITHUB_TOKEN"]
+    primary_model = os.environ.get("GITHUB_MODEL", "openai/gpt-4.1-mini")
+    candidates = [primary_model, "openai/gpt-4o-mini"]
+    seen = []
+    for m in candidates:
+        if m not in seen:
+            seen.append(m)
+
+    last_err = None
+    for model in seen:
+        for attempt in range(3):
+            try:
+                resp = requests.post(
+                    GITHUB_MODELS_URL,
+                    headers={
+                        "Authorization": f"Bearer {token}",
+                        "Content-Type": "application/json",
+                        "Accept": "application/vnd.github+json",
+                    },
+                    json={
+                        "model": model,
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": user_prompt},
+                        ],
+                        "temperature": 0.5,
+                        "max_tokens": max_tokens,
+                        "response_format": {"type": "json_object"},
+                    },
+                    timeout=120,
+                )
+                if resp.status_code == 429:
+                    time.sleep(8 * (attempt + 1))
+                    continue
+                resp.raise_for_status()
+                content = resp.json()["choices"][0]["message"]["content"]
+                return json.loads(content)
+            except Exception as e:
+                last_err = e
+                print(f"[WARN] GitHub Models ({model}, attempt {attempt+1}) failed: {e}")
+                time.sleep(3)
+    raise RuntimeError(f"GitHub Models failed across all candidates: {last_err}")
 
 
 def generate_briefing_plan(
@@ -38,10 +85,6 @@ def generate_briefing_plan(
     target_minutes: int = 35,
     report_type: str = "daily_ai_github",
 ) -> dict:
-    api_key = os.environ["GEMINI_API_KEY"]
-    model_name = os.environ.get("GEMINI_MODEL", "gemini-2.5-pro")
-    client = genai.Client(api_key=api_key)
-
     today_str = datetime.datetime.now(
         datetime.timezone(datetime.timedelta(hours=8))
     ).strftime("%Y.%m.%d")
@@ -49,94 +92,114 @@ def generate_briefing_plan(
     report_name, editorial_rule = REPORT_PROMPTS.get(
         report_type, REPORT_PROMPTS["daily_ai_github"]
     )
-    target_chars = max(3200, min(14500, target_minutes * 230))
-    topic_count = 4 if target_minutes <= 20 else (5 if target_minutes <= 35 else 7)
+    topic_count = 3 if target_minutes <= 12 else (4 if target_minutes <= 22 else (5 if target_minutes <= 38 else 7))
+    chars_per_topic = max(650, min(2200, int((target_minutes * 230) / topic_count)))
 
     news_blob = json.dumps(news_items[:36], ensure_ascii=False, indent=2)
+    sys_prompt = "你是顶级前沿科技与深度热点总编兼播客制作人。你只输出合法 JSON，绝不编造素材外的事实或 URL。"
 
-    prompt = f"""你是顶级前沿科技与深度热点媒体总编兼播客制作人。今天是 {today_str}。
-本期栏目：【{report_name}】
-栏目硬口径：{editorial_rule}
+    # 第 1 步：选出本期核心议题列表 + 开场/收尾双人双语台词
+    outline_prompt = f"""今天是 {today_str}，本期栏目：【{report_name}】。
+栏目口径：{editorial_rule}
 
-请基于下方一手素材，制作一期约 {target_minutes} 分钟（总口播字数约 {target_chars} 字，拆分为 {topic_count} 个深度议题）的中文双人深度视频讲解。
+请从下方素材中精选 {topic_count} 个最具价值的议题，输出本期总纲与开场/收尾双人对话（陆远：男，硬核系统与商业博弈视角；苏晴：女，叙事流畅、善用通俗比喻）。
+每句台词 18–36 个中文字，并附地道英文翻译字段 "en"，严禁 Markdown 符号。
 
-严格要求：
-1. 两位主播：
-   - 陆远（男，硬核系统与商业博弈视角，犀利务实，不迎合）
-   - 苏晴（女，叙事节奏极佳、擅长把复杂事件的前因后果讲透，清晰敏锐）
-2. 每一个议题必须拆为两个连续环节：
-   - 环节 A（news）：细说事件完整脉络、关键事实、各方立场与数据出处。
-   - 环节 B（insight）：必须明确给出「Gemini 深度见解」与「现实启发/实操建议」，直指本质与盲点，拒绝正确废话。
-3. 严禁编造素材里没有的事实、数字或链接；所有 source_url 必须原样来自下方素材（若素材为归档周复盘则填原条目链接或留空）。
-4. 双语字幕硬要求：每条对话 turn 必须拆成适中长度（每句 18–38 个中文字，方便单行显示），并同时提供自然地道的英文翻译字段 "en"；不要使用 Markdown 符号、星号或括号动作提示。
-
-请严格输出以下 JSON 结构：
+严格输出 JSON：
 {{
-  "report_type": "{report_type}",
-  "report_name": "{report_name}",
-  "date": "{today_str}",
-  "episode_title": "18字以内的主标题（不含日期）",
-  "episode_subtitle": "一句30字以内的副标题概括本期核心主题",
+  "episode_title": "18字以内主标题（不含日期）",
+  "episode_subtitle": "30字以内副标题",
   "intro_dialogue": [
-    {{"speaker": "陆远", "text": "中文台词", "en": "English subtitle"}},
-    {{"speaker": "苏晴", "text": "中文台词", "en": "English subtitle"}}
+    {{"speaker": "陆远", "text": "中文", "en": "English"}},
+    {{"speaker": "苏晴", "text": "中文", "en": "English"}}
   ],
-  "topics": [
+  "selected_topics": [
     {{
-      "category": "类别标签（如：国际大事 / 商业财经 / 游戏文娱 / 社会热点 / 前沿科技）",
-      "short_title": "14字以内议题短标题",
-      "headline": "26字以内主标题",
-      "source_name": "来源媒体或机构名",
-      "source_url": "素材中的原始URL",
-      "hero_metric": "最震撼的核心数字或关键词，如 10× / $2.4B / 48h",
-      "hero_metric_label": "核心数字或焦点说明（12字以内）",
-      "hero_metric_sub": "背景或时间节点说明（20字以内）",
-      "sub_stats": [
-        {{"value": "短数值1", "label": "说明1"}},
-        {{"value": "短数值2", "label": "说明2"}}
-      ],
-      "news_bullets": [
-        {{"title": "4-8字小标题", "body": "35字以内精炼要点"}},
-        {{"title": "4-8字小标题", "body": "35字以内精炼要点"}},
-        {{"title": "4-8字小标题", "body": "35字以内精炼要点"}}
-      ],
-      "insight_headline": "26字以内的深度见解主标题",
-      "insights": [
-        {{"title": "4-10字见解标题", "body": "45字以内深度分析"}},
-        {{"title": "4-10字见解标题", "body": "45字以内深度分析"}}
-      ],
-      "advice": [
-        {{"title": "4-10字建议标题", "body": "45字以内实操/启发建议"}},
-        {{"title": "4-10字建议标题", "body": "45字以内实操/启发建议"}}
-      ],
-      "dialogue_news": [
-        {{"speaker": "苏晴", "text": "中文台词", "en": "English subtitle"}},
-        {{"speaker": "陆远", "text": "中文台词", "en": "English subtitle"}}
-      ],
-      "dialogue_insight": [
-        {{"speaker": "陆远", "text": "中文台词", "en": "English subtitle"}},
-        {{"speaker": "苏晴", "text": "中文台词", "en": "English subtitle"}}
-      ]
+      "category": "简短类别",
+      "short_title": "14字以内短标题",
+      "source_name": "来源名",
+      "source_url": "素材原始URL",
+      "raw_context": "从素材提取的相关事实摘要（供下一步深挖）"
     }}
   ],
   "outro_dialogue": [
-    {{"speaker": "苏晴", "text": "中文台词", "en": "English subtitle"}},
-    {{"speaker": "陆远", "text": "中文台词", "en": "English subtitle"}}
+    {{"speaker": "苏晴", "text": "中文", "en": "English"}},
+    {{"speaker": "陆远", "text": "中文", "en": "English"}}
   ]
 }}
 
-本期原始素材如下：
+原始素材：
 {news_blob}
 """
+    outline = _call_github_models(sys_prompt, outline_prompt, max_tokens=2500)
+    selected = outline.get("selected_topics", [])[:topic_count]
+    print(f"[INFO] [{report_type}] Outline ready: {outline.get('episode_title')} ({len(selected)} topics)")
 
-    response = client.models.generate_content(
-        model=model_name,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            temperature=0.5,
-        ),
-    )
-    plan = json.loads(response.text)
-    print(f"[INFO] [{report_type}] Generated bilingual plan: {plan.get('episode_title')} ({len(plan.get('topics', []))} topics)")
-    return plan
+    # 第 2 步：逐个议题独立深挖，保证每个议题都细说且总时长轻松拉满 30-60 分钟
+    full_topics = []
+    for idx, item in enumerate(selected, 1):
+        topic_prompt = f"""今天是 {today_str}，栏目：【{report_name}】。
+栏目硬口径：{editorial_rule}
+
+现在请专门深度拆解第 {idx}/{len(selected)} 个议题，总口播字数目标约 {chars_per_topic} 中文字（充分展开，细说前因后果、底层原理/各方争议、数据事实，不要敷衍）。
+分为两段对话：
+- dialogue_news：陆远和苏晴细说事件完整脉络与核心事实（6–12 轮对话）。
+- dialogue_insight：明确给出「深度见解」与「可落地实操/避坑建议」（6–10 轮对话）。
+每句 18–36 个中文字并附地道英文翻译 "en"，严禁 Markdown 符号或括号动作提示。
+
+严格输出 JSON：
+{{
+  "category": "{item.get('category', '前沿动态')}",
+  "short_title": "{item.get('short_title', '')}",
+  "headline": "26字以内主标题",
+  "source_name": "{item.get('source_name', '')}",
+  "source_url": "{item.get('source_url', '')}",
+  "hero_metric": "核心震撼数字或关键词（如 10× / $11.9B / 48h）",
+  "hero_metric_label": "12字以内说明",
+  "hero_metric_sub": "20字以内补充背景",
+  "sub_stats": [
+    {{"value": "短数值1", "label": "说明1"}},
+    {{"value": "短数值2", "label": "说明2"}}
+  ],
+  "news_bullets": [
+    {{"title": "4-8字小标题", "body": "35字以内精炼要点"}},
+    {{"title": "4-8字小标题", "body": "35字以内精炼要点"}},
+    {{"title": "4-8字小标题", "body": "35字以内精炼要点"}}
+  ],
+  "insight_headline": "26字以内见解主标题",
+  "insights": [
+    {{"title": "4-10字见解标题", "body": "45字以内深度分析"}},
+    {{"title": "4-10字见解标题", "body": "45字以内深度分析"}}
+  ],
+  "advice": [
+    {{"title": "4-10字建议标题", "body": "45字以内实操/启发建议"}},
+    {{"title": "4-10字建议标题", "body": "45字以内实操/启发建议"}}
+  ],
+  "dialogue_news": [
+    {{"speaker": "苏晴", "text": "中文", "en": "English"}},
+    {{"speaker": "陆远", "text": "中文", "en": "English"}}
+  ],
+  "dialogue_insight": [
+    {{"speaker": "陆远", "text": "中文", "en": "English"}},
+    {{"speaker": "苏晴", "text": "中文", "en": "English"}}
+  ]
+}}
+
+本议题原始信息：
+{json.dumps(item, ensure_ascii=False, indent=2)}
+"""
+        t_data = _call_github_models(sys_prompt, topic_prompt, max_tokens=4096)
+        full_topics.append(t_data)
+        print(f"[INFO] [{report_type}] Topic {idx}/{len(selected)} scripted: {t_data.get('headline')}")
+        time.sleep(2)
+
+    return {
+        "report_type": report_type,
+        "report_name": report_name,
+        "date": today_str,
+        "episode_title": outline.get("episode_title", report_name),
+        "episode_subtitle": outline.get("episode_subtitle", ""),
+        "intro_dialogue": outline.get("intro_dialogue", []),
+        "topics": full_topics,
+        "outro_dialogue": outline.get("outro_dialogue", []),
+    }

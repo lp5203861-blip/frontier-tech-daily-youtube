@@ -1,8 +1,7 @@
-name: 03 国家趋势与行业风向周记 (YouTube)
+name: 03 国家趋势与行业风向周记 (YouTube 4K)
 
 on:
   schedule:
-    # 周日 UTC 22:30 = 北京时间周一 06:30（确保 07:30 前上传完成）
     - cron: '30 22 * * 0'
   workflow_dispatch:
     inputs:
@@ -13,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  models: read
 
 jobs:
   build-and-upload:
@@ -30,8 +30,8 @@ jobs:
           pip install -r requirements.txt
       - env:
           REPORT_TYPE: weekly_macro_policy
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-pro' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_MODEL: ${{ vars.GITHUB_MODEL || 'openai/gpt-4.1-mini' }}
           TARGET_MINUTES: ${{ github.event.inputs.target_minutes || '25' }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}

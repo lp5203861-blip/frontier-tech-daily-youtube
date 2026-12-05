@@ -2,7 +2,6 @@ name: 05 全圈层热门事件每日快报 (YouTube 4K HQ)
 
 on:
   schedule:
-    # 提前 3 小时启动：UTC 07:00 = 北京时间 15:00（东京 16:00），确保傍晚 18:00 前高画质稳妥上线
     - cron: '0 7 * * *'
   workflow_dispatch:
     inputs:
@@ -25,14 +24,15 @@ jobs:
         with:
           python-version: '3.11'
           cache: 'pip'
-      - run: |
+      - name: Install system and Python dependencies
+        run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg poppler-utils fonts-noto-cjk libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf2.0-0 libcairo2
+          sudo apt-get install -y --no-install-recommends ffmpeg poppler-utils fonts-noto-cjk libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf-2.0-0 libcairo2 shared-mime-info
           pip install -r requirements.txt
       - env:
           REPORT_TYPE: daily_hot_events
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_MODEL: ${{ vars.GITHUB_MODEL || 'openai/gpt-4.1-mini' }}
+          GITHUB_MODEL: ${{ vars.GITHUB_MODEL || 'openai/gpt-4.1' }}
           TARGET_MINUTES: ${{ github.event.inputs.target_minutes || '30' }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}

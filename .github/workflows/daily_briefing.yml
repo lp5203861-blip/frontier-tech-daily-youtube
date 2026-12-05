@@ -2,7 +2,6 @@ name: 01 前沿科技与 GitHub 主日报 (YouTube 4K HQ)
 
 on:
   schedule:
-    # 提前 3.5 小时启动：UTC 20:30 = 北京时间 04:30（东京 05:30），高画质慢编确保 08:00 前稳妥上线
     - cron: '30 20 * * *'
   workflow_dispatch:
     inputs:
@@ -25,14 +24,15 @@ jobs:
         with:
           python-version: '3.11'
           cache: 'pip'
-      - run: |
+      - name: Install system and Python dependencies
+        run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg poppler-utils fonts-noto-cjk libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf2.0-0 libcairo2
+          sudo apt-get install -y --no-install-recommends ffmpeg poppler-utils fonts-noto-cjk libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf-2.0-0 libcairo2 shared-mime-info
           pip install -r requirements.txt
       - env:
           REPORT_TYPE: daily_ai_github
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_MODEL: ${{ vars.GITHUB_MODEL || 'openai/gpt-4.1-mini' }}
+          GITHUB_MODEL: ${{ vars.GITHUB_MODEL || 'openai/gpt-4.1' }}
           TARGET_MINUTES: ${{ github.event.inputs.target_minutes || vars.TARGET_MINUTES || '35' }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}

@@ -23,13 +23,13 @@ permissions:
 jobs:
   wake-and-pack:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Wake InstaBox lp -> Pack 4K HQ from Drive -> Upload YouTube -> Suspend
+      - name: Wake InstaBox lp -> Background 4K HQ Pack -> Upload YouTube -> Suspend
         env:
           INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
           INSTABOX_MACHINE_NAME: lp
@@ -40,19 +40,22 @@ jobs:
           YT_PRIVACY_STATUS: ${{ vars.YT_PRIVACY_STATUS || 'private' }}
         run: |
           python3 - << 'PY'
-          import os, sys, json, time, uuid, urllib.request
+          import os, sys, json, time, uuid, base64, urllib.request
           API_KEY = os.environ["INSTABOX_API_KEY"]
           BASE = "https://api.instabox.sh"
           UA = "FrontierTechDailyPacker/1.0"
+
           def api_req(method, path, body=None, mutating=False):
               headers = {"X-API-Key": API_KEY, "User-Agent": UA, "Accept": "application/json"}
               data = json.dumps(body).encode("utf-8") if body is not None else None
               if data is not None: headers["Content-Type"] = "application/json"
               if mutating: headers["Idempotency-Key"] = str(uuid.uuid4())
               req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
-              with urllib.request.urlopen(req, timeout=600) as r:
+              with urllib.request.urlopen(req, timeout=90) as r:
                   raw = r.read().decode("utf-8")
                   return r.status, json.loads(raw) if raw.strip() else {}
+
+          t0 = time.time()
           _, resp = api_req("GET", "/v1/machines")
           machines = resp if isinstance(resp, list) else resp.get("machines", resp.get("data", []))
           target = next((m for m in machines if m.get("name") == os.environ.get("INSTABOX_MACHINE_NAME", "lp")), machines[0])
@@ -67,19 +70,54 @@ jobs:
                       m = info.get("machine", info)
                       if m.get("state") == "running" and (m.get("runtime") or {}).get("ready"):
                           break
+
+              # 使用后台任务避开 InstaBox 单次 /exec 60秒超时限制，随后轮询完成标志
               envs = {k: os.environ.get(k, "") for k in ["PACK_TRACK", "YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN", "YT_PRIVACY_STATUS"]}
-              prefix = " ".join(f"{k}={json.dumps(v)}" for k, v in envs.items())
-              cmd = (
-                  "set -e; cd /data/workspace/frontier-tech-daily-youtube && git pull origin main && "
-                  "if [ ! -x .venv/bin/python ]; then python3 -m venv .venv; fi && "
-                  ".venv/bin/pip install -q -r requirements.txt && "
-                  f"{prefix} .venv/bin/python src/pack_from_drive.py && "
-                  "git add data/ && (git diff --staged --quiet || git commit -m 'chore: packed 4K HQ video from Drive') && git push origin main"
+              runner_script = (
+                  "#!/usr/bin/env bash\n"
+                  "set -eo pipefail\n"
+                  "rm -f /tmp/pack_done.rc /tmp/pack_job.log\n"
+                  "exec > /tmp/pack_job.log 2>&1\n"
+                  "trap 'rc=$?; echo $rc > /tmp/pack_done.rc' EXIT\n"
+                  "cd /data/workspace/frontier-tech-daily-youtube\n"
+                  "git pull origin main\n"
+                  "if [ ! -x .venv/bin/python ]; then python3 -m venv .venv; fi\n"
+                  ".venv/bin/pip install -q -r requirements.txt\n"
+                  + "\n".join(f"export {k}={json.dumps(v)}" for k, v in envs.items()) + "\n"
+                  ".venv/bin/python src/pack_from_drive.py\n"
+                  "git add data/\n"
+                  "(git diff --staged --quiet || git commit -m 'chore: packed 4K HQ video from Drive')\n"
+                  "git push origin main\n"
               )
-              _, res = api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": cmd}, mutating=True)
-              print(res.get("stdout", ""))
-              if res.get("stderr"): print(res.get("stderr", ""), file=sys.stderr)
-              if res.get("exitCode", 1) != 0: raise RuntimeError(f"exitCode={res.get('exitCode')}")
+              b64_sh = base64.b64encode(runner_script.encode("utf-8")).decode("ascii")
+              launch_cmd = (
+                  f"echo '{b64_sh}' | base64 -d > /tmp/run_pack.sh && chmod +x /tmp/run_pack.sh && "
+                  "nohup bash /tmp/run_pack.sh >/dev/null 2>&1 &"
+              )
+              api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": launch_cmd}, mutating=True)
+              print(f"[INSTABOX] Background 4K pack job launched ({time.time()-t0:.1f}s).")
+
+              # 每 10 秒轮询一次，最长等待 150 分钟
+              rc = None
+              for step in range(900):
+                  time.sleep(10)
+                  _, chk = api_req("POST", f"/v1/machines/{mid}/exec", body={
+                      "cmd": "if [ -f /tmp/pack_done.rc ]; then echo DONE:$(cat /tmp/pack_done.rc); else echo RUNNING; fi; tail -n 5 /tmp/pack_job.log 2>/dev/null || true"
+                  }, mutating=True)
+                  out = chk.get("stdout", "").strip()
+                  first_line = out.splitlines()[0] if out else ""
+                  if step % 3 == 0 or first_line.startswith("DONE:"):
+                      print(f"[{int(time.time()-t0)}s] {out}", flush=True)
+                  if first_line.startswith("DONE:"):
+                      rc = int(first_line.split(":", 1)[1].strip())
+                      break
+
+              _, full_log = api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": "tail -n 60 /tmp/pack_job.log 2>/dev/null || true"}, mutating=True)
+              print("=== FINAL REMOTE LOG ===\n" + full_log.get("stdout", ""))
+              api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": "rm -f /tmp/run_pack.sh"}, mutating=True)
+              if rc != 0:
+                  raise RuntimeError(f"Remote 4K pack job failed with rc={rc}")
+              print(f"[SUCCESS] Total end-to-end duration: {time.time()-t0:.1f}s")
           finally:
               try:
                   api_req("POST", f"/v1/machines/{mid}/suspend", body={}, mutating=True)

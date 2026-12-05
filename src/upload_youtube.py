@@ -1,0 +1,80 @@
+"""
+YouTube Data API v3 自动断点续传模块
+自动设置标题、章节时间戳、完整图文要点、原文链接与隐私状态。
+"""
+import os
+from pathlib import Path
+from google.oauth2.credentials import Credentials
+from google.auth.transport.requests import Request
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+
+
+def build_youtube_description(plan: dict, chapters: list[tuple[str, str]]) -> str:
+    lines = [
+        f"{plan.get('episode_subtitle', '')}",
+        "",
+        "【章节跳转】",
+    ]
+    for ts, title in chapters:
+        lines.append(f"{ts} {title}")
+
+    lines += ["", "【今日议题与信源直链】"]
+    for i, t in enumerate(plan.get("topics", []), 1):
+        lines.append(f"{i}. {t.get('headline')} ({t.get('source_name')})")
+        if t.get("source_url"):
+            lines.append(f"   原文：{t['source_url']}")
+        if t.get("insights"):
+            lines.append(f"   见解：{t['insights'][0].get('title')} - {t['insights'][0].get('body')}")
+        if t.get("advice"):
+            lines.append(f"   建议：{t['advice'][0].get('title')} - {t['advice'][0].get('body')}")
+        lines.append("")
+
+    desc = "\n".join(lines)
+    # YouTube 简介上限 5000 字符
+    return desc[:4900]
+
+
+def upload_to_youtube(mp4_path: Path, plan: dict, chapters: list[tuple[str, str]]) -> str:
+    creds = Credentials(
+        token=None,
+        refresh_token=os.environ["YT_REFRESH_TOKEN"],
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=os.environ["YT_CLIENT_ID"],
+        client_secret=os.environ["YT_CLIENT_SECRET"],
+        scopes=["https://www.googleapis.com/auth/youtube.upload"],
+    )
+    creds.refresh(Request())
+    youtube = build("youtube", "v3", credentials=creds)
+
+    title = f"前沿科技日报 {plan.get('date', '')}｜{plan.get('episode_title', '')}"[:100]
+    description = build_youtube_description(plan, chapters)
+    privacy = os.environ.get("YT_PRIVACY_STATUS", "private")
+
+    body = {
+        "snippet": {
+            "title": title,
+            "description": description,
+            "tags": ["前沿科技日报", "AI", "人工智能", "具身智能", "科技播客"],
+            "categoryId": "28",  # Science & Technology
+            "defaultLanguage": "zh-Hans",
+        },
+        "status": {
+            "privacyStatus": privacy,
+            "selfDeclaredMadeForKids": False,
+        },
+    }
+
+    media = MediaFileUpload(str(mp4_path), mimetype="video/mp4", chunksize=8 * 1024 * 1024, resumable=True)
+    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+
+    response = None
+    while response is None:
+        status, response = request.next_chunk()
+        if status:
+            print(f"[YOUTUBE] Upload progress: {int(status.progress() * 100)}%")
+
+    video_id = response["id"]
+    url = f"https://youtu.be/{video_id}"
+    print(f"[YOUTUBE] Uploaded successfully: {url} (privacy={privacy})")
+    return url

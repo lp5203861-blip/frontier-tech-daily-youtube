@@ -1,22 +1,27 @@
 """
-双人中文 AI 语音合成 + 毫秒级中英双语 ASS 字幕生成模块
-按句合成 Edge-TTS 语音并记录精确时间轴，输出：
-1) 标准化人声主音轨 master_voice.wav
-2) 4K 专属排版的中英双语 subtitles.ass（中文粗白 + 英文青灰，底部半透明胶囊底）
+双人中文 AI 语音合成 + 毫秒级 4K 中英双语 ASS 字幕 + 章节玻璃提示音合成模块
+优化：
+- 角色差异化语速与声线质感（陆远沉稳磁性，苏晴清亮灵动）
+- 说话人切换自动插入 0.16s 自然接话气口，避免生硬粘连
+- 切换新页面时自动插入轻柔玻璃感提示音（Chime），增强节目听觉层次
 """
 import asyncio
 import subprocess
 from pathlib import Path
 import edge_tts
+from bgm_engine import generate_transition_chime
 
-VOICE_MAP = {
-    "陆远": "zh-CN-YunxiNeural",     # 沉稳干练男声
-    "苏晴": "zh-CN-XiaoxiaoNeural",  # 清澈自然女声
+VOICE_PROFILES = {
+    "陆远": {"voice": "zh-CN-YunxiNeural", "rate": "+3%", "pitch": "-2Hz"},
+    "苏晴": {"voice": "zh-CN-XiaoxiaoNeural", "rate": "+6%", "pitch": "+1Hz"},
 }
 
 
-async def _synth_turn(text: str, voice: str, out_path: Path):
-    communicate = edge_tts.Communicate(text=text, voice=voice, rate="+6%")
+async def _synth_turn(text: str, speaker: str, out_path: Path):
+    prof = VOICE_PROFILES.get(speaker, VOICE_PROFILES["陆远"])
+    communicate = edge_tts.Communicate(
+        text=text, voice=prof["voice"], rate=prof["rate"], pitch=prof["pitch"]
+    )
     await communicate.save(str(out_path))
 
 
@@ -73,9 +78,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 def synthesize_all_segments(plan: dict, work_dir: Path) -> tuple[Path, list[float], Path]:
-    """
-    返回: (voice_wav, per_slide_durations, subtitles_ass)
-    """
     tmp_dir = work_dir / "tts_tmp"
     tmp_dir.mkdir(parents=True, exist_ok=True)
 
@@ -85,11 +87,15 @@ def synthesize_all_segments(plan: dict, work_dir: Path) -> tuple[Path, list[floa
         segments_turns.append(t["dialogue_insight"])
     segments_turns.append(plan["outro_dialogue"])
 
-    silence_wav = tmp_dir / "silence_04s.wav"
+    # 生成 0.16s 自然换人气口 & 0.45s 章节玻璃提示音
+    breath_wav = tmp_dir / "breath_016s.wav"
     subprocess.run([
-        "ffmpeg", "-y", "-f", "lavfi", "-t", "0.4", "-i", "anullsrc=r=44100:cl=stereo",
-        "-c:a", "pcm_s16le", str(silence_wav),
+        "ffmpeg", "-y", "-f", "lavfi", "-t", "0.16", "-i", "anullsrc=r=48000:cl=stereo",
+        "-c:a", "pcm_s16le", str(breath_wav),
     ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    chime_wav = tmp_dir / "chime_045s.wav"
+    generate_transition_chime(chime_wav, sr=48000)
 
     concat_files = []
     slide_durs = []
@@ -99,18 +105,23 @@ def synthesize_all_segments(plan: dict, work_dir: Path) -> tuple[Path, list[floa
         cursor = 0.0
         for s_idx, turns in enumerate(segments_turns, 1):
             seg_start = cursor
+            prev_speaker = None
             for t_idx, turn in enumerate(turns):
                 text = turn.get("text", "").strip()
                 if not text:
                     continue
                 speaker = turn.get("speaker", "陆远")
-                voice = VOICE_MAP.get(speaker, VOICE_MAP["陆远"])
+                if prev_speaker and prev_speaker != speaker:
+                    concat_files.append(breath_wav)
+                    cursor += 0.16
+                prev_speaker = speaker
+
                 part_mp3 = tmp_dir / f"s{s_idx:02d}_t{t_idx:03d}.mp3"
                 part_wav = tmp_dir / f"s{s_idx:02d}_t{t_idx:03d}.wav"
-                await _synth_turn(text, voice, part_mp3)
+                await _synth_turn(text, speaker, part_mp3)
                 subprocess.run([
                     "ffmpeg", "-y", "-i", str(part_mp3),
-                    "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le", str(part_wav),
+                    "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(part_wav),
                 ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 dur = _probe_duration(part_wav)
                 concat_files.append(part_wav)
@@ -124,8 +135,8 @@ def synthesize_all_segments(plan: dict, work_dir: Path) -> tuple[Path, list[floa
                 cursor += dur
 
             if s_idx < len(segments_turns):
-                concat_files.append(silence_wav)
-                cursor += 0.4
+                concat_files.append(chime_wav)
+                cursor += 0.45
 
             slide_dur = cursor - seg_start
             slide_durs.append(slide_dur)
@@ -148,11 +159,11 @@ def synthesize_all_segments(plan: dict, work_dir: Path) -> tuple[Path, list[floa
 
     subprocess.run([
         "ffmpeg", "-y", "-i", str(raw_voice),
-        "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
-        "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le", str(voice_wav),
+        "-af", "highpass=f=85,loudnorm=I=-16:TP=-1.5:LRA=11",
+        "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(voice_wav),
     ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     sub_ass = work_dir / "subtitles.ass"
     write_bilingual_ass(sub_events, sub_ass)
-    print(f"[TTS] Voice track complete: {sum(slide_durs)/60:.1f} min")
+    print(f"[TTS] 48kHz voice track complete: {sum(slide_durs)/60:.1f} min")
     return voice_wav, slide_durs, sub_ass

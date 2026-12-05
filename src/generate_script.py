@@ -1,7 +1,6 @@
 """
-纯 GitHub Models 零额外密钥编剧引擎（直接复用 GitHub Actions 内置 GITHUB_TOKEN）
-采用“1 次选题总纲 + 逐议题深度拆解”分段生成策略，轻松突破单次输出长度限制，
-稳定产出 20–60 分钟双人深度对谈 + 每条附见解与建议 + 中英双语字幕 JSON。
+纯 GitHub Models 高深度播客编剧引擎（优先调用强推理模型 gpt-4.1 / gpt-4o，自动回退 gpt-4.1-mini）
+强化真实双人思辨张力：拒绝念稿腔与复读机，融入反问、通俗比喻、反共识见解与可落地建议。
 """
 import os
 import json
@@ -37,8 +36,8 @@ REPORT_PROMPTS = {
 
 def _call_github_models(system_prompt: str, user_prompt: str, max_tokens: int = 4096) -> dict:
     token = os.environ["GITHUB_TOKEN"]
-    primary_model = os.environ.get("GITHUB_MODEL", "openai/gpt-4.1-mini")
-    candidates = [primary_model, "openai/gpt-4o-mini"]
+    primary_model = os.environ.get("GITHUB_MODEL", "openai/gpt-4.1")
+    candidates = [primary_model, "openai/gpt-4.1-mini", "openai/gpt-4o-mini"]
     seen = []
     for m in candidates:
         if m not in seen:
@@ -61,7 +60,7 @@ def _call_github_models(system_prompt: str, user_prompt: str, max_tokens: int = 
                             {"role": "system", "content": system_prompt},
                             {"role": "user", "content": user_prompt},
                         ],
-                        "temperature": 0.5,
+                        "temperature": 0.65,
                         "max_tokens": max_tokens,
                         "response_format": {"type": "json_object"},
                     },
@@ -93,17 +92,22 @@ def generate_briefing_plan(
         report_type, REPORT_PROMPTS["daily_ai_github"]
     )
     topic_count = 3 if target_minutes <= 12 else (4 if target_minutes <= 22 else (5 if target_minutes <= 38 else 7))
-    chars_per_topic = max(650, min(2200, int((target_minutes * 230) / topic_count)))
+    chars_per_topic = max(700, min(2300, int((target_minutes * 230) / topic_count)))
 
     news_blob = json.dumps(news_items[:36], ensure_ascii=False, indent=2)
-    sys_prompt = "你是顶级前沿科技与深度热点总编兼播客制作人。你只输出合法 JSON，绝不编造素材外的事实或 URL。"
+    sys_prompt = (
+        "你是顶级中文深度科技播客总编兼脚本导演。你的对话写得像《硅谷101》和《科技早知道》的王牌对谈："
+        "口语自然、观点锐利、善用生活化比喻、两位主播有真实追问与观点碰撞，绝不说官话和正确废话。"
+        "你只输出合法 JSON，绝不编造素材外的事实或 URL。"
+    )
 
-    # 第 1 步：选出本期核心议题列表 + 开场/收尾双人双语台词
     outline_prompt = f"""今天是 {today_str}，本期栏目：【{report_name}】。
 栏目口径：{editorial_rule}
 
-请从下方素材中精选 {topic_count} 个最具价值的议题，输出本期总纲与开场/收尾双人对话（陆远：男，硬核系统与商业博弈视角；苏晴：女，叙事流畅、善用通俗比喻）。
-每句台词 18–36 个中文字，并附地道英文翻译字段 "en"，严禁 Markdown 符号。
+请从下方素材中精选 {topic_count} 个最具价值的议题，输出本期总纲与开场/收尾双人对话：
+- 陆远（男）：硬核系统架构与商业博弈视角，冷静犀利、喜欢追问底层逻辑与成本账。
+- 苏晴（女）：叙事节奏大师、善于用通俗比喻把复杂技术和事件讲透，视角敏锐。
+每句台词 18–36 个中文字，并附地道自然英文翻译 "en"，严禁 Markdown 符号。
 
 严格输出 JSON：
 {{
@@ -119,7 +123,7 @@ def generate_briefing_plan(
       "short_title": "14字以内短标题",
       "source_name": "来源名",
       "source_url": "素材原始URL",
-      "raw_context": "从素材提取的相关事实摘要（供下一步深挖）"
+      "raw_context": "从素材提取的相关事实摘要"
     }}
   ],
   "outro_dialogue": [
@@ -135,17 +139,19 @@ def generate_briefing_plan(
     selected = outline.get("selected_topics", [])[:topic_count]
     print(f"[INFO] [{report_type}] Outline ready: {outline.get('episode_title')} ({len(selected)} topics)")
 
-    # 第 2 步：逐个议题独立深挖，保证每个议题都细说且总时长轻松拉满 30-60 分钟
     full_topics = []
     for idx, item in enumerate(selected, 1):
         topic_prompt = f"""今天是 {today_str}，栏目：【{report_name}】。
 栏目硬口径：{editorial_rule}
 
-现在请专门深度拆解第 {idx}/{len(selected)} 个议题，总口播字数目标约 {chars_per_topic} 中文字（充分展开，细说前因后果、底层原理/各方争议、数据事实，不要敷衍）。
-分为两段对话：
-- dialogue_news：陆远和苏晴细说事件完整脉络与核心事实（6–12 轮对话）。
-- dialogue_insight：明确给出「深度见解」与「可落地实操/避坑建议」（6–10 轮对话）。
-每句 18–36 个中文字并附地道英文翻译 "en"，严禁 Markdown 符号或括号动作提示。
+请专门深度拆解第 {idx}/{len(selected)} 个议题，总口播字数目标约 {chars_per_topic} 中文字。
+写作导演要求（决定播客好不好听的关键）：
+1. 禁止干巴巴念新闻稿！用“抛悬念 → 讲透来龙去脉 → 举生活化比喻 → 互相追问质疑 → 亮出反共识洞察”的节奏。
+2. 两位主播要有真实对话感（例如“等一下，我打断一下”“听起来很猛，但落地有个死穴”“打个比方你就懂了”），严禁互相拍彩虹屁或复读对方的话。
+3. 分为两段：
+   - dialogue_news（8–12 轮）：细说完整脉络、核心数据、技术原理/各方博弈。
+   - dialogue_insight（6–10 轮）：亮出「深度见解」与「可落地实操/避坑建议」。
+4. 每句 18–36 个中文字并附地道英文翻译 "en"，严禁 Markdown 符号或括号动作提示。
 
 严格输出 JSON：
 {{

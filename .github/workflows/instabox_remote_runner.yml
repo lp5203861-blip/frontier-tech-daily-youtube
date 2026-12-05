@@ -1,0 +1,47 @@
+name: 06 云电脑 (InstaBox 4核8G) 自动唤醒精编工作流
+
+on:
+  workflow_dispatch:
+    inputs:
+      report_type:
+        description: '选择要让云电脑运行的栏目'
+        required: true
+        default: 'daily_ai_github'
+        type: choice
+        options:
+          - daily_ai_github
+          - weekday_us_stocks
+          - weekly_macro_policy
+          - weekly_reflection
+          - daily_hot_events
+      target_minutes:
+        description: '目标时长（分钟）'
+        required: false
+        default: '35'
+
+permissions:
+  contents: write
+  models: read
+
+jobs:
+  wake-instabox-and-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Wake InstaBox lp -> Run 4K HQ Pipeline -> Auto Suspend
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+          INSTABOX_MACHINE_NAME: lp
+          REPORT_TYPE: ${{ github.event.inputs.report_type }}
+          TARGET_MINUTES: ${{ github.event.inputs.target_minutes }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_MODEL: ${{ vars.GITHUB_MODEL || 'openai/gpt-4.1' }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY_STATUS: ${{ vars.YT_PRIVACY_STATUS || 'private' }}
+        run: python scripts/wake_and_run_instabox.py

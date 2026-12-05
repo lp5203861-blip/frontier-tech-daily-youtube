@@ -1,31 +1,24 @@
-# 前沿科技日报 · 全自动黑科技视频 -> YouTube 流水线
+# 前沿科技与投研日报 · 四赛道全自动黑科技视频 -> YouTube 流水线
 
-每天早上自动抓取过去 24 小时前沿科技动态（arXiv / Hacker News / NVIDIA / Google AI / Hugging Face 等），调用 Gemini 生成 **30–60 分钟双人深度对话 + 每条动态附见解与实战建议**，渲染 1080p 黑科技视觉卡片与实时波形，并**直接自动上传到你的 YouTube 频道**（自动带章节跳转与原文链接）。
+本仓库包含 **4 条独立定时的 GitHub Actions 视频流水线**，自动采集一手信源、调用 Gemini 生成双人深度对谈与「每条附见解与建议」分镜、渲染 1080p 黑科技视觉卡片与实时波形，并**直接自动上传到你的 YouTube 频道**（自带章节时间轴与原文链接）：
 
-## 5 分钟上线步骤
+| 独立工作流 | 触发周期（北京时间） | 默认时长 | 栏目口径 |
+| :--- | :--- | :--- | :--- |
+| `01 Daily Frontier Tech Briefing` (`daily_briefing.yml`) | 每日 06:00（东京 07:00） | 35 分钟 | GitHub 精选 + AI 圈前沿主日报（每条附见解与建议） |
+| `02 美股指数与英伟达每日观察` (`weekday_us_stocks.yml`) | 交易日周一至五 07:15 | 20 分钟 | 四层结构 + 英伟达 NVDA 固定单列 |
+| `03 国家趋势与行业风向周记` (`weekly_macro_policy.yml`) | 每周一 06:30 | 25 分钟 | 宏观与自动化/嵌入式政策原文 + 1–3 年转型影响 |
+| `04 每周深度反省与 Top 10 周记` (`weekly_reflection.yml`) | 每周五 20:00 | 25 分钟 | 基于本周归档的五维度复盘 + 本周 Top 10 |
 
-### 1. 推送代码到你的 GitHub 仓库
-新建一个 GitHub 仓库（公开或私有均可），把本压缩包内全部文件推送上去。
+## 一次性配置（约 5 分钟）
 
-### 2. 获取 YouTube 上传令牌（只需做一次）
-1. 打开 [Google Cloud Console](https://console.cloud.google.com/)，新建项目并启用 **YouTube Data API v3**。
-2. 进入 **APIs & Services -> OAuth consent screen**，将你自己的 Gmail 添加为 **Test users**。
-3. 进入 **Credentials -> Create Credentials -> OAuth client ID**，类型选 **Desktop app**，下载 `client_secret.json` 放到本项目根目录。
-4. 本地安装依赖并运行授权脚本：
+1. 在 Google Cloud Console 开启 **YouTube Data API v3**，创建 **Desktop app** OAuth 客户端（并将自己的 Gmail 加进 OAuth Test users），下载 `client_secret.json` 放到项目根目录，运行：
    ```bash
    pip install google-auth-oauthlib
    python scripts/auth_youtube.py
    ```
-   浏览器登录你的 Google 账号授权后，终端会打印出 `YT_CLIENT_ID`、`YT_CLIENT_SECRET`、`YT_REFRESH_TOKEN`。
-
-### 3. 在 GitHub 仓库配置 4 个 Secrets
-打开仓库 `Settings -> Secrets and variables -> Actions -> New repository secret`，填入：
-- `GEMINI_API_KEY`（来自 Google AI Studio）
-- `YT_CLIENT_ID`
-- `YT_CLIENT_SECRET`
-- `YT_REFRESH_TOKEN`
-
-### 4. 手动试跑一次 & 自动定时生效
-进入仓库 `Actions -> Daily Frontier Tech Briefing to YouTube -> Run workflow` 即可立刻试跑一期。之后每天 **07:00（东京时间 / UTC 22:00）** 自动执行，08:00 前完成上传并更新 `data/latest.json`。
-
-> 可选调整：在仓库 `Settings -> Variables` 中可添加 `TARGET_MINUTES`（默认 `35`，可设 `30`–`60`）或 `GEMINI_MODEL`（默认 `gemini-2.5-pro`）。
+2. 打开仓库 `Settings -> Secrets and variables -> Actions`，新增 4 个 Secrets：
+   - `GEMINI_API_KEY`
+   - `YT_CLIENT_ID`
+   - `YT_CLIENT_SECRET`
+   - `YT_REFRESH_TOKEN`
+3. 在仓库 `Actions` 页面任选一条工作流点 **Run workflow** 即可立刻试跑验证。

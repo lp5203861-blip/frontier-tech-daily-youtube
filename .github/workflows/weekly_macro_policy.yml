@@ -1,0 +1,46 @@
+name: 03 国家趋势与行业风向周记 (YouTube)
+
+on:
+  schedule:
+    # 周日 UTC 22:30 = 北京时间周一 06:30（确保 07:30 前上传完成）
+    - cron: '30 22 * * 0'
+  workflow_dispatch:
+    inputs:
+      target_minutes:
+        description: '目标时长（分钟）'
+        required: false
+        default: '25'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg poppler-utils fonts-noto-cjk libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf2.0-0 libcairo2
+          pip install -r requirements.txt
+      - env:
+          REPORT_TYPE: weekly_macro_policy
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-pro' }}
+          TARGET_MINUTES: ${{ github.event.inputs.target_minutes || '25' }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY_STATUS: ${{ vars.YT_PRIVACY_STATUS || 'private' }}
+        run: python src/pipeline.py
+      - run: |
+          git config user.name "frontier-tech-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/
+          git diff --staged --quiet || git commit -m "chore: publish weekly macro policy briefing $(date -u +%Y-%m-%d)"
+          git push

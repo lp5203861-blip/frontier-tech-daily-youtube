@@ -1,5 +1,6 @@
 edge-tts>=6.1.12
 weasyprint>=62.0
+pypdfium2>=4.30.0
 Pillow>=10.0.0
 feedparser>=6.0.11
 requests>=2.31.0

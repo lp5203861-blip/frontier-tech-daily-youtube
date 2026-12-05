@@ -1,11 +1,13 @@
 """
-黑科技极简风 原生 4K (3840x2160) 视觉卡片渲染器（WeasyPrint 矢量 PDF + Poppler 192 DPI）
+黑科技极简风 原生 4K (3840x2160) 视觉卡片渲染器（WeasyPrint 矢量 PDF + pypdfium2 / Poppler 192 DPI）
 底部预留充足安全区，给双语字幕 + 实时音频波形 + 进度条互不遮挡。
 """
 import html
+import shutil
 import subprocess
 from pathlib import Path
 import weasyprint
+import pypdfium2 as pdfium
 from PIL import Image
 
 COMMON_CSS = """
@@ -14,7 +16,7 @@ COMMON_CSS = """
 html, body {
   width: 1920px; height: 1080px; overflow: hidden;
   background: #070A0F; color: #F1F5F9;
-  font-family: "Noto Sans CJK SC", "Noto Sans", sans-serif;
+  font-family: "Noto Sans CJK SC", "Noto Sans", "WenQuanYi Micro Hei", sans-serif;
 }
 .canvas {
   position: relative; width: 1920px; height: 1080px;
@@ -143,8 +145,22 @@ def _wrap_page(idx: int, total: int, date_str: str, label: str, body: str, sourc
 </div></body></html>"""
 
 
+def _pdf_to_4k_png(pdf_p: Path, png_p: Path):
+    if shutil.which("pdftoppm"):
+        subprocess.run(["pdftoppm", "-png", "-r", "192", "-singlefile", str(pdf_p), str(png_p.with_suffix(""))], check=True)
+    else:
+        doc = pdfium.PdfDocument(str(pdf_p))
+        page = doc[0]
+        # 192 DPI / 72 DPI = 2.6667x -> exact 3840x2160 native 4K
+        pil_img = page.render(scale=192 / 72).to_pil()
+        pil_img.save(png_p)
+        doc.close()
+    im = Image.open(png_p)
+    if im.size != (3840, 2160):
+        im.resize((3840, 2160), Image.Resampling.LANCZOS).save(png_p)
+
+
 def render_all_slides(plan: dict, out_dir: Path) -> list[Path]:
-    """原生 192 DPI 矢量光栅化输出 3840x2160 真 4K PNG"""
     out_dir.mkdir(parents=True, exist_ok=True)
     date_str = plan.get("date", "")
     topics = plan.get("topics", [])
@@ -229,14 +245,9 @@ def render_all_slides(plan: dict, out_dir: Path) -> list[Path]:
     png_paths = []
     for i, html_str in enumerate(pages_html, 1):
         pdf_p = out_dir / f"slide_{i:02d}.pdf"
-        prefix = out_dir / f"slide_{i:02d}"
         png_p = out_dir / f"slide_{i:02d}.png"
         weasyprint.HTML(string=html_str).write_pdf(str(pdf_p))
-        # 192 DPI = 原生 3840x2160 真 4K 矢量渲染
-        subprocess.run(["pdftoppm", "-png", "-r", "192", "-singlefile", str(pdf_p), str(prefix)], check=True)
-        im = Image.open(png_p)
-        if im.size != (3840, 2160):
-            im.resize((3840, 2160), Image.Resampling.LANCZOS).save(png_p)
+        _pdf_to_4k_png(pdf_p, png_p)
         png_paths.append(png_p)
         print(f"[SLIDE 4K] Rendered {png_p.name} ({Image.open(png_p).size})")
     return png_paths

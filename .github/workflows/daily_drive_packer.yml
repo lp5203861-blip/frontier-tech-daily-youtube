@@ -16,6 +16,14 @@ on:
         options:
           - daily
           - anime
+      reuse_existing:
+        description: '若云电脑本地已渲染好当日 4K 成片，是否直接复用补传 YouTube'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 permissions:
   contents: write
@@ -34,6 +42,7 @@ jobs:
           INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
           INSTABOX_MACHINE_NAME: lp
           PACK_TRACK: ${{ github.event.inputs.pack_track || (github.event.schedule == '30 11 * * *' && 'anime' || 'daily') }}
+          REUSE_EXISTING_MP4: ${{ github.event.inputs.reuse_existing || 'false' }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
@@ -72,7 +81,7 @@ jobs:
                           break
 
               # 使用后台任务避开 InstaBox 单次 /exec 60秒超时限制，随后轮询完成标志
-              envs = {k: os.environ.get(k, "") for k in ["PACK_TRACK", "YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN", "YT_PRIVACY_STATUS"]}
+              envs = {k: os.environ.get(k, "") for k in ["PACK_TRACK", "REUSE_EXISTING_MP4", "YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN", "YT_PRIVACY_STATUS"]}
               runner_script = (
                   "#!/usr/bin/env bash\n"
                   "set -eo pipefail\n"

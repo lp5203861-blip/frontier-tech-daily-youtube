@@ -3,11 +3,23 @@ YouTube Data API v3 自动断点续传模块
 自动设置栏目与标题、章节时间戳、完整图文要点、原文链接与隐私状态。
 """
 import os
+import re
 from pathlib import Path
 from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
+
+
+def _sanitize_yt_text(text: str) -> str:
+    """YouTube Data API v3 严禁标题/简介中出现 '<' 或 '>' 字符及非法控制符。"""
+    if not text:
+        return ""
+    s = str(text)
+    s = s.replace("->", "→").replace("<-", "←")
+    s = s.replace("<", "「").replace(">", "」")
+    s = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", s)
+    return s.strip()
 
 
 def build_youtube_description(plan: dict, chapters: list[tuple[str, str]]) -> str:
@@ -30,7 +42,7 @@ def build_youtube_description(plan: dict, chapters: list[tuple[str, str]]) -> st
             lines.append(f"   建议：{t['advice'][0].get('title')} - {t['advice'][0].get('body')}")
         lines.append("")
 
-    return "\n".join(lines)[:4900]
+    return _sanitize_yt_text("\n".join(lines))[:4900]
 
 
 def upload_to_youtube(mp4_path: Path, plan: dict, chapters: list[tuple[str, str]]) -> str:
@@ -46,7 +58,8 @@ def upload_to_youtube(mp4_path: Path, plan: dict, chapters: list[tuple[str, str]
     youtube = build("youtube", "v3", credentials=creds)
 
     prefix = plan.get("report_name", "前沿科技日报")
-    title = f"{prefix} {plan.get('date', '')}｜{plan.get('episode_title', '')}"[:100]
+    raw_title = f"{prefix} {plan.get('date', '')}｜{plan.get('episode_title', '')}"
+    title = _sanitize_yt_text(raw_title)[:100]
     description = build_youtube_description(plan, chapters)
     privacy = os.environ.get("YT_PRIVACY_STATUS", "private")
 
@@ -54,7 +67,7 @@ def upload_to_youtube(mp4_path: Path, plan: dict, chapters: list[tuple[str, str]
         "snippet": {
             "title": title,
             "description": description,
-            "tags": ["前沿科技日报", "AI", "英伟达", "嵌入式", "科技播客"],
+            "tags": [_sanitize_yt_text(t) for t in ["前沿科技日报", "AI", "英伟达", "嵌入式", "科技播客"]],
             "categoryId": "28",
             "defaultLanguage": "zh-Hans",
         },

@@ -125,6 +125,45 @@ def main():
     work_dir = root / "build_tmp" / f"pack_{track}_{date_tag}"
     inbox_dir = work_dir / "inbox"
     inbox_dir.mkdir(parents=True, exist_ok=True)
+    out_mp4 = work_dir / f"{track}_{date_tag}_4K_HQ.mp4"
+
+    # 若指定复用本地已渲染完成的 4K 成片，则跳过重新渲染直接补传 YouTube
+    if os.environ.get("REUSE_EXISTING_MP4", "").lower() == "true" and out_mp4.exists() and out_mp4.stat().st_size > 10_000_000:
+        local_plans = sorted(inbox_dir.glob("*_plan.json"))
+        if local_plans:
+            merged_plan = None
+            all_topics = []
+            for p in local_plans:
+                pl = json.loads(p.read_text(encoding="utf-8"))
+                if merged_plan is None:
+                    merged_plan = dict(pl)
+                    merged_plan["topics"] = []
+                all_topics.extend(pl.get("topics", []))
+            merged_plan["topics"] = all_topics
+            total_sec = _probe_duration(out_mp4)
+            chapters = [("00:00", "开场与本期议题总览")]
+            n_topics = max(len(all_topics), 1)
+            step = total_sec / (n_topics + 1)
+            for idx, t in enumerate(all_topics, 1):
+                s = int(idx * step)
+                chapters.append((f"{s // 60:02d}:{s % 60:02d}", t.get("headline", f"议题 {idx}")[:40]))
+            print(f"[PACK REUSE] Reusing existing 4K MP4 ({out_mp4.stat().st_size / 1e6:.1f} MB, {total_sec / 60:.1f} min)")
+            youtube_url = upload_to_youtube(out_mp4, merged_plan, chapters)
+            print(f"[PACK DONE] Uploaded merged 4K HQ {track} video to YouTube: {youtube_url}")
+            data_dir = root / "data" / "archive"
+            data_dir.mkdir(parents=True, exist_ok=True)
+            record = {
+                "track": track,
+                "date": date_tag,
+                "parts_merged": len(local_plans),
+                "title": merged_plan.get("episode_title"),
+                "youtube_url": youtube_url,
+                "duration_minutes": round(total_sec / 60, 1),
+            }
+            (data_dir / f"{date_tag}_{track}_packed.json").write_text(
+                json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            return
 
     drive = _get_drive_service()
     root_folder = _find_folder(drive, "daily-video-inbox")
@@ -171,7 +210,6 @@ def main():
     slide_durs = slide_durs[:min_n]
 
     chapters = build_chapters(merged_plan, slide_durs)
-    out_mp4 = work_dir / f"{track}_{date_tag}_4K_HQ.mp4"
     compose_video(slide_pngs, slide_durs, master_wav, sub_ass, out_mp4, work_dir)
 
     youtube_url = upload_to_youtube(out_mp4, merged_plan, chapters)

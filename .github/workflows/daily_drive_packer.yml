@@ -1,0 +1,88 @@
+name: 07 云电脑自动唤醒打包 (读取 Drive 交接箱 -> 4K 合并美化 -> YouTube)
+
+on:
+  schedule:
+    # 每天北京时间 07:20 (UTC 23:20) 自动唤醒云电脑，合并当天 4 集主循环题材并直传 YouTube
+    - cron: '20 23 * * *'
+    # 每天北京时间 19:30 (UTC 11:30) 自动唤醒云电脑，打包当天原创热血国漫并直传 YouTube
+    - cron: '30 11 * * *'
+  workflow_dispatch:
+    inputs:
+      pack_track:
+        description: '打包赛道 (daily=每日4集主循环, anime=每日原创热血国漫)'
+        required: true
+        default: 'daily'
+        type: choice
+        options:
+          - daily
+          - anime
+
+permissions:
+  contents: write
+
+jobs:
+  wake-and-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Wake InstaBox lp -> Pack 4K HQ from Drive -> Upload YouTube -> Suspend
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+          INSTABOX_MACHINE_NAME: lp
+          PACK_TRACK: ${{ github.event.inputs.pack_track || (github.event.schedule == '30 11 * * *' && 'anime' || 'daily') }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY_STATUS: ${{ vars.YT_PRIVACY_STATUS || 'private' }}
+        run: |
+          python3 - << 'PY'
+          import os, sys, json, time, uuid, urllib.request
+          API_KEY = os.environ["INSTABOX_API_KEY"]
+          BASE = "https://api.instabox.sh"
+          UA = "FrontierTechDailyPacker/1.0"
+          def api_req(method, path, body=None, mutating=False):
+              headers = {"X-API-Key": API_KEY, "User-Agent": UA, "Accept": "application/json"}
+              data = json.dumps(body).encode("utf-8") if body is not None else None
+              if data is not None: headers["Content-Type"] = "application/json"
+              if mutating: headers["Idempotency-Key"] = str(uuid.uuid4())
+              req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
+              with urllib.request.urlopen(req, timeout=180) as r:
+                  raw = r.read().decode("utf-8")
+                  return r.status, json.loads(raw) if raw.strip() else {}
+          _, resp = api_req("GET", "/v1/machines")
+          machines = resp if isinstance(resp, list) else resp.get("machines", resp.get("data", []))
+          target = next((m for m in machines if m.get("name") == os.environ.get("INSTABOX_MACHINE_NAME", "lp")), machines[0])
+          mid = target["id"]
+          try:
+              if target.get("state") != "running" or not (target.get("runtime") or {}).get("ready"):
+                  if target.get("state") == "suspended":
+                      api_req("POST", f"/v1/machines/{mid}/resume", body={}, mutating=True)
+                  for _ in range(60):
+                      time.sleep(2)
+                      _, info = api_req("GET", f"/v1/machines/{mid}")
+                      m = info.get("machine", info)
+                      if m.get("state") == "running" and (m.get("runtime") or {}).get("ready"):
+                          break
+              envs = {k: os.environ.get(k, "") for k in ["PACK_TRACK", "YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN", "YT_PRIVACY_STATUS"]}
+              prefix = " ".join(f"{k}={json.dumps(v)}" for k, v in envs.items())
+              cmd = (
+                  "set -e; cd /data/workspace/frontier-tech-daily-youtube && git pull origin main && "
+                  "pip3 install -q -r requirements.txt && "
+                  f"{prefix} python3 src/pack_from_drive.py && "
+                  "git add data/ && (git diff --staged --quiet || git commit -m 'chore: packed 4K HQ video from Drive') && git push origin main"
+              )
+              _, res = api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": cmd}, mutating=True)
+              print(res.get("stdout", ""))
+              if res.get("stderr"): print(res.get("stderr", ""), file=sys.stderr)
+              if res.get("exitCode", 1) != 0: raise RuntimeError(f"exitCode={res.get('exitCode')}")
+          finally:
+              try:
+                  api_req("POST", f"/v1/machines/{mid}/suspend", body={}, mutating=True)
+                  print("[INSTABOX] Suspended cleanly.")
+              except Exception as e:
+                  print("[WARN] Suspend:", e, file=sys.stderr)
+          PY

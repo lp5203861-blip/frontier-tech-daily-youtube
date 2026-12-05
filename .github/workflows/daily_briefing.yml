@@ -1,8 +1,9 @@
-name: 01 前沿科技与 GitHub 主日报 (YouTube 4K)
+name: 01 前沿科技与 GitHub 主日报 (YouTube 4K HQ)
 
 on:
   schedule:
-    - cron: '0 22 * * *'
+    # 提前 3.5 小时启动：UTC 20:30 = 北京时间 04:30（东京 05:30），高画质慢编确保 08:00 前稳妥上线
+    - cron: '30 20 * * *'
   workflow_dispatch:
     inputs:
       target_minutes:
@@ -17,7 +18,7 @@ permissions:
 jobs:
   build-and-upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

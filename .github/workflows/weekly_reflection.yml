@@ -1,8 +1,9 @@
-name: 04 每周深度反省与 Top 10 周记 (YouTube 4K)
+name: 04 每周深度反省与 Top 10 周记 (YouTube 4K HQ)
 
 on:
   schedule:
-    - cron: '0 12 * * 5'
+    # 提前 3.5 小时：周五 UTC 10:00 = 北京时间周五 18:00（确保 21:30 前高画质上传完成）
+    - cron: '0 10 * * 5'
   workflow_dispatch:
     inputs:
       target_minutes:
@@ -17,7 +18,7 @@ permissions:
 jobs:
   build-and-upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

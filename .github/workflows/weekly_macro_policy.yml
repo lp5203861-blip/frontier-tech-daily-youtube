@@ -1,8 +1,9 @@
-name: 03 国家趋势与行业风向周记 (YouTube 4K)
+name: 03 国家趋势与行业风向周记 (YouTube 4K HQ)
 
 on:
   schedule:
-    - cron: '30 22 * * 0'
+    # 提前 3.5 小时：周日 UTC 20:00 = 北京时间周一 04:00（确保周一 07:30 前高画质上传完成）
+    - cron: '0 20 * * 0'
   workflow_dispatch:
     inputs:
       target_minutes:
@@ -17,7 +18,7 @@ permissions:
 jobs:
   build-and-upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

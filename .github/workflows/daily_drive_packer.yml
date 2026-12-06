@@ -19,6 +19,7 @@ on:
           - daily
           - drama
           - anime
+          - flagship
       reuse_existing:
         description: '若云电脑本地已渲染好当日成片，是否直接复用补传 YouTube'
         required: false

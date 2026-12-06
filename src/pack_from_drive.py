@@ -145,7 +145,7 @@ def main():
         print("[INFO] Google Drive folder 'daily-video-inbox' not found yet. Exiting cleanly.")
         return
 
-    sub_name = f"{date_tag}" if track == "daily" else f"anime-{date_tag}"
+    sub_name = f"{date_tag}" if track == "daily" else f"{track}-{date_tag}"
     target_folder = _find_folder(drive, sub_name, parent_id=root_folder) or root_folder
 
     res = drive.files().list(

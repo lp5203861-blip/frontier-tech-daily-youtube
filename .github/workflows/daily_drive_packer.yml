@@ -4,17 +4,20 @@ on:
   schedule:
     # 每天北京时间 07:20 (UTC 23:20) 自动唤醒云电脑，合并当天 4 集主循环题材并直传 YouTube
     - cron: '20 23 * * *'
+    # 每天北京时间 15:00 (UTC 07:00) 自动唤醒云电脑，打包当天原创微短剧并直传 YouTube
+    - cron: '0 7 * * *'
     # 每天北京时间 19:30 (UTC 11:30) 自动唤醒云电脑，打包当天 20 分钟原创热血国漫并直传 YouTube
     - cron: '30 11 * * *'
   workflow_dispatch:
     inputs:
       pack_track:
-        description: '打包赛道 (daily=每日4集主循环, anime=每日20分钟原创热血国漫)'
+        description: '打包赛道 (daily=每日4集主循环, drama=每日原创微短剧, anime=每日20分钟原创热血国漫)'
         required: true
         default: 'daily'
         type: choice
         options:
           - daily
+          - drama
           - anime
       reuse_existing:
         description: '若云电脑本地已渲染好当日成片，是否直接复用补传 YouTube'
@@ -41,7 +44,7 @@ jobs:
         env:
           INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
           INSTABOX_MACHINE_NAME: lp
-          PACK_TRACK: ${{ github.event.inputs.pack_track || (github.event.schedule == '30 11 * * *' && 'anime' || 'daily') }}
+          PACK_TRACK: ${{ github.event.inputs.pack_track || (github.event.schedule == '30 11 * * *' && 'anime' || (github.event.schedule == '0 7 * * *' && 'drama' || 'daily')) }}
           REUSE_EXISTING_MP4: ${{ github.event.inputs.reuse_existing || 'false' }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -125,7 +128,7 @@ jobs:
               hit_guard = False
               rc = None
               try:
-                  print(f"[RELAY] Starting round {round_idx}/{MAX_RELAY_ROUNDS} (resume_wip={resume_wip})")
+                  print(f"[RELAY] Starting round {round_idx}/{MAX_RELAY_ROUNDS} (track={os.environ.get('PACK_TRACK')}, resume_wip={resume_wip})")
                   wake_and_wait(mid)
 
                   envs = {k: os.environ.get(k, "") for k in ["PACK_TRACK", "REUSE_EXISTING_MP4", "YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN", "YT_PRIVACY_STATUS"]}

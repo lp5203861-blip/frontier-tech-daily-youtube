@@ -1,0 +1,9 @@
+From https://github.com/lp5203861-blip/frontier-tech-daily-youtube
+ * branch            main       -> FETCH_HEAD
+Already up to date.
+Traceback (most recent call last):
+  File "/data/workspace/frontier-tech-daily-youtube/src/pack_from_drive.py", line 22, in <module>
+    from cinema_engine import render_cinema_video, probe_dur, generate_youtube_thumbnail
+  File "/data/workspace/frontier-tech-daily-youtube/src/cinema_engine.py", line 16, in <module>
+    import numpy as np
+ModuleNotFoundError: No module named 'numpy'

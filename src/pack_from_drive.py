@@ -2,7 +2,10 @@
 纯美化打包 + 直传 YouTube 引擎（零外部 AI API Key！）
 从 Google Drive 的 `daily-video-inbox` 目录拉取 Gemini 当天生成的分集素材：
 - 优先使用 Gemini 原生双人自然对话音频（NotebookLM 同源真人感）+ 真实实拍照片 (real_*.jpg)
-- 采用去 AI 味极简电影感动态剪辑引擎（Glass and Alloy 高潮 BGM + 专属无缝衔接片头/极简片尾 + 干净白字实时字幕）
+- 混合架构：
+  1. 剪辑前：调用云电脑本地 ffmpeg-skill (silence.py --speech-aware) 智能剪除多余拖沓静音，拉紧口播节奏
+  2. 核心渲染：原生去 AI 味极简电影感动态剪辑引擎（Glass and Alloy 高潮 BGM + 专属无缝片头/极简片尾 + 干净白字实时字幕）
+  3. 上传前：调用 ffmpeg-skill (check.py --platform youtube + look.py --tiles 3x2) 零重编码合规质检并留存 6 格审片图
 """
 import os
 import io
@@ -17,6 +20,27 @@ from googleapiclient.http import MediaIoBaseDownload
 
 from cinema_engine import render_cinema_video, probe_dur
 from upload_youtube import upload_to_youtube
+
+FFMPEG_SKILL_DIR = Path.home() / ".claude/skills/ffmpeg-skill/scripts"
+
+
+def _run_ffmpeg_skill(script_name: str, args: list[str]) -> tuple[bool, str]:
+    script = FFMPEG_SKILL_DIR / script_name
+    if not script.exists():
+        print(f"[FFMPEG-SKILL] {script} not found; skipping optional step.")
+        return False, ""
+    cmd = ["python3", str(script)] + args
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        out = (res.stdout or "").strip()
+        if res.returncode == 0:
+            print(f"[FFMPEG-SKILL] {script_name} OK: {out[:240]}")
+            return True, out
+        print(f"[FFMPEG-SKILL] {script_name} WARN (rc={res.returncode}): {(res.stderr or out)[:240]}")
+        return False, out
+    except Exception as e:
+        print(f"[FFMPEG-SKILL] {script_name} skipped due to error: {e}")
+        return False, ""
 
 
 def _get_drive_service():
@@ -85,16 +109,22 @@ def _merge_plans_and_voice(ep_files: list[Path], work_dir: Path) -> tuple[dict, 
     if not audio_segments:
         print("[TTS] No external native WAV found in Drive inbox; falling back to edge-tts.")
         voice_wav, _, _ = synthesize_all_segments(merged_plan, work_dir)
-        return merged_plan, voice_wav
+    else:
+        print(f"[TTS] Merging {len(audio_segments)} native natural-voice audio segments.")
+        concat_txt = work_dir / "ext_audio_concat.txt"
+        concat_txt.write_text("\n".join(f"file '{p.resolve()}'" for p in audio_segments), encoding="utf-8")
+        voice_wav = work_dir / "ext_voice_48k.wav"
+        subprocess.run([
+            "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_txt),
+            "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(voice_wav),
+        ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-    print(f"[TTS] Merging {len(audio_segments)} native natural-voice audio segments.")
-    concat_txt = work_dir / "ext_audio_concat.txt"
-    concat_txt.write_text("\n".join(f"file '{p.resolve()}'" for p in audio_segments), encoding="utf-8")
-    voice_wav = work_dir / "ext_voice_48k.wav"
-    subprocess.run([
-        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_txt),
-        "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(voice_wav),
-    ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # 卡口 1：用 ffmpeg-skill silence.py 智能剪掉多余拖沓静音，拉紧口播节奏
+    tight_wav = work_dir / "voice_tight_48k.wav"
+    ok, _ = _run_ffmpeg_skill("silence.py", [str(voice_wav), "-o", str(tight_wav), "--speech-aware", "--overwrite", "--json-brief"])
+    if ok and tight_wav.exists() and tight_wav.stat().st_size > 100_000:
+        voice_wav = tight_wav
+
     return merged_plan, voice_wav
 
 
@@ -150,11 +180,16 @@ def main():
     bgm_mp3 = root / "assets/bgm/glass_and_alloy.mp3"
     chapters = render_cinema_video(merged_plan, voice_wav, real_photos, bgm_mp3, out_mp4, work_dir)
 
+    # 卡口 2：上传前用 ffmpeg-skill 执行 YouTube 平台合规质检 + 3x2 抽帧审片图留档
+    data_dir = root / "data" / "archive"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    check_ok, check_summary = _run_ffmpeg_skill("check.py", [str(out_mp4), "--platform", "youtube", "--json-brief"])
+    look_png = data_dir / f"{date_tag}_{track}_look.png"
+    _run_ffmpeg_skill("look.py", [str(out_mp4), "--tiles", "3x2", "-o", str(look_png), "--overwrite", "--json-brief"])
+
     youtube_url = upload_to_youtube(out_mp4, merged_plan, chapters)
     print(f"[PACK DONE] Uploaded cinema HQ {track} video to YouTube: {youtube_url}")
 
-    data_dir = root / "data" / "archive"
-    data_dir.mkdir(parents=True, exist_ok=True)
     record = {
         "track": track,
         "date": date_tag,
@@ -163,6 +198,9 @@ def main():
         "title": merged_plan.get("episode_title"),
         "youtube_url": youtube_url,
         "duration_minutes": round(probe_dur(out_mp4) / 60, 1),
+        "ffmpeg_skill_check_ok": check_ok,
+        "ffmpeg_skill_check_summary": check_summary[:300],
+        "look_sheet": look_png.name if look_png.exists() else None,
     }
     (data_dir / f"{date_tag}_{track}_packed.json").write_text(
         json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"

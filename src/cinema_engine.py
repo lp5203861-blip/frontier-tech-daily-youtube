@@ -229,7 +229,7 @@ def mix_cinema_audio(vo_wav: Path, bgm_mp3: Path, total_sec: float, cut_times: l
     delay_ms = int(INTRO_DUR * 1000)
     subprocess.run([
         "ffmpeg", "-y", "-i", str(vo_wav),
-        "-af", f"highpass=f=80,loudnorm=I=-15:TP=-1.5:LRA=9,adelay={delay_ms}|{delay_ms},apad=whole_dur={total_sec:.3f}",
+        "-af", f"highpass=f=80,loudnorm=I=-14:TP=-1.0:LRA=9,adelay={delay_ms}|{delay_ms},apad=whole_dur={total_sec:.3f}",
         "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(vo_padded),
     ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -240,7 +240,7 @@ def mix_cinema_audio(vo_wav: Path, bgm_mp3: Path, total_sec: float, cut_times: l
         subprocess.run([
             "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(bgm_mp3),
             "-t", f"{total_sec:.3f}", "-vn",
-            "-af", f"loudnorm=I=-15:TP=-1.5:LRA=8,afade=t=in:st=0:d=0.35,afade=t=out:st={fade_out_st:.3f}:d=2.3",
+            "-af", f"loudnorm=I=-14:TP=-1.0:LRA=8,afade=t=in:st=0:d=0.35,afade=t=out:st={fade_out_st:.3f}:d=2.3",
             "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(bgm_wav),
         ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     else:

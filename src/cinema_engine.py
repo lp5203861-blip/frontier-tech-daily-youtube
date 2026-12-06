@@ -224,9 +224,15 @@ def _transcribe_realtime_whisper(vo_wav: Path, plan: dict) -> list[tuple[float, 
 
     model_name = os.environ.get("WHISPER_MODEL", "small")
     print(f"[SUB] Loading faster-whisper model='{model_name}' (cpu/int8)...")
+    # 用 ffmpeg 直接解码为 16kHz 单声道 float32 PCM 传入，彻底绕开 PyAV 16+ av.open(metadata_errors) 兼容崩溃
+    raw_pcm = subprocess.check_output([
+        "ffmpeg", "-v", "error", "-i", str(vo_wav),
+        "-f", "s16le", "-acodec", "pcm_s16le", "-ar", "16000", "-ac", "1", "-",
+    ])
+    audio_f32 = np.frombuffer(raw_pcm, dtype=np.int16).astype(np.float32) / 32768.0
     model = WhisperModel(model_name, device="cpu", compute_type="int8")
     segments, _ = model.transcribe(
-        str(vo_wav),
+        audio_f32,
         language="zh",
         initial_prompt=prompt_hint,
         vad_filter=True,

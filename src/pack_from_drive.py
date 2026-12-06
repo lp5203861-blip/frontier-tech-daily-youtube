@@ -1,10 +1,8 @@
 """
 纯美化打包 + 直传 YouTube 引擎（零外部 AI API Key！）
 从 Google Drive 的 `daily-video-inbox` 目录拉取 Gemini 当天生成的分集素材：
-- daily 赛道：合并 1–4 集（~28 分钟）+ 科技氛围三层 BGM + 4K 30fps CRF 17；
-- anime 赛道：合并上/中/下 3 篇（~21 分钟）+ 专属国风热血史诗 BGM + 4K 30fps CRF 17；
-优先使用 Gemini 原生双人自然对话音频（NotebookLM 同源真人感），自动按字符权重对齐
-每一页 4K 画面与中英双语 ASS 字幕；仅在缺失外置音频时回退到 edge-tts。
+- 优先使用 Gemini 原生双人自然对话音频（NotebookLM 同源真人感）+ 真实实拍照片 (real_*.jpg)
+- 采用去 AI 味极简电影感动态剪辑引擎（Glass and Alloy 高潮 BGM + 专属无缝衔接片头/极简片尾 + 干净白字实时字幕）
 """
 import os
 import io
@@ -17,9 +15,7 @@ from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseDownload
 
-from bgm_engine import mix_bgm_with_voice, generate_transition_chime
-from render_slides import render_all_slides
-from build_video import build_chapters, compose_video
+from cinema_engine import render_cinema_video, probe_dur
 from upload_youtube import upload_to_youtube
 
 
@@ -57,87 +53,14 @@ def _download_file(drive, file_id: str, dest: Path):
             _, done = downloader.next_chunk()
 
 
-def _probe_duration(p: Path) -> float:
-    out = subprocess.check_output([
-        "ffprobe", "-v", "error", "-show_entries", "format=duration",
-        "-of", "default=noprint_wrappers=1:nokey=1", str(p),
-    ]).decode().strip()
-    return float(out)
-
-
-def _collect_slide_turns(plan: dict) -> list[list[dict]]:
-    """按 render_all_slides 的页面顺序提取每一页的对话台词列表。"""
-    segments = [plan.get("intro_dialogue", [])]
-    for t in plan.get("topics", []):
-        segments.append(t.get("dialogue_news", []))
-        segments.append(t.get("dialogue_insight", []))
-    segments.append(plan.get("outro_dialogue", []))
-    return segments
-
-
-def _align_subtitles_and_slides(
-    merged_plan: dict, wav_durs: list[float], chime_sec: float = 0.45
-) -> tuple[list[float], list[dict]]:
-    """
-    将外置高质量人声音频与所有 4K 幻灯片及双语字幕精确对齐：
-    - 若外置音频段数与页面数一致，每页精准对应各自音频时长；
-    - 否则按每页台词字数权重把总音频时长平滑分配给各页，再按单句字数权重生成每条中英字幕起止时间。
-    """
-    slide_turns = _collect_slide_turns(merged_plan)
-    n_slides = len(slide_turns)
-    total_audio = sum(wav_durs) + chime_sec * max(len(wav_durs) - 1, 0)
-
-    if len(wav_durs) == n_slides:
-        slide_durs = [
-            d + (chime_sec if i < n_slides - 1 else 0.0)
-            for i, d in enumerate(wav_durs)
-        ]
-    else:
-        weights = [
-            max(sum(len(turn.get("text", "").strip()) for turn in turns), 12)
-            for turns in slide_turns
-        ]
-        total_w = sum(weights)
-        slide_durs = [total_audio * (w / total_w) for w in weights]
-
-    sub_events: list[dict] = []
-    cursor = 0.0
-    for s_idx, (turns, s_dur) in enumerate(zip(slide_turns, slide_durs)):
-        valid_turns = [t for t in turns if t.get("text", "").strip()]
-        if not valid_turns:
-            cursor += s_dur
-            continue
-        speak_dur = max(s_dur - (chime_sec if s_idx < n_slides - 1 else 0.0), 1.0)
-        t_weights = [max(len(t["text"].strip()), 4) for t in valid_turns]
-        t_total = sum(t_weights)
-        local_cur = cursor
-        for t, tw in zip(valid_turns, t_weights):
-            d = speak_dur * (tw / t_total)
-            sub_events.append({
-                "start": local_cur,
-                "end": max(local_cur + d - 0.08, local_cur + 0.3),
-                "speaker": t.get("speaker", "陆远"),
-                "zh": t["text"].strip(),
-                "en": t.get("en", "").strip(),
-            })
-            local_cur += d
-        cursor += s_dur
-
-    return slide_durs, sub_events
-
-
-def _merge_plans_and_audio(ep_dirs: list[Path], work_dir: Path) -> tuple[dict, Path, list[float], Path]:
-    from tts_engine import write_bilingual_ass, synthesize_all_segments
+def _merge_plans_and_voice(ep_files: list[Path], work_dir: Path) -> tuple[dict, Path]:
+    from tts_engine import synthesize_all_segments
 
     merged_plan = None
     all_topics = []
     audio_segments = []
-    wav_durs = []
 
-    chime_wav = work_dir / "chime_045s.wav"
-    generate_transition_chime(chime_wav, sr=48000)
-
-    for ep_idx, ep_file in enumerate(ep_dirs, 1):
+    for ep_idx, ep_file in enumerate(ep_files, 1):
         plan = json.loads(ep_file.read_text(encoding="utf-8"))
         if merged_plan is None:
             merged_plan = dict(plan)
@@ -155,83 +78,36 @@ def _merge_plans_and_audio(ep_dirs: list[Path], work_dir: Path) -> tuple[dict, P
                 "ffmpeg", "-y", "-i", str(w),
                 "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(norm_w),
             ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            d = _probe_duration(norm_w)
-            if audio_segments:
-                audio_segments.append(chime_wav)
             audio_segments.append(norm_w)
-            wav_durs.append(d)
 
     merged_plan["topics"] = all_topics
 
     if not audio_segments:
         print("[TTS] No external native WAV found in Drive inbox; falling back to edge-tts.")
-        voice_wav, slide_durs, sub_ass = synthesize_all_segments(merged_plan, work_dir)
-        return merged_plan, voice_wav, slide_durs, sub_ass
+        voice_wav, _, _ = synthesize_all_segments(merged_plan, work_dir)
+        return merged_plan, voice_wav
 
-    print(f"[TTS] Using {len(wav_durs)} external natural-voice audio file(s) (total {sum(wav_durs)/60:.1f} min)!")
+    print(f"[TTS] Merging {len(audio_segments)} native natural-voice audio segments.")
     concat_txt = work_dir / "ext_audio_concat.txt"
     concat_txt.write_text("\n".join(f"file '{p.resolve()}'" for p in audio_segments), encoding="utf-8")
     voice_wav = work_dir / "ext_voice_48k.wav"
     subprocess.run([
         "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_txt),
-        "-af", "highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=11",
         "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(voice_wav),
     ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-    slide_durs, sub_events = _align_subtitles_and_slides(merged_plan, wav_durs, chime_sec=0.45)
-    sub_ass = work_dir / "subtitles.ass"
-    write_bilingual_ass(sub_events, sub_ass)
-    return merged_plan, voice_wav, slide_durs, sub_ass
+    return merged_plan, voice_wav
 
 
 def main():
     root = Path(__file__).resolve().parent.parent
-    track = os.environ.get("PACK_TRACK", "daily").strip()  # daily 或 anime
+    track = os.environ.get("PACK_TRACK", "daily").strip()
     today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d")
     date_tag = os.environ.get("PACK_DATE", today)
 
     work_dir = root / "build_tmp" / f"pack_{track}_{date_tag}"
     inbox_dir = work_dir / "inbox"
     inbox_dir.mkdir(parents=True, exist_ok=True)
-    out_mp4 = work_dir / f"{track}_{date_tag}_4K_HQ.mp4"
-
-    # 若指定复用本地已渲染完成的 4K 成片，则跳过重新渲染直接补传 YouTube
-    if os.environ.get("REUSE_EXISTING_MP4", "").lower() == "true" and out_mp4.exists() and out_mp4.stat().st_size > 10_000_000:
-        local_plans = sorted(inbox_dir.glob("*_plan.json"))
-        if local_plans:
-            merged_plan = None
-            all_topics = []
-            for p in local_plans:
-                pl = json.loads(p.read_text(encoding="utf-8"))
-                if merged_plan is None:
-                    merged_plan = dict(pl)
-                    merged_plan["topics"] = []
-                all_topics.extend(pl.get("topics", []))
-            merged_plan["topics"] = all_topics
-            total_sec = _probe_duration(out_mp4)
-            chapters = [("00:00", "开场与本期议题总览")]
-            n_topics = max(len(all_topics), 1)
-            step = total_sec / (n_topics + 1)
-            for idx, t in enumerate(all_topics, 1):
-                s = int(idx * step)
-                chapters.append((f"{s // 60:02d}:{s % 60:02d}", t.get("headline", f"议题 {idx}")[:40]))
-            print(f"[PACK REUSE] Reusing existing 4K MP4 ({out_mp4.stat().st_size / 1e6:.1f} MB, {total_sec / 60:.1f} min)")
-            youtube_url = upload_to_youtube(out_mp4, merged_plan, chapters)
-            print(f"[PACK DONE] Uploaded merged 4K HQ {track} video to YouTube: {youtube_url}")
-            data_dir = root / "data" / "archive"
-            data_dir.mkdir(parents=True, exist_ok=True)
-            record = {
-                "track": track,
-                "date": date_tag,
-                "parts_merged": len(local_plans),
-                "title": merged_plan.get("episode_title"),
-                "youtube_url": youtube_url,
-                "duration_minutes": round(total_sec / 60, 1),
-            }
-            (data_dir / f"{date_tag}_{track}_packed.json").write_text(
-                json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"
-            )
-            return
+    out_mp4 = work_dir / f"{track}_{date_tag}_cinema_HQ.mp4"
 
     drive = _get_drive_service()
     root_folder = _find_folder(drive, "daily-video-inbox")
@@ -249,39 +125,33 @@ def main():
         pageSize=100,
     ).execute()
     files = res.get("files", [])
-    plan_files = [f for f in files if f["name"].endswith("_plan.json") and (track in f["name"] or date_tag in f["name"] or target_folder != root_folder)]
-
+    plan_files = [f for f in files if f["name"].endswith("_plan.json")]
     if not plan_files:
         print(f"[INFO] No queued *_plan.json found for {track} ({date_tag}). Nothing to pack.")
         return
 
     downloaded_plans = []
+    real_photos = []
     for f in files:
-        if f["name"].endswith(("_plan.json", ".wav", ".mp3", ".png", ".jpg")):
-            dest = inbox_dir / f["name"]
+        name = f["name"]
+        if name.endswith(("_plan.json", ".wav", ".mp3", ".png", ".jpg", ".jpeg", ".webp")):
+            dest = inbox_dir / name
             _download_file(drive, f["id"], dest)
-            if f["name"].endswith("_plan.json"):
+            if name.endswith("_plan.json"):
                 downloaded_plans.append(dest)
+            elif name.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+                real_photos.append(dest)
 
     downloaded_plans.sort()
-    print(f"[PACK] Downloaded {len(downloaded_plans)} parts from Google Drive for {sub_name}.")
+    real_photos.sort()
+    print(f"[PACK] Downloaded {len(downloaded_plans)} plan(s) and {len(real_photos)} real photo(s) for {sub_name}.")
 
-    merged_plan, voice_wav, slide_durs, sub_ass = _merge_plans_and_audio(downloaded_plans, work_dir)
-    master_wav = work_dir / "master_mixed.wav"
-    bgm_style = "anime" if track == "anime" else "tech"
-    bgm_dir = root / ("assets/bgm_anime" if track == "anime" else "assets/bgm")
-    mix_bgm_with_voice(voice_wav, master_wav, bgm_dir, work_dir, style=bgm_style)
-
-    slide_pngs = render_all_slides(merged_plan, work_dir / "slides_4k")
-    min_n = min(len(slide_pngs), len(slide_durs))
-    slide_pngs = slide_pngs[:min_n]
-    slide_durs = slide_durs[:min_n]
-
-    chapters = build_chapters(merged_plan, slide_durs)
-    compose_video(slide_pngs, slide_durs, master_wav, sub_ass, out_mp4, work_dir)
+    merged_plan, voice_wav = _merge_plans_and_voice(downloaded_plans, work_dir)
+    bgm_mp3 = root / "assets/bgm/glass_and_alloy.mp3"
+    chapters = render_cinema_video(merged_plan, voice_wav, real_photos, bgm_mp3, out_mp4, work_dir)
 
     youtube_url = upload_to_youtube(out_mp4, merged_plan, chapters)
-    print(f"[PACK DONE] Uploaded merged 4K HQ {track} video to YouTube: {youtube_url}")
+    print(f"[PACK DONE] Uploaded cinema HQ {track} video to YouTube: {youtube_url}")
 
     data_dir = root / "data" / "archive"
     data_dir.mkdir(parents=True, exist_ok=True)
@@ -289,9 +159,10 @@ def main():
         "track": track,
         "date": date_tag,
         "parts_merged": len(downloaded_plans),
+        "real_photos_used": len(real_photos),
         "title": merged_plan.get("episode_title"),
         "youtube_url": youtube_url,
-        "duration_minutes": round(sum(slide_durs) / 60, 1),
+        "duration_minutes": round(probe_dur(out_mp4) / 60, 1),
     }
     (data_dir / f"{date_tag}_{track}_packed.json").write_text(
         json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"

@@ -25,18 +25,18 @@ Already up to date.
 [SYNC] Scene 11 (ring_gauges) LOCKED @ 361.52s -> '更加挑剔的选择合作对象'
 [SYNC] Scene 12 (line_chart) LOCKED @ 413.78s -> '或者达SPV特殊目的实体'
 [SYNC] Scene 13 (squeeze_chain) LOCKED @ 435.18s -> '因为价格占腰斩一半'
-[WEB ENGINE v6] Rendering 12165 frames (506.9s @ 24fps) with 13 speech-locked scenes...
-  [1200/12165] elapsed=146.2s
-  [2400/12165] elapsed=212.8s
-  [3600/12165] elapsed=273.7s
-  [4800/12165] elapsed=334.4s
-  [6000/12165] elapsed=395.2s
-  [7200/12165] elapsed=456.4s
-  [8400/12165] elapsed=517.3s
-  [9600/12165] elapsed=579.1s
-  [10800/12165] elapsed=640.0s
-  [12000/12165] elapsed=703.6s
-[WEB ENGINE v6] Render complete in 712.8s -> /data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-06/daily_2026-12-06_cinema_HQ.mp4
+[WEB ENGINE v7.0 4K UHD] Rendering 12165 frames (506.9s @ 24fps) with 13 speech-locked scenes...
+  [1200/12165] elapsed=393.2s
+  [2400/12165] elapsed=732.6s
+  [3600/12165] elapsed=1079.9s
+  [4800/12165] elapsed=1353.2s
+  [6000/12165] elapsed=1610.5s
+  [7200/12165] elapsed=1870.6s
+  [8400/12165] elapsed=2138.5s
+  [9600/12165] elapsed=2392.4s
+  [10800/12165] elapsed=2651.8s
+  [12000/12165] elapsed=2872.2s
+[WEB ENGINE v7.0 4K UHD] Render complete in 2909.5s -> /data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-06/daily_2026-12-06_cinema_HQ.mp4
 [FFMPEG-SKILL] check.py OK: {
   "status": "completed",
   "output": null,
@@ -61,7 +61,7 @@ Already up to date.
     "fps": 25.0,
     "
 [QA GATE HOLD] Rendered MP4 & 4x3 look sheet staged for Final Output QA Inspector + Master Orchestrator review. Upload blocked until APPROVED_TO_PUBLISH.json is signed.
-[main 6733a91] chore: packed cinema HQ video from Drive
+[main 09f603b] chore: packed cinema HQ video from Drive
  2 files changed, 1 insertion(+), 1 deletion(-)
 To https://github.com/lp5203861-blip/frontier-tech-daily-youtube.git
-   1043f10..6733a91  main -> main
+   0c83110..09f603b  main -> main

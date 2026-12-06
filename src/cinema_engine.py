@@ -124,11 +124,61 @@ def make_subtle_vignette() -> Image.Image:
     return Image.fromarray(arr, mode="RGBA")
 
 
+def _transcribe_realtime_whisper(vo_wav: Path) -> list[tuple[float, float, str, str]]:
+    """使用本地离线 faster-whisper 提取真实语音毫秒级短句时间戳，彻底根治字幕漂移。"""
+    try:
+        from faster_whisper import WhisperModel
+        model = WhisperModel("base", device="cpu", compute_type="int8")
+        segments, _ = model.transcribe(
+            str(vo_wav),
+            language="zh",
+            vad_filter=True,
+            word_timestamps=True,
+            beam_size=1,
+        )
+        out: list[tuple[float, float, str, str]] = []
+        for seg in segments:
+            words = list(seg.words or [])
+            if not words:
+                txt = (seg.text or "").strip()
+                if txt:
+                    out.append((INTRO_DUR + float(seg.start), INTRO_DUR + float(seg.end), txt, ""))
+                continue
+            buf_txt = ""
+            buf_st = None
+            buf_ed = None
+            for w in words:
+                wt = (w.word or "").strip()
+                if not wt:
+                    continue
+                if buf_st is None:
+                    buf_st = float(w.start)
+                buf_txt += wt
+                buf_ed = float(w.end)
+                # Split cleanly every 12-18 chars or at natural punctuation / >0.35s pause
+                if len(buf_txt) >= 14 or any(p in wt for p in "，。！？；,!?"):
+                    clean = buf_txt.strip("，。；, ")
+                    if clean:
+                        out.append((INTRO_DUR + buf_st, INTRO_DUR + buf_ed, clean, ""))
+                    buf_txt, buf_st, buf_ed = "", None, None
+            if buf_txt.strip():
+                out.append((INTRO_DUR + buf_st, INTRO_DUR + buf_ed, buf_txt.strip("，。；, "), ""))
+        if out:
+            print(f"[SUB] faster-whisper aligned {len(out)} real-time speech clauses!")
+        return out
+    except Exception as e:
+        print(f"[SUB] faster-whisper unavailable ({e}); falling back to VAD proportional alignment.")
+        return []
+
+
 def split_into_realtime_clauses(plan: dict, vo_dur: float, vo_wav: Path) -> list[tuple[float, float, str, str]]:
     """
-    将全部台词按标点拆成 8–18 字的短句，并结合真实人声波形 VAD 停顿点对齐实时起止时间。
+    优先使用 faster-whisper 真实语音识别提取毫秒级短句时间戳；缺失时回退至波形停顿对齐。
     返回 [(start_s, end_s, zh_short, en_short), ...]（已加 INTRO_DUR 偏移）。
     """
+    whisper_subs = _transcribe_realtime_whisper(vo_wav)
+    if whisper_subs:
+        return whisper_subs
     turns = []
     for t in plan.get("intro_dialogue", []):
         turns.append(t)
@@ -255,7 +305,7 @@ def mix_cinema_audio(vo_wav: Path, bgm_mp3: Path, total_sec: float, cut_times: l
         "[1:a]volume=0.44[bgm_lvl];"
         "[bgm_lvl][vo_sc]sidechaincompress=threshold=0.025:ratio=6:attack=18:release=300:makeup=1[bgm_duck];"
         "[vo_main][bgm_duck][2:a]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0,"
-        "alimiter=limit=0.95[out]"
+        "alimiter=limit=0.85[out]"
     )
     subprocess.run([
         "ffmpeg", "-y", "-i", str(vo_padded), "-i", str(bgm_wav), "-i", str(sfx_wav),

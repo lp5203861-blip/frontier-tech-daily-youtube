@@ -188,13 +188,16 @@ def main():
 
     downloaded_plans = []
     real_photos = []
+    shot_videos = []
     for f in files:
         name = f["name"]
-        if name.endswith(("_plan.json", ".wav", ".mp3", ".png", ".jpg", ".jpeg", ".webp")):
+        if name.endswith(("_plan.json", ".wav", ".mp3", ".mp4", ".png", ".jpg", ".jpeg", ".webp")):
             dest = inbox_dir / name
             _download_file(drive, f["id"], dest)
             if name.endswith("_plan.json"):
                 downloaded_plans.append(dest)
+            elif name.lower().endswith(".mp4"):
+                shot_videos.append(dest)
             elif name.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
                 real_photos.append(dest)
 
@@ -204,7 +207,8 @@ def main():
 
     merged_plan, voice_wav = _merge_plans_and_voice(downloaded_plans, work_dir)
     bgm_mp3 = root / "assets/bgm/glass_and_alloy.mp3"
-    chapters = render_cinema_video(merged_plan, voice_wav, real_photos, bgm_mp3, out_mp4, work_dir)
+    shot_videos.sort()
+    chapters = render_cinema_video(merged_plan, voice_wav, real_photos, bgm_mp3, out_mp4, work_dir, track=track, shot_videos=shot_videos)
 
     # 卡口 2：上传前用 ffmpeg-skill 执行 YouTube 平台合规质检 + 3x2 抽帧审片图留档
     data_dir = root / "data" / "archive"

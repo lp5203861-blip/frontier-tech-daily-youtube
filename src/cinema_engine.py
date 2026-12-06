@@ -333,6 +333,47 @@ def draw_clean_subtitle(overlay: Image.Image, text_zh: str, text_en: str):
         d.text((x_en, y_en), text_en, font=f_en, fill=(203, 213, 225, 225))
 
 
+
+
+def _prepare_dynamic_video_bed(shot_videos: list[Path], body_dur: float, work_dir: Path) -> Path | None:
+    """将 AI 生成的 shot_*.mp4 动态镜头统一规范为 1920x1080@30fps，循环/顺接铺满正片时长。"""
+    if not shot_videos:
+        return None
+    norm_clips: list[Path] = []
+    for idx, sv in enumerate(sorted(shot_videos), 1):
+        nc = work_dir / f"norm_shot_{idx:02d}.mp4"
+        try:
+            subprocess.run([
+                "ffmpeg", "-y", "-i", str(sv),
+                "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},format=yuv420p",
+                "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "18", str(nc),
+            ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            norm_clips.append(nc)
+        except Exception as e:
+            print(f"[VIDEO] Skipping invalid shot {sv.name}: {e}")
+    if not norm_clips:
+        return None
+
+    # Repeat shots cleanly in sequence until >= body_dur
+    concat_lines = []
+    acc = 0.0
+    i = 0
+    while acc < body_dur + 2.0:
+        c = norm_clips[i % len(norm_clips)]
+        concat_lines.append(f"file '{c.resolve()}'")
+        acc += max(1.0, probe_dur(c))
+        i += 1
+    cl_txt = work_dir / "shots_concat.txt"
+    cl_txt.write_text("\n".join(concat_lines), encoding="utf-8")
+    bed_mp4 = work_dir / "dynamic_shots_bed.mp4"
+    subprocess.run([
+        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(cl_txt),
+        "-t", f"{body_dur:.3f}", "-c", "copy", str(bed_mp4),
+    ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print(f"[VIDEO] Built dynamic AI shot bed from {len(norm_clips)} shot(s) ({body_dur:.1f}s)")
+    return bed_mp4
+
+
 def render_cinema_video(
     merged_plan: dict,
     vo_wav: Path,
@@ -340,6 +381,8 @@ def render_cinema_video(
     bgm_mp3: Path,
     out_mp4: Path,
     work_dir: Path,
+    track: str = "daily",
+    shot_videos: list[Path] | None = None,
 ) -> list[tuple[str, str]]:
     """
     渲染 1080p 30fps 去 AI 味极简电影感成片，返回章节时间戳列表。
@@ -358,14 +401,16 @@ def render_cinema_video(
 
     og_dir = work_dir / "og_photos"
     og_dir.mkdir(exist_ok=True)
-    for idx, topic in enumerate(merged_plan.get("topics", []), 1):
-        if len(photo_pool) < max(len(merged_plan.get("topics", [])), 6):
-            fetched = fetch_og_image(topic.get("source_url", ""), og_dir / f"og_{idx:02d}.jpg")
-            if fetched:
-                try:
-                    photo_pool.append(load_cover_img(fetched, 1.18))
-                except Exception:
-                    pass
+    # 严格赛道隔离：drama / anime 严禁抓取现实新闻网图
+    if track not in ("drama", "anime"):
+        for idx, topic in enumerate(merged_plan.get("topics", []), 1):
+            if len(photo_pool) < max(len(merged_plan.get("topics", [])), 6):
+                fetched = fetch_og_image(topic.get("source_url", ""), og_dir / f"og_{idx:02d}.jpg")
+                if fetched:
+                    try:
+                        photo_pool.append(load_cover_img(fetched, 1.18))
+                    except Exception:
+                        pass
 
     # Build shot timeline: each topic gets 2–3 dynamic cuts (~15–25s per topic split cleanly)
     topics = merged_plan.get("topics", [])
@@ -388,6 +433,14 @@ def render_cinema_video(
         "-c:a", "aac", "-b:a", "320k", "-ar", "48000",
         "-movflags", "+faststart", "-shortest", str(out_mp4),
     ]
+    bed_mp4 = _prepare_dynamic_video_bed(shot_videos or [], vo_dur, work_dir)
+    bed_proc = None
+    frame_bytes = W * H * 3
+    if bed_mp4 and bed_mp4.exists():
+        bed_proc = subprocess.Popen([
+            "ffmpeg", "-i", str(bed_mp4),
+            "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-",
+        ], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     proc = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE)
     body_end = INTRO_DUR + vo_dur
     ep_title = (merged_plan.get("episode_title") or "前沿科技深度观察")[:26]
@@ -446,7 +499,14 @@ def render_cinema_video(
             headline = (topic.get("headline") or ep_title)[:32]
             src_name = topic.get("source_name") or ""
 
-            if photo_pool:
+            dyn_frame = None
+            if bed_proc and bed_proc.stdout:
+                raw_f = bed_proc.stdout.read(frame_bytes)
+                if len(raw_f) == frame_bytes:
+                    dyn_frame = Image.frombytes("RGB", (W, H), raw_f)
+            if dyn_frame is not None:
+                bg = Image.alpha_composite(dyn_frame.convert("RGBA"), vignette)
+            elif photo_pool:
                 src_img = photo_pool[t_idx % len(photo_pool)]
                 z0, z1 = (1.00, 1.10) if t_idx % 2 == 0 else (1.10, 1.00)
                 dx0, dx1 = (-0.12, 0.12) if t_idx % 2 == 0 else (0.12, -0.12)
@@ -496,6 +556,12 @@ def render_cinema_video(
 
         proc.stdin.write(frame.tobytes())
 
+    if bed_proc:
+        try:
+            bed_proc.stdout.close()
+            bed_proc.wait()
+        except Exception:
+            pass
     proc.stdin.close()
     rc = proc.wait()
     if rc != 0:

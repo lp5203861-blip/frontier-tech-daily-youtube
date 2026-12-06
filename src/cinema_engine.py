@@ -430,7 +430,7 @@ def render_cinema_video(
     for p in real_photos:
         try:
             im = Image.open(p).convert("RGB")
-            im.thumbnail((1920, 1080), Image.Resampling.LANCZOS)
+            im.thumbnail((3840, 2160), Image.Resampling.LANCZOS)
             tmp_j = work_dir / f"web_img_{p.stem}.jpg"
             im.save(tmp_j, "JPEG", quality=88)
             photos_b64[p.name] = "data:image/jpeg;base64," + base64.b64encode(tmp_j.read_bytes()).decode("ascii")
@@ -467,7 +467,7 @@ def render_cinema_video(
         cdp = _MiniCDP(ws_url)
         cdp.call("Page.enable")
         cdp.call("Emulation.setDeviceMetricsOverride", {
-            "width": W, "height": H, "deviceScaleFactor": 1, "mobile": False
+            "width": W, "height": H, "deviceScaleFactor": 2, "mobile": False
         })
         ft = cdp.call("Page.getFrameTree")
         cdp.call("Page.setDocumentContent", {
@@ -496,13 +496,13 @@ def render_cinema_video(
             "ffmpeg", "-y",
             "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(FPS), "-i", "-",
             "-i", str(master_wav),
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-maxrate", "28M", "-bufsize", "56M",
             "-pix_fmt", "yuv420p", "-movflags", "+faststart",
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
             "-shortest", str(out_mp4),
         ], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-        print(f"[WEB ENGINE v6] Rendering {n_frames} frames ({total_sec:.1f}s @ {FPS}fps) with {len(timeline)} speech-locked scenes...", flush=True)
+        print(f"[WEB ENGINE v7.0 4K UHD] Rendering {n_frames} frames ({total_sec:.1f}s @ {FPS}fps) with {len(timeline)} speech-locked scenes...", flush=True)
         for f_idx in range(n_frames):
             t = f_idx / FPS
             cdp.call("Runtime.evaluate", {"expression": f"window.__renderAt({t:.4f});"})
@@ -516,7 +516,7 @@ def render_cinema_video(
         cdp.close()
         if rc != 0:
             raise RuntimeError(f"FFmpeg encode failed with rc={rc}")
-        print(f"[WEB ENGINE v6] Render complete in {time.time()-t0:.1f}s -> {out_mp4}", flush=True)
+        print(f"[WEB ENGINE v7.0 4K UHD] Render complete in {time.time()-t0:.1f}s -> {out_mp4}", flush=True)
     finally:
         chrome.terminate()
         try:

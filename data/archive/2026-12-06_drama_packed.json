@@ -1,0 +1,13 @@
+{
+  "track": "drama",
+  "date": "2026-12-06",
+  "parts_merged": 1,
+  "real_photos_used": 4,
+  "title": "第404号回放 EP01｜凌晨三点的来电",
+  "youtube_url": "https://youtu.be/Di_InwW01-c",
+  "duration_minutes": 2.0,
+  "ffmpeg_skill_check_ok": false,
+  "ffmpeg_skill_check_summary": "{\n  \"status\": \"failed\",\n  \"exit_code\": 1,\n  \"error\": {\n    \"kind\": \"verification\",\n    \"message\": \"1 of 12 youtube checks failed: true peak\",\n    \"code\": \"VERIFICATION_FAILED\",\n    \"retryable\": false\n  },\n  \"commands\": [\n    \"/usr/bin/ffmpeg -hide_banner -nostdin -protocol_whitelist file -i /data/wo",
+  "look_sheet": "2026-12-06_drama_look.png",
+  "completed_at_utc": "2026-12-06T02:11:05.362924+00:00"
+}

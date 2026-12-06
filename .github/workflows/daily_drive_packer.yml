@@ -1,17 +1,11 @@
-name: 07 云电脑自动唤醒打包 (读取 Drive 交接箱 -> 去AI味实拍电影剪辑 -> YouTube)
+name: 07 云电脑自动唤醒打包 (v9.1 Turbo · 4K60 10-bit · 容器避让 · 增量返工 · 进度心跳)
 
 on:
-  schedule:
-    # 每天北京时间 07:20 (UTC 23:20) 自动唤醒云电脑，合并当天 4 集主循环题材并直传 YouTube
-    - cron: '20 23 * * *'
-    # 每天北京时间 15:00 (UTC 07:00) 自动唤醒云电脑，打包当天原创微短剧并直传 YouTube
-    - cron: '0 7 * * *'
-    # 每天北京时间 19:30 (UTC 11:30) 自动唤醒云电脑，打包当天 20 分钟原创热血国漫并直传 YouTube
-    - cron: '30 11 * * *'
+  # 零空醒单轨制：全部关闭固定 cron，统一由大管家签发 READY_TO_PACK.json 后按需触发 workflow_dispatch
   workflow_dispatch:
     inputs:
       pack_track:
-        description: '打包赛道 (daily=每日4集主循环, drama=每日原创微短剧, anime=每日20分钟原创热血国漫)'
+        description: '打包赛道 (daily=每日主循环, drama=封存, anime=封存)'
         required: true
         default: 'daily'
         type: choice
@@ -28,6 +22,11 @@ on:
         options:
           - 'false'
           - 'true'
+      rework_scenes:
+        description: 'W1 返工增量重渲镜头号（留空全片智能缓存；如填 "7" 或 "3,7" 仅重渲指定镜头，3-5分钟出片）'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -41,12 +40,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Wake InstaBox lp -> Cinema Pack -> 470m Graceful WIP Suspend -> 5m Auto-Resume -> Suspend
+      - name: Wake InstaBox lp -> v9.1 Turbo Pack -> 470m Graceful WIP Suspend -> 5m Auto-Resume -> Suspend
         env:
           INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
           INSTABOX_MACHINE_NAME: lp
           PACK_TRACK: ${{ github.event.inputs.pack_track || (github.event.schedule == '30 11 * * *' && 'anime' || (github.event.schedule == '0 7 * * *' && 'drama' || 'daily')) }}
           REUSE_EXISTING_MP4: ${{ github.event.inputs.reuse_existing || 'false' }}
+          REWORK_SCENES: ${{ github.event.inputs.rework_scenes || '' }}
+          RENDER_WORKERS: '2'
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
@@ -56,10 +57,10 @@ jobs:
           import os, sys, json, time, uuid, base64, datetime, urllib.request
           API_KEY = os.environ["INSTABOX_API_KEY"]
           BASE = "https://api.instabox.sh"
-          UA = "FrontierTechDailyPacker/1.0"
-          SAFETY_MARGIN_MIN = 10   # 卡在 480 分钟强制休眠上限前 10 分钟优雅收尾并休眠
-          WIP_COOLDOWN_SEC = 300   # 半成品收尾停机后等待 5 分钟再自动唤醒续跑
-          MAX_RELAY_ROUNDS = 3     # 最多自动接力 3 轮，防止死循环
+          UA = "FrontierTechDailyPacker/9.1"
+          SAFETY_MARGIN_MIN = 10
+          WIP_COOLDOWN_SEC = 300
+          MAX_RELAY_ROUNDS = 3
 
           def api_req(method, path, body=None, mutating=False):
               headers = {"X-API-Key": API_KEY, "User-Agent": UA, "Accept": "application/json"}
@@ -102,8 +103,9 @@ jobs:
                   "pkill -TERM -f 'pack_from_drive.py' 2>/dev/null || true\n"
                   "pkill -TERM -f 'ffmpeg' 2>/dev/null || true\n"
                   "sleep 8\n"
+                  "bash scripts/lp_sys_tune.sh resume-toolbox 2>/dev/null || true\n"
                   "cp /tmp/pack_job.log \"data/checkpoints/$TS_wip.log\" 2>/dev/null || true\n"
-                  "ls -lh build_tmp/pack_*/* 2>/dev/null > \"data/checkpoints/$TS_wip_files.txt\" || true\n"
+                  "cp /data/cache/progress.json \"data/checkpoints/latest_progress.json\" 2>/dev/null || true\n"
                   f"echo '{{\"reason\": \"{reason}\", \"saved_at_utc\": \"'\"$TS\"'\", \"wip_preserved_on_data\": true}}' > \"data/checkpoints/$TS_checkpoint.json\"\n"
                   "sync\n"
                   "git add data/\n"
@@ -129,26 +131,35 @@ jobs:
               hit_guard = False
               rc = None
               try:
-                  print(f"[RELAY] Starting round {round_idx}/{MAX_RELAY_ROUNDS} (track={os.environ.get('PACK_TRACK')}, resume_wip={resume_wip})")
+                  print(f"[RELAY] Round {round_idx}/{MAX_RELAY_ROUNDS} (track={os.environ.get('PACK_TRACK')}, rework={os.environ.get('REWORK_SCENES')}, resume_wip={resume_wip})")
                   wake_and_wait(mid)
 
-                  envs = {k: os.environ.get(k, "") for k in ["PACK_TRACK", "REUSE_EXISTING_MP4", "YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN", "YT_PRIVACY_STATUS"]}
+                  envs = {k: os.environ.get(k, "") for k in [
+                      "PACK_TRACK", "REUSE_EXISTING_MP4", "REWORK_SCENES", "RENDER_WORKERS",
+                      "YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN", "YT_PRIVACY_STATUS",
+                  ]}
                   envs["RESUME_WIP"] = "true" if resume_wip else "false"
                   runner_script = (
                       "#!/usr/bin/env bash\n"
                       "set -eo pipefail\n"
                       "rm -f /tmp/pack_done.rc /tmp/pack_job.log\n"
                       "exec > /tmp/pack_job.log 2>&1\n"
-                      "trap 'rc=$?; echo $rc > /tmp/pack_done.rc' EXIT\n"
+                      "cleanup() { rc=$?; bash /data/workspace/frontier-tech-daily-youtube/scripts/lp_sys_tune.sh resume-toolbox 2>/dev/null || true; echo $rc > /tmp/pack_done.rc; }\n"
+                      "trap cleanup EXIT\n"
                       "cd /data/workspace/frontier-tech-daily-youtube\n"
                       "git pull origin main\n"
+                      "bash scripts/lp_sys_tune.sh tune || true\n"
+                      "bash scripts/lp_sys_tune.sh disk-guard 75 || true\n"
+                      "bash scripts/lp_sys_tune.sh pause-toolbox || true\n"
                       "if [ ! -x .venv/bin/python ]; then python3 -m venv .venv; fi\n"
                       ".venv/bin/pip install -q -r requirements.txt\n"
                       + "\n".join(f"export {k}={json.dumps(v)}" for k, v in envs.items()) + "\n"
+                      "(ionice -c 3 .venv/bin/python src/fetch_daily_intel.py || true) &\n"
                       ".venv/bin/python src/pack_from_drive.py\n"
+                      "wait || true\n"
                       "sync\n"
                       "git add data/\n"
-                      "(git diff --staged --quiet || git commit -m 'chore: packed cinema HQ video from Drive')\n"
+                      "(git diff --staged --quiet || git commit -m 'chore: v9.1 turbo cinema pack & intel')\n"
                       "git push origin main\n"
                   )
                   b64_sh = base64.b64encode(runner_script.encode("utf-8")).decode("ascii")
@@ -157,9 +168,9 @@ jobs:
                       "nohup bash /tmp/run_pack.sh >/dev/null 2>&1 &"
                   )
                   api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": launch_cmd}, mutating=True)
-                  print(f"[INSTABOX] Background cinema pack job launched ({time.time()-t0:.1f}s).")
+                  print(f"[INSTABOX] v9.1 Turbo job launched ({time.time()-t0:.1f}s).")
 
-                  for step in range(1080):  # 180-min polling window for 4K60 10-bit safety margin
+                  for step in range(1080):
                       time.sleep(10)
                       if step % 6 == 0:
                           _, minfo = api_req("GET", f"/v1/machines/{mid}")
@@ -170,7 +181,9 @@ jobs:
                               break
 
                       _, chk = api_req("POST", f"/v1/machines/{mid}/exec", body={
-                          "cmd": "if [ -f /tmp/pack_done.rc ]; then echo DONE:$(cat /tmp/pack_done.rc); else echo RUNNING; fi; tail -n 5 /tmp/pack_job.log 2>/dev/null || true"
+                          "cmd": "if [ -f /tmp/pack_done.rc ]; then echo DONE:$(cat /tmp/pack_done.rc); else echo RUNNING; fi; "
+                                 "if [ -f /data/cache/progress.json ]; then tr -d '\\n' < /data/cache/progress.json; echo ''; fi; "
+                                 "tail -n 3 /tmp/pack_job.log 2>/dev/null || true"
                       }, mutating=True)
                       out = chk.get("stdout", "").strip()
                       first_line = out.splitlines()[0] if out else ""
@@ -192,7 +205,7 @@ jobs:
                       print("[WARN] Suspend:", e, file=sys.stderr)
 
               if hit_guard and round_idx < MAX_RELAY_ROUNDS:
-                  print(f"[AUTO-RESUME] WIP saved. Waiting {WIP_COOLDOWN_SEC}s (5 minutes) after suspend before waking lp to finish WIP...", flush=True)
+                  print(f"[AUTO-RESUME] WIP saved. Waiting {WIP_COOLDOWN_SEC}s before waking lp...", flush=True)
                   time.sleep(WIP_COOLDOWN_SEC)
                   resume_wip = True
                   continue

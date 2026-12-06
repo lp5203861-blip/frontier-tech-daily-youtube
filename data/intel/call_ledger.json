@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "purpose": "跨期预言与催化验证账本（Call Ledger）：结合 data/intel/ 每日快照，在新期开头做 10 秒追踪回看",
+  "calls": [
+    {
+      "id": "c2_ep01_nvda_pe",
+      "episode": "Cycle 2 Ep1",
+      "date": "2026-12-06",
+      "theme": "02_美股与英伟达NVDA",
+      "ticker": "NVDA",
+      "thesis": "财报后跌破 15 倍动态 PE 叠加非农爆冷与监管噪音，关注 10 日内量能是否回补缺口",
+      "watch_metric": "NVDA 股价与 SOXX 相对强弱",
+      "status": "tracking"
+    },
+    {
+      "id": "c2_ep02_cowos_hbm4",
+      "episode": "Cycle 2 Ep2",
+      "date": "2026-12-06",
+      "theme": "02_美股与英伟达NVDA",
+      "ticker": "TSM",
+      "thesis": "CoWoS-L 封装良率与 HBM4 成本反超决定毛利天花板，同时盯紧 Neocloud 债务融资利差",
+      "watch_metric": "TSM 月度营收与 CoreWeave/Neocloud 融资动态",
+      "status": "tracking"
+    }
+  ]
+}

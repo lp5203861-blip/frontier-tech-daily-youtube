@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
 <title>Web Broadcast Cinema Engine v9.0 (66-Module Broadcast Motion & Cinema VFX)</title>
 <style>
+  :root { --accent: #e11d48; --accent-2: #fb7185; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 1920px; height: 1080px; overflow: hidden;
@@ -29,18 +30,18 @@
   }
   #laser-wipe {
     position: absolute; top: 0; bottom: 0; width: 10px; left: -40px; z-index: 92;
-    background: linear-gradient(180deg, transparent, #e11d48 25%, #ffffff 50%, #e11d48 75%, transparent);
+    background: linear-gradient(180deg, transparent, var(--accent) 25%, #ffffff 50%, var(--accent) 75%, transparent);
     box-shadow: 0 0 36px 10px rgba(225,29,72,0.75); opacity: 0; pointer-events: none;
   }
   #progress-track { position: absolute; top: 0; left: 0; width: 1920px; height: 5px; background: rgba(255,255,255,0.08); z-index: 94; }
-  #progress-fill { height: 5px; width: 0px; background: linear-gradient(90deg, #e11d48, #fb7185); box-shadow: 0 0 14px rgba(225,29,72,0.8); }
+  #progress-fill { height: 5px; width: 0px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow: 0 0 14px rgba(225,29,72,0.8); }
   #bug {
     position: absolute; top: 32px; left: 64px; z-index: 82;
     display: flex; align-items: center; gap: 14px;
     font-size: 20px; font-weight: 700; letter-spacing: 2.5px; color: rgba(244,244,245,0.82);
     opacity: 0;
   }
-  #bug-bar { width: 6px; height: 22px; background: #e11d48; box-shadow: 0 0 12px rgba(225,29,72,0.9); }
+  #bug-bar { width: 6px; height: 22px; background: var(--accent); box-shadow: 0 0 12px rgba(225,29,72,0.9); }
   #sub-wrap {
     position: absolute; left: 0; right: 0; bottom: 48px; z-index: 88;
     display: flex; justify-content: center; pointer-events: none;
@@ -53,7 +54,7 @@
   #layer-a, #layer-b, #bookend { position: absolute; inset: 0; transform-style: preserve-3d; }
   #bookend { z-index: 96; pointer-events: none; opacity: 0; background: #07080b; }
 
-  .eyebrow { font-size: 23px; font-weight: 700; letter-spacing: 2.6px; color: #fb7185; text-transform: uppercase; }
+  .eyebrow { font-size: 23px; font-weight: 700; letter-spacing: 2.6px; color: var(--accent-2); text-transform: uppercase; }
   .h1-xl { font-size: 86px; font-weight: 900; line-height: 1.14; letter-spacing: -1px; color: #ffffff; }
   .h2-lg { font-size: 52px; font-weight: 800; line-height: 1.22; color: #ffffff; }
   .tk-bar {
@@ -139,8 +140,11 @@ function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({'&':'&amp;','
 window.__initStage = function(payload) {
   CFG = payload.config;
   PHOTOS = payload.photos || {};
+  window.PHOTOS_BG = payload.photos_bg || {};
   SUBS = payload.subs || [];
   TIMELINE = payload.timeline || [];
+  if (CFG.accent_hex) document.documentElement.style.setProperty("--accent", CFG.accent_hex);
+  if (CFG.secondary_hex) document.documentElement.style.setProperty("--accent-2", CFG.secondary_hex);
   document.getElementById("bug-txt").textContent = (CFG.brand || "FRONTIER LAB") + " · BROADCAST VFX";
   return true;
 };
@@ -149,6 +153,13 @@ function photoUri(sc) {
   if (sc && sc.photo_file && PHOTOS[sc.photo_file]) return PHOTOS[sc.photo_file];
   const keys = Object.keys(PHOTOS);
   return keys.length ? PHOTOS[keys[0]] : "";
+}
+
+function photoBgUri(sc) {
+  const bg = window.PHOTOS_BG || {};
+  if (sc && sc.photo_file && bg[sc.photo_file]) return bg[sc.photo_file];
+  const keys = Object.keys(bg);
+  return keys.length ? bg[keys[0]] : photoUri(sc);
 }
 
 function drawGlobalVFX(t, isSpeaking, lt) {
@@ -510,7 +521,7 @@ function buildSceneHTML(sc, idx) {
       body = body.replace(eh, `<span class="hl">${eh}<span class="hl-bg" data-hl="${i}"></span></span>`);
     });
     return `
-      <div class="bg-photo" style="position:absolute;inset:0;background:url('${img}') center/cover;filter:brightness(0.20) blur(4px);"></div>
+      <div class="bg-photo" style="position:absolute;inset:0;background:url('${photoBgUri(sc)}') center/cover;contain:strict;will-change:transform;"></div>
       <div style="position:absolute;left:210px;top:145px;width:1500px;height:700px;z-index:10;transform:translateZ(40px) rotate(-1.0deg);">
         <div class="sheen-card" data-anim="slideUp" style="width:100%;height:100%;background:linear-gradient(155deg,#181b25,#0f1118);border:1px solid rgba(255,255,255,0.16);border-radius:16px;padding:60px 76px;box-shadow:0 45px 110px rgba(0,0,0,0.85);">
           <div class="sheen-beam" data-sheen="0"></div>

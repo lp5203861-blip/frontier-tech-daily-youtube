@@ -1,0 +1,28 @@
+{
+  "version": "1.0",
+  "purpose": "返工错题免疫库：记录每次打回的缺陷根因与永久修复规则；auto_subtitle_replacements 会被 cinema_engine.py 自动加载免疫后续全部剧集",
+  "auto_subtitle_replacements": {
+    "(?i)CoWoS\\s*-?\\s*L": "CoWoS-L",
+    "(?i)HBM\\s*4": "HBM4",
+    "(?i)FOMC": "FOMC",
+    "(?i)STM\\s*32": "STM32",
+    "(?i)RTOS": "RTOS",
+    "(?i)失产\\s*Black\\s*Wild|试产\\s*Black\\s*Wild": "试产Blackwell",
+    "大幅挑税|挑税": "跳水",
+    "价格占": "价格战"
+  },
+  "postmortems": [
+    {
+      "date": "2026-12-06",
+      "defect": "PyAV 16+ 移除 av.open(metadata_errors=...) 导致 faster-whisper 静默回退线性字幕漂移",
+      "root_cause": "faster-whisper 内部音频解码依赖旧版 PyAV 签名",
+      "permanent_fix": "改由 FFmpeg 内存管道解码 16kHz mono float32 PCM 直接喂入 model.transcribe()"
+    },
+    {
+      "date": "2026-12-06",
+      "defect": "AAC 编码后 True Peak 轻微超标导致 YouTube 合规 11/12",
+      "root_cause": "alimiter=0.85 留量不足，有损压缩产生间采样峰值",
+      "permanent_fix": "锁定 loudnorm=I=-14:TP=-1.5 + alimiter=limit=0.78:level=disabled，稳过 12/12"
+    }
+  ]
+}

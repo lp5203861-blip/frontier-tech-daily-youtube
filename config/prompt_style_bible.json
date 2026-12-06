@@ -1,0 +1,62 @@
+{
+  "version": "9.1",
+  "updated_at": "2026-12-06",
+  "global_rules": {
+    "thumbnail_headline_max_zh_chars": 8,
+    "thumbnail_variants": ["A_editorial_scene", "B_data_shock_kpi"],
+    "intro_hook_sec": 4.2,
+    "outro_sec": 3.2,
+    "retention_anchors": {
+      "hook_00_20s": "反常识核心冲突抛锚，禁止寒暄、禁止求点赞订阅",
+      "twist_03_00m": "中段抛出第二层隐藏因果/产业链暗线反转，拉高完播",
+      "payoff_06_00m": "结尾前给出可验证量化观察指标与关键催化日期，沉淀进 call_ledger.json"
+    },
+    "template_rotation_rule": "同一主题连续两期禁止复用同一张主背景或封面底图，每次使用后在模板记录中递增 used_count",
+    "ai_slop_negative_blacklist": [
+      "neon cyberpunk glowing brain",
+      "floating holographic HUD clutter",
+      "plastic smooth skin",
+      "white background",
+      "watermark",
+      "stock photo text overlay",
+      "oversaturated purple blue gradient"
+    ],
+    "module_safe_char_limits": {
+      "scene_title_max_zh": 18,
+      "scene_tag_max_chars": 16,
+      "kpi_value_max_chars": 10,
+      "bullet_item_max_zh": 24,
+      "subtitle_clause_max_zh": 20
+    }
+  },
+  "themes": {
+    "01_前沿AI与GitHub开源": {
+      "accent_hex": "#38bdf8",
+      "secondary_hex": "#22d3ee",
+      "lighting": "35mm editorial server room / dark matte hardware, cool tungsten-cyan rim light, deep obsidian shadows",
+      "camera": "medium close-up, shallow depth of field f/2.0, architectural symmetry",
+      "bgm_pool_folder": "01_前沿AI与开源_TechPulse"
+    },
+    "02_美股与英伟达NVDA": {
+      "accent_hex": "#e11d48",
+      "secondary_hex": "#f59e0b",
+      "lighting": "Financial Times x Bloomberg dark obsidian editorial, crisp crimson/amber terminal reflections, moody glass & alloy",
+      "camera": "wide architectural or macro silicon wafer / trading floor silhouette, high contrast",
+      "bgm_pool_folder": "02_美股与英伟达_WallStreetTension"
+    },
+    "03_国家趋势与嵌入式转型": {
+      "accent_hex": "#10b981",
+      "secondary_hex": "#f59e0b",
+      "lighting": "Industrial documentary precision, dark PCB macro / oscilloscope emerald glow / factory floor directional light",
+      "camera": "macro electronics bench or wide industrial infrastructure, natural film grain",
+      "bgm_pool_folder": "03_国家趋势与嵌入式_IndustrialPrecision"
+    },
+    "04_全球全圈层热门事件": {
+      "accent_hex": "#f97316",
+      "secondary_hex": "#e11d48",
+      "lighting": "Cinematic photojournalism, dramatic chiaroscuro, muted desaturated realism with single warm accent",
+      "camera": "35mm documentary framing, human-scale perspective, authentic atmosphere",
+      "bgm_pool_folder": "04_全球热点_DocumentaryCinematic"
+    }
+  }
+}

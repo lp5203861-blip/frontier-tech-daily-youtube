@@ -5,6 +5,16 @@
 -rw-rw-r-- 1 user user  28K Dec  6 00:00 build_tmp/pack_daily_2026-12-06/subtitles.ass
 -rw-rw-r-- 1 user user 135M Dec  6 00:00 build_tmp/pack_daily_2026-12-06/voice_norm.wav
 -rw-rw-r-- 1 user user 135M Dec  5 23:59 build_tmp/pack_daily_2026-12-06/voice_raw.wav
+-rw-rw-r-- 1 user user  22M Dec  6 02:09 build_tmp/pack_drama_2026-12-06/cinema_bgm_loop.wav
+-rw-rw-r-- 1 user user  22M Dec  6 02:09 build_tmp/pack_drama_2026-12-06/cinema_master.wav
+-rw-rw-r-- 1 user user  22M Dec  6 02:09 build_tmp/pack_drama_2026-12-06/cinema_sfx.wav
+-rw-rw-r-- 1 user user  22M Dec  6 02:09 build_tmp/pack_drama_2026-12-06/cinema_vo_padded.wav
+-rw-rw-r-- 1 user user  41M Dec  6 02:10 build_tmp/pack_drama_2026-12-06/drama_2026-12-06_cinema_HQ.mp4
+-rw-rw-r-- 1 user user  25M Dec  6 02:09 build_tmp/pack_drama_2026-12-06/ep01_w01_drama_ep01_part1.wav
+-rw-rw-r-- 1 user user  112 Dec  6 02:09 build_tmp/pack_drama_2026-12-06/ext_audio_concat.txt
+-rw-rw-r-- 1 user user  25M Dec  6 02:09 build_tmp/pack_drama_2026-12-06/ext_voice_48k.wav
+-rw-rw-r-- 1 user user 134K Dec  6 02:10 build_tmp/pack_drama_2026-12-06/thumbnail.jpg
+-rw-rw-r-- 1 user user  21M Dec  6 02:09 build_tmp/pack_drama_2026-12-06/voice_tight_48k.wav
 -rw-rw-r-- 1 user user  33M Dec  6 01:48 build_tmp/pack_flagship_2026-12-06/cinema_bgm_loop.wav
 -rw-rw-r-- 1 user user  33M Dec  6 01:48 build_tmp/pack_flagship_2026-12-06/cinema_master.wav
 -rw-rw-r-- 1 user user  33M Dec  6 01:48 build_tmp/pack_flagship_2026-12-06/cinema_sfx.wav
@@ -264,6 +274,18 @@ total 226M
 -rw-rw-r-- 1 user user  1.7M Dec  6 00:12 trans_20.mp4
 -rw-rw-r-- 1 user user  1.1M Dec  6 00:12 trans_21.mp4
 -rw-rw-r-- 1 user user  1.2M Dec  6 00:13 trans_22.mp4
+
+build_tmp/pack_drama_2026-12-06/inbox:
+total 5.1M
+-rw-rw-r-- 1 user user 613K Dec  6 02:08 01_ai_desk_ssd.jpg
+-rw-rw-r-- 1 user user 201K Dec  6 02:08 02_real_workbench.jpg
+-rw-rw-r-- 1 user user 657K Dec  6 02:08 03_real_city_street.jpg
+-rw-rw-r-- 1 user user 619K Dec  6 02:08 04_ai_hallway_light.jpg
+-rw-rw-r-- 1 user user 3.1M Dec  6 02:08 drama_ep01_part1.mp3
+-rw-rw-r-- 1 user user 5.0K Dec  6 02:09 drama_ep01_plan.json
+
+build_tmp/pack_drama_2026-12-06/og_photos:
+total 0
 
 build_tmp/pack_flagship_2026-12-06/inbox:
 total 5.6M

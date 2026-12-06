@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<title>Web Broadcast Cinema Engine v6</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: #08090c; color: #f8fafc;
+    font-family: "Noto Sans CJK SC", "Noto Sans CJK TC", "PingFang SC", "DejaVu Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage {
+    position: relative; width: 1920px; height: 1080px;
+    background: radial-gradient(circle at 20% 18%, #141824 0%, #08090c 68%);
+    overflow: hidden;
+  }
+  #bg-grid {
+    position: absolute; inset: 0; opacity: 0.13; pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 96px 96px;
+  }
+  #progress-track { position: absolute; top: 0; left: 0; width: 1920px; height: 5px; background: rgba(255,255,255,0.08); z-index: 90; }
+  #progress-fill { height: 5px; width: 0px; background: #e11d48; }
+  #bug {
+    position: absolute; top: 32px; left: 64px; z-index: 80;
+    display: flex; align-items: center; gap: 14px;
+    font-size: 20px; font-weight: 700; letter-spacing: 2.5px; color: rgba(244,244,245,0.78);
+    opacity: 0;
+  }
+  #bug-bar { width: 6px; height: 22px; background: #e11d48; }
+  #sub-wrap {
+    position: absolute; left: 0; right: 0; bottom: 48px; z-index: 88;
+    display: flex; justify-content: center; pointer-events: none;
+  }
+  #sub-text {
+    font-size: 46px; font-weight: 700; color: #fcfcff; letter-spacing: 1px;
+    text-shadow: 0 3px 14px rgba(0,0,0,0.96), 0 1px 4px rgba(0,0,0,0.96);
+    padding: 4px 24px; text-align: center; max-width: 1580px; line-height: 1.32;
+  }
+  #layer-a, #layer-b, #bookend { position: absolute; inset: 0; }
+  #bookend { z-index: 95; pointer-events: none; opacity: 0; background: #08090c; }
+  .eyebrow { font-size: 23px; font-weight: 700; letter-spacing: 2.5px; color: #e11d48; text-transform: uppercase; }
+  .h1-xl { font-size: 84px; font-weight: 900; line-height: 1.15; letter-spacing: -1px; color: #ffffff; }
+  .h2-lg { font-size: 52px; font-weight: 800; line-height: 1.22; color: #ffffff; }
+  .tk-bar {
+    position: absolute; top: 94px; left: 0; width: 1920px; height: 52px;
+    background: rgba(14,16,23,0.9); border-top: 1px solid rgba(255,255,255,0.12);
+    border-bottom: 1px solid rgba(225,29,72,0.55); display: flex; align-items: center; overflow: hidden;
+  }
+  .tk-inner { white-space: nowrap; font-size: 22px; font-weight: 700; letter-spacing: 1.4px; color: #e4e4e7; }
+  .tk-down { color: #fb7185; margin: 0 24px 0 6px; }
+  .tk-up { color: #34d399; margin: 0 24px 0 6px; }
+  .fan-stage {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    gap: 42px; padding-top: 145px; perspective: 1600px;
+  }
+  .fan-card {
+    width: 520px; height: 530px; border-radius: 18px;
+    background: linear-gradient(160deg, rgba(24,27,36,0.96), rgba(12,14,19,0.98));
+    border: 1px solid rgba(255,255,255,0.12); padding: 42px 38px;
+    box-shadow: 0 30px 68px rgba(0,0,0,0.65); position: relative; overflow: hidden;
+  }
+  .fan-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; background: #e11d48; }
+  .fan-card.c1::before { background: #f4f4f5; }
+  .fan-card.c2::before { background: #a1a1aa; }
+  .fan-num { font-size: 86px; font-weight: 900; color: rgba(255,255,255,0.08); position: absolute; top: 20px; right: 30px; }
+  .doc-card {
+    position: absolute; left: 170px; top: 155px; width: 1580px; height: 660px;
+    background: #101218; border: 1px solid rgba(255,255,255,0.12); border-radius: 18px;
+    padding: 66px 82px; box-shadow: 0 36px 90px rgba(0,0,0,0.7);
+  }
+  .hl { position: relative; display: inline-block; padding: 2px 12px; z-index: 1; color: #ffffff; }
+  .hl-bg {
+    position: absolute; left: 0; top: 8%; height: 84%; width: 0%;
+    background: rgba(225,29,72,0.88); border-radius: 6px; z-index: -1;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg-grid"></div>
+  <div id="progress-track"><div id="progress-fill"></div></div>
+  <div id="bug"><div id="bug-bar"></div><span id="bug-txt">US TECH &amp; NVDA</span></div>
+  <div id="layer-a"></div>
+  <div id="layer-b"></div>
+  <div id="sub-wrap"><div id="sub-text"></div></div>
+  <div id="bookend"></div>
+</div>
+
+<script>
+let CFG = null;
+let PHOTOS = {};
+let SUBS = [];
+let TIMELINE = [];
+let curSlot = -1;
+let prevSlot = -1;
+
+function clamp(v, a=0, b=1) { return Math.max(a, Math.min(b, v)); }
+function easeOut(x) { x = clamp(x); return 1 - Math.pow(1 - x, 3); }
+function easeInOut(x) { x = clamp(x); return x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x+2, 3)/2; }
+function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+window.__initStage = function(payload) {
+  CFG = payload.config;
+  PHOTOS = payload.photos || {};
+  SUBS = payload.subs || [];
+  TIMELINE = payload.timeline || [];
+  document.getElementById("bug-txt").textContent = (CFG.brand || "FRONTIER LAB") + " · BROADCAST";
+  return true;
+};
+
+function photoUri(sc) {
+  if (sc && sc.photo_file && PHOTOS[sc.photo_file]) return PHOTOS[sc.photo_file];
+  const keys = Object.keys(PHOTOS);
+  return keys.length ? PHOTOS[keys[0]] : "";
+}
+
+function buildSceneHTML(sc, idx) {
+  const vt = sc.visual_type || "fan_cards_3d";
+  const tag = esc(sc.tag || `SCENE ${idx + 1}`);
+  const title = esc(sc.title || "");
+  const img = photoUri(sc);
+
+  if (vt === "ticker_hero") {
+    const tk = (sc.ticker_items || []).map(x => `${esc(x.k)} <span class="${x.up ? 'tk-up' : 'tk-down'}">${esc(x.v)}</span>`).join(" · ");
+    return `
+      <div class="bg-photo" style="position:absolute;inset:0;background:url('${img}') center/cover;filter:brightness(0.30) contrast(1.12);"></div>
+      <div class="tk-bar"><div class="tk-inner" data-anim="ticker">${tk} · ${tk}</div></div>
+      <div style="position:absolute;left:120px;top:300px;max-width:1540px;">
+        <div class="eyebrow" style="margin-bottom:22px;">${tag}</div>
+        <div class="h1-xl" data-anim="slideUp">${title}</div>
+        <div data-anim="lineW" data-w="420" style="height:6px;width:0px;background:#e11d48;margin:30px 0;"></div>
+        <div style="font-size:36px;color:#d4d4d8;font-weight:600;line-height:1.45;" data-anim="fadeIn">${esc(sc.subtitle || "")}</div>
+      </div>`;
+  }
+
+  if (vt === "fan_cards_3d") {
+    const cards = (sc.cards || []).slice(0, 3).map((c, i) => `
+      <div class="fan-card c${i}" data-fan="${i}">
+        <div class="fan-num">0${i + 1}</div>
+        <div style="font-size:21px;font-weight:700;color:${i===0?'#e11d48':'#cbd5e1'};letter-spacing:2px;margin-bottom:18px;">${esc(c.kicker || '')}</div>
+        <div style="font-size:44px;font-weight:800;line-height:1.25;margin-bottom:24px;color:#fff;">${esc(c.title || '')}</div>
+        <div style="font-size:26px;line-height:1.55;color:#cbd5e1;">${esc(c.desc || '')}</div>
+      </div>`).join("");
+    return `
+      <div style="position:absolute;left:110px;top:106px;">
+        <div class="eyebrow">${tag}</div>
+        <div class="h2-lg" style="margin-top:10px;">${title}</div>
+      </div>
+      <div class="fan-stage">${cards}</div>`;
+  }
+
+  if (vt === "highlighter_doc") {
+    let q = esc(sc.quote || "");
+    const hls = sc.highlights || [];
+    hls.forEach((h, i) => {
+      const eh = esc(h);
+      q = q.replace(eh, `<span class="hl">${eh}<span class="hl-bg" data-hl="${i}"></span></span>`);
+    });
+    const pills = (sc.footnotes || []).map(f => `<div style="font-size:24px;color:#a1a1aa;"><strong style="color:#f8fafc;margin-right:10px;">${esc(f.k)}</strong>${esc(f.v)}</div>`).join("");
+    return `
+      <div class="doc-card" data-anim="slideUp">
+        <div class="eyebrow" style="margin-bottom:26px;">${tag}</div>
+        <div style="font-size:52px;font-weight:800;line-height:1.52;color:#f8fafc;">${q}</div>
+        <div style="margin-top:46px;display:flex;gap:42px;border-top:1px solid rgba(255,255,255,0.1);padding-top:30px;">${pills}</div>
+      </div>`;
+  }
+
+  if (vt === "silicon_callouts") {
+    const pts = sc.callouts || [];
+    const coords = [
+      { cx: 1110, cy: 335, p: "1110,335 1280,235 1640,235", tx: 1295, ty: 215, sy: 272, col: "#e11d48" },
+      { cx: 715,  cy: 535, p: "715,535 520,405 140,405",    tx: 140,  ty: 385, sy: 442, col: "#f8fafc" },
+      { cx: 1050, cy: 685, p: "1050,685 1260,755 1750,755", tx: 1275, ty: 735, sy: 792, col: "#e11d48" },
+    ];
+    const svgParts = pts.slice(0, 3).map((pt, i) => {
+      const c = coords[i];
+      return `
+        <circle cx="${c.cx}" cy="${c.cy}" r="10" fill="${c.col}"/>
+        <polyline points="${c.p}" fill="none" stroke="${c.col}" stroke-width="3.5" stroke-dasharray="740" stroke-dashoffset="740" data-dash="${i}" data-len="740"/>
+        <g data-fade="${i}" opacity="0">
+          <text x="${c.tx}" y="${c.ty}" fill="${c.col==='#e11d48'?'#ffffff':'#ffffff'}" font-size="31" font-weight="800">${esc(pt.title)}</text>
+          <text x="${c.tx}" y="${c.sy}" fill="#cbd5e1" font-size="22">${esc(pt.desc)}</text>
+        </g>`;
+    }).join("");
+    return `
+      <div style="position:absolute;left:110px;top:96px;z-index:5;">
+        <div class="eyebrow">${tag}</div>
+        <div style="font-size:40px;font-weight:800;margin-top:6px;">${title}</div>
+      </div>
+      <img src="${img}" data-anim="zoomImg" style="position:absolute;left:150px;top:150px;width:1620px;height:790px;object-fit:contain;opacity:0.95;"/>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">${svgParts}</svg>`;
+  }
+
+  if (vt === "ring_gauges") {
+    const g = sc.gauges || [];
+    const g0 = g[0] || { val: 13, suffix: "", label: "", pct: 80, dec: 1 };
+    const g1 = g[1] || { val: 115, suffix: "", label: "", pct: 90, dec: 0 };
+    return `
+      <div style="position:absolute;left:110px;top:118px;">
+        <div class="eyebrow">${tag}</div>
+        <div class="h2-lg" style="margin-top:10px;">${title}</div>
+      </div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">
+        <circle cx="550" cy="575" r="205" fill="none" stroke="#1e222d" stroke-width="26"/>
+        <circle cx="550" cy="575" r="205" fill="none" stroke="#e11d48" stroke-width="26" stroke-linecap="round"
+                stroke-dasharray="1288" stroke-dashoffset="1288" transform="rotate(-90 550 575)" data-ring="0" data-pct="${g0.pct||82}"/>
+        <text x="550" y="565" text-anchor="middle" fill="#fff" font-size="84" font-weight="900" data-count="0" data-val="${g0.val}" data-dec="${g0.dec||0}" data-suf="${esc(g0.suffix||'')}">0</text>
+        <text x="550" y="630" text-anchor="middle" fill="#a1a1aa" font-size="27" font-weight="700">${esc(g0.label)}</text>
+
+        <circle cx="1370" cy="575" r="205" fill="none" stroke="#1e222d" stroke-width="26"/>
+        <circle cx="1370" cy="575" r="205" fill="none" stroke="#f8fafc" stroke-width="26" stroke-linecap="round"
+                stroke-dasharray="1288" stroke-dashoffset="1288" transform="rotate(-90 1370 575)" data-ring="1" data-pct="${g1.pct||90}"/>
+        <text x="1370" y="565" text-anchor="middle" fill="#fff" font-size="84" font-weight="900" data-count="1" data-val="${g1.val}" data-dec="${g1.dec||0}" data-suf="${esc(g1.suffix||'')}">0</text>
+        <text x="1370" y="630" text-anchor="middle" fill="#a1a1aa" font-size="27" font-weight="700">${esc(g1.label)}</text>
+      </svg>`;
+  }
+
+  if (vt === "share_bar") {
+    const segs = sc.segments || [];
+    const cols = ["#e11d48", "#f4f4f5", "#71717a", "#27272a"];
+    const tcols = ["#ffffff", "#09090b", "#ffffff", "#a1a1aa"];
+    const bars = segs.map((s, i) => `
+      <div data-seg="${i}" data-w="${s.pct}" data-lbl="${esc(s.short || s.pct+'%')}"
+           style="width:0%;height:100%;background:${cols[i%4]};color:${tcols[i%4]};display:flex;align-items:center;justify-content:center;font-size:${i===0?42:32}px;font-weight:900;overflow:hidden;white-space:nowrap;"></div>`).join("");
+    const cards = segs.slice(0, 3).map((s, i) => `
+      <div data-fade="${i}" style="flex:${i===0?1.35:1};background:#12151e;border-top:5px solid ${cols[i]};border-radius:12px;padding:30px;opacity:0;">
+        <div style="font-size:23px;color:${i===0?'#e11d48':'#e4e4e7'};font-weight:700;">${esc(s.name)}</div>
+        <div style="font-size:62px;font-weight:900;margin:8px 0;">${esc(s.display || s.pct+'%')}</div>
+        <div style="font-size:24px;color:#cbd5e1;line-height:1.45;">${esc(s.desc || '')}</div>
+      </div>`).join("");
+    return `
+      <div style="position:absolute;left:110px;top:114px;">
+        <div class="eyebrow">${tag}</div>
+        <div class="h2-lg" style="margin-top:10px;">${title}</div>
+      </div>
+      <div style="position:absolute;left:110px;top:300px;width:1700px;height:124px;background:#161922;border-radius:14px;overflow:hidden;display:flex;">${bars}</div>
+      <div style="position:absolute;left:110px;top:480px;width:1700px;display:flex;gap:34px;">${cards}</div>`;
+  }
+
+  if (vt === "pacific_map") {
+    return `
+      <div style="position:absolute;left:110px;top:108px;">
+        <div class="eyebrow">${tag}</div>
+        <div class="h2-lg" style="margin-top:10px;">${title}</div>
+      </div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">
+        <path d="M180,310 L380,290 L460,360 L490,460 L430,580 L320,660 L220,620 Z" fill="#171b26" stroke="#2c3347" stroke-width="2"/>
+        <ellipse cx="472" cy="568" rx="14" ry="26" fill="#e11d48" opacity="0.92"/>
+        <path d="M555,415 Q585,445 572,495 Q555,515 538,505" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round"/>
+        <path d="M1420,260 L1760,260 L1780,680 L1520,660 L1440,560 L1400,440 Z" fill="#171b26" stroke="#2c3347" stroke-width="2"/>
+        <line x1="120" y1="500" x2="1800" y2="500" stroke="rgba(255,255,255,0.06)" stroke-dasharray="8 8"/>
+        <circle cx="1510" cy="515" r="14" fill="#f8fafc"/>
+        <text x="1510" y="575" text-anchor="middle" fill="#fff" font-size="30" font-weight="800">${esc(sc.origin_title || '亚利桑那 Fab 21')}</text>
+        <text x="1510" y="612" text-anchor="middle" fill="#a1a1aa" font-size="22">${esc(sc.origin_sub || '')}</text>
+        <path data-arc="1" d="M1510,515 Q990,220 472,568" fill="none" stroke="#e11d48" stroke-width="6" stroke-linecap="round" stroke-dasharray="1280" stroke-dashoffset="1280"/>
+        <circle data-plane="1" cx="1510" cy="515" r="11" fill="#fff" stroke="#e11d48" stroke-width="4"/>
+        <circle data-pulse="1" cx="472" cy="568" r="28" fill="none" stroke="#e11d48" stroke-width="3" opacity="0.65"/>
+        <text x="472" y="640" text-anchor="middle" fill="#e11d48" font-size="32" font-weight="900">${esc(sc.dest_title || '台湾 CoWoS-L 产线')}</text>
+        <text x="472" y="678" text-anchor="middle" fill="#cbd5e1" font-size="22">${esc(sc.dest_sub || '')}</text>
+        <text x="615" y="458" fill="#fbbf24" font-size="26" font-weight="800">${esc(sc.side_title || '日本材料咽喉')}</text>
+        <text x="615" y="492" fill="#cbd5e1" font-size="21">${esc(sc.side_sub || '')}</text>
+        <g data-fade="1" opacity="0">
+          <rect x="805" y="302" width="330" height="58" rx="10" fill="#181b24" stroke="#e11d48" stroke-width="2"/>
+          <text x="970" y="340" text-anchor="middle" fill="#fff" font-size="24" font-weight="800">${esc(sc.badge || '✈ 跨越太平洋运回封装')}</text>
+        </g>
+      </svg>`;
+  }
+
+  if (vt === "wafer_morph") {
+    let rects = "";
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      rects += `<rect x="${370 + c*78}" y="${415 + r*78}" width="66" height="66" rx="4"/>`;
+    }
+    return `
+      <div style="position:absolute;left:110px;top:110px;">
+        <div class="eyebrow">${tag}</div>
+        <div class="h2-lg" style="margin-top:10px;">${title}</div>
+      </div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">
+        <circle cx="520" cy="565" r="230" fill="#121620" stroke="#52525b" stroke-width="4"/>
+        <g fill="#273043" stroke="#64748b" stroke-width="2">${rects}</g>
+        <text x="520" y="846" text-anchor="middle" fill="#e4e4e7" font-size="33" font-weight="800">${esc(sc.left_label || '当前：12–18 颗 / 晶圆')}</text>
+        <line x1="830" y1="565" x2="1055" y2="565" stroke="#e11d48" stroke-width="6"/>
+        <polygon points="1075,565 1045,548 1045,582" fill="#e11d48"/>
+        <text x="955" y="538" text-anchor="middle" fill="#e11d48" font-size="28" font-weight="900">${esc(sc.mid_label || '9× 光罩面积')}</text>
+        <circle cx="1390" cy="565" r="230" fill="#121620" stroke="#e11d48" stroke-width="5"/>
+        <g data-fade="0" opacity="0">
+          <rect x="1245" y="420" width="136" height="136" rx="8" fill="rgba(225,29,72,0.86)" stroke="#fff" stroke-width="2.5"/>
+          <rect x="1399" y="420" width="136" height="136" rx="8" fill="rgba(225,29,72,0.86)" stroke="#fff" stroke-width="2.5"/>
+          <rect x="1245" y="574" width="136" height="136" rx="8" fill="rgba(225,29,72,0.86)" stroke="#fff" stroke-width="2.5"/>
+          <rect x="1399" y="574" width="136" height="136" rx="8" fill="rgba(225,29,72,0.86)" stroke="#fff" stroke-width="2.5"/>
+        </g>
+        <text x="1390" y="846" text-anchor="middle" fill="#e11d48" font-size="35" font-weight="900">${esc(sc.right_label || '2027 Rubin Ultra：仅切 4 颗')}</text>
+      </svg>`;
+  }
+
+  if (vt === "line_chart") {
+    const pts = sc.points || [{x:"6月发行",y:9.6},{x:"8月",y:10.4},{x:"10月",y:12.2},{x:"11月",y:13.8},{x:"12月",y:15.0}];
+    const minY = sc.min_y ?? 8, maxY = sc.max_y ?? 16;
+    const x0 = 200, x1 = 1680, y0 = 780, y1 = 310;
+    const coords = pts.map((pt, i) => {
+      const px = x0 + (i / Math.max(1, pts.length - 1)) * (x1 - x0);
+      const py = y0 - ((pt.y - minY) / Math.max(0.1, maxY - minY)) * (y0 - y1);
+      return { px, py, ...pt };
+    });
+    const pathD = coords.map((c, i) => `${i===0?'M':'L'}${c.px.toFixed(1)},${c.py.toFixed(1)}`).join(" ");
+    const xLabels = coords.map(c => `<text x="${c.px.toFixed(1)}" y="${y0+46}" text-anchor="middle" fill="#a1a1aa" font-size="24">${esc(c.x)}</text>`).join("");
+    const dots = coords.map((c, i) => `
+      <circle cx="${c.px.toFixed(1)}" cy="${c.py.toFixed(1)}" r="9" fill="#e11d48" stroke="#fff" stroke-width="3" data-fade="${i}" opacity="0"/>
+      <text x="${c.px.toFixed(1)}" y="${(c.py-22).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="28" font-weight="800" data-fade="${i}" opacity="0">${c.y}%</text>`).join("");
+    return `
+      <div style="position:absolute;left:110px;top:108px;">
+        <div class="eyebrow">${tag}</div>
+        <div class="h2-lg" style="margin-top:10px;">${title}</div>
+        <div style="font-size:25px;color:#a1a1aa;margin-top:8px;">${esc(sc.subtitle || '')}</div>
+      </div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">
+        <line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#3f3f46" stroke-width="2"/>
+        <line x1="${x0}" y1="${(y0+y1)/2}" x2="${x1}" y2="${(y0+y1)/2}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="8 8"/>
+        <line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="8 8"/>
+        <path d="${pathD}" fill="none" stroke="#e11d48" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2200" stroke-dashoffset="2200" data-dash="0" data-len="2200"/>
+        ${xLabels}${dots}
+      </svg>`;
+  }
+
+  if (vt === "versus_split") {
+    const L = sc.left || { header: "", items: [] };
+    const R = sc.right || { header: "", items: [] };
+    const mkList = (items, col) => items.map(it => `
+      <div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:26px;">
+        <div style="width:12px;height:12px;border-radius:50%;background:${col};margin-top:13px;flex-shrink:0;"></div>
+        <div style="font-size:29px;line-height:1.45;color:#e4e4e7;">${esc(it)}</div>
+      </div>`).join("");
+    return `
+      <div style="position:absolute;left:110px;top:106px;">
+        <div class="eyebrow">${tag}</div>
+        <div class="h2-lg" style="margin-top:10px;">${title}</div>
+      </div>
+      <div style="position:absolute;left:110px;top:270px;width:1700px;display:flex;gap:48px;">
+        <div data-fade="0" style="flex:1;background:#12151e;border-top:6px solid #e11d48;border-radius:16px;padding:42px;opacity:0;">
+          <div style="font-size:36px;font-weight:800;color:#e11d48;margin-bottom:32px;">${esc(L.header)}</div>
+          ${mkList(L.items || [], '#e11d48')}
+        </div>
+        <div data-fade="1" style="flex:1;background:#12151e;border-top:6px solid #f4f4f5;border-radius:16px;padding:42px;opacity:0;">
+          <div style="font-size:36px;font-weight:800;color:#ffffff;margin-bottom:32px;">${esc(R.header)}</div>
+          ${mkList(R.items || [], '#f4f4f5')}
+        </div>
+      </div>`;
+  }
+
+  // Default: squeeze_chain (3-step animated signal flow)
+  const steps = (sc.steps || []).slice(0, 3);
+  const boxes = steps.map((st, i) => `
+    <div data-fade="${i}" style="width:500px;height:470px;background:#12151e;border:2px solid ${i===2?'#e11d48':'#3f4352'};border-radius:16px;padding:40px;opacity:0;position:relative;">
+      <div style="font-size:24px;font-weight:700;color:#e11d48;letter-spacing:2px;margin-bottom:18px;">${esc(st.step || 'STEP 0'+(i+1))}</div>
+      <div style="font-size:40px;font-weight:900;line-height:1.25;color:#fff;margin-bottom:24px;">${esc(st.name)}</div>
+      <div style="font-size:27px;line-height:1.55;color:#cbd5e1;">${esc(st.detail)}</div>
+    </div>`).join(`<div style="display:flex;align-items:center;font-size:48px;color:#e11d48;font-weight:900;">→</div>`);
+  return `
+    <div style="position:absolute;left:110px;top:110px;">
+      <div class="eyebrow">${tag}</div>
+      <div class="h2-lg" style="margin-top:10px;">${title}</div>
+    </div>
+    <div style="position:absolute;left:110px;top:300px;width:1700px;display:flex;justify-content:space-between;align-items:center;">${boxes}</div>`;
+}
+
+function animateLayer(rootEl, sc, lt, dur) {
+  const p = clamp(lt / Math.max(0.5, dur));
+  const bg = rootEl.querySelector(".bg-photo");
+  if (bg) bg.style.transform = `scale(${(1.02 + p * 0.08).toFixed(4)})`;
+
+  const tk = rootEl.querySelector("[data-anim='ticker']");
+  if (tk) tk.style.transform = `translateX(${(100 - lt * 135).toFixed(1)}px)`;
+
+  rootEl.querySelectorAll("[data-anim='slideUp']").forEach(el => {
+    const q = easeOut(lt / 0.85);
+    el.style.opacity = q.toFixed(3);
+    el.style.transform = `translateY(${((1 - q) * 38).toFixed(1)}px)`;
+  });
+  rootEl.querySelectorAll("[data-anim='lineW']").forEach(el => {
+    const w = parseFloat(el.dataset.w || "400");
+    el.style.width = `${(easeOut((lt - 0.25) / 0.75) * w).toFixed(1)}px`;
+  });
+  rootEl.querySelectorAll("[data-anim='fadeIn']").forEach(el => {
+    el.style.opacity = easeOut((lt - 0.45) / 0.8).toFixed(3);
+  });
+  rootEl.querySelectorAll("[data-anim='zoomImg']").forEach(el => {
+    el.style.transform = `scale(${(0.95 + p * 0.08).toFixed(4)})`;
+  });
+
+  // 3D Fan cards
+  const angles = [9, 0, -9];
+  rootEl.querySelectorAll("[data-fan]").forEach(el => {
+    const i = parseInt(el.dataset.fan, 10);
+    const q = easeOut((lt - i * 0.45) / 0.8);
+    el.style.opacity = q.toFixed(3);
+    el.style.transform = `translateY(${((1 - q) * 85).toFixed(1)}px) rotateY(${(angles[i%3] * (0.4 + 0.6*q)).toFixed(2)}deg) scale(${(0.92 + 0.08*q).toFixed(4)})`;
+  });
+
+  // Highlighter sweeps
+  rootEl.querySelectorAll("[data-hl]").forEach(el => {
+    const i = parseInt(el.dataset.hl, 10);
+    el.style.width = `${(easeOut((lt - 1.0 - i * 1.4) / 0.85) * 100).toFixed(1)}%`;
+  });
+
+  // SVG dash draw
+  rootEl.querySelectorAll("[data-dash]").forEach(el => {
+    const i = parseInt(el.dataset.dash, 10);
+    const len = parseFloat(el.dataset.len || "740");
+    const q = easeOut((lt - 0.35 - i * 1.4) / 1.15);
+    el.setAttribute("stroke-dashoffset", ((1 - q) * len).toFixed(1));
+  });
+
+  // Staggered fade elements
+  rootEl.querySelectorAll("[data-fade]").forEach(el => {
+    const i = parseInt(el.dataset.fade, 10);
+    const q = easeOut((lt - 0.45 - i * 0.85) / 0.65);
+    if (el.tagName === "g" || el.tagName === "circle" || el.tagName === "text") {
+      el.setAttribute("opacity", q.toFixed(3));
+    } else {
+      el.style.opacity = q.toFixed(3);
+    }
+  });
+
+  // Ring gauges & counters
+  rootEl.querySelectorAll("[data-ring]").forEach(el => {
+    const i = parseInt(el.dataset.ring, 10);
+    const pct = parseFloat(el.dataset.pct || "80") / 100.0;
+    const q = easeOut((lt - 0.2 - i * 1.0) / 1.6);
+    el.setAttribute("stroke-dashoffset", (1288 * (1 - pct * q)).toFixed(1));
+  });
+  rootEl.querySelectorAll("[data-count]").forEach(el => {
+    const i = parseInt(el.dataset.count, 10);
+    const val = parseFloat(el.dataset.val || "100");
+    const dec = parseInt(el.dataset.dec || "0", 10);
+    const suf = el.dataset.suf || "";
+    const q = easeOut((lt - 0.2 - i * 1.0) / 1.6);
+    el.textContent = (val * q).toFixed(dec) + suf;
+  });
+
+  // Segmented share bars
+  rootEl.querySelectorAll("[data-seg]").forEach(el => {
+    const i = parseInt(el.dataset.seg, 10);
+    const w = parseFloat(el.dataset.w || "20");
+    const q = easeOut((lt - 0.2 - i * 0.9) / 1.0);
+    el.style.width = `${(w * q).toFixed(1)}%`;
+    el.textContent = q > 0.45 ? (el.dataset.lbl || "") : "";
+  });
+
+  // Pacific flight arc
+  const arc = rootEl.querySelector("[data-arc]");
+  if (arc) {
+    const pArc = easeInOut(clamp((lt - 0.5) / 3.2));
+    arc.setAttribute("stroke-dashoffset", (1280 * (1 - pArc)).toFixed(1));
+    const u = 1 - pArc;
+    const px = u*u*1510 + 2*u*pArc*990 + pArc*pArc*472;
+    const py = u*u*515  + 2*u*pArc*220 + pArc*pArc*568;
+    const pl = rootEl.querySelector("[data-plane]");
+    if (pl) { pl.setAttribute("cx", px.toFixed(1)); pl.setAttribute("cy", py.toFixed(1)); }
+    const ps = rootEl.querySelector("[data-pulse]");
+    if (ps) ps.setAttribute("r", (24 + 12 * Math.sin(lt * 5)).toFixed(1));
+  }
+}
+
+function renderBookend(t) {
+  const bk = document.getElementById("bookend");
+  const intro = CFG.intro_dur;
+  const bodyEnd = CFG.body_end;
+  const total = CFG.total_dur;
+
+  if (t < intro) {
+    bk.style.opacity = "1";
+    const img = photoUri({});
+    if (t < intro - 0.9) {
+      const p = easeOut(t / 1.1);
+      const lw = (easeOut((t - 0.45) / 0.75) * 440).toFixed(1);
+      bk.innerHTML = `
+        <div style="position:absolute;inset:0;background:url('${img}') center/cover;filter:brightness(0.18);transform:scale(${(1.0 + t*0.02).toFixed(4)});"></div>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:${p.toFixed(3)};">
+          <div style="font-size:80px;font-weight:900;letter-spacing:6px;color:#fcfcff;">${esc(CFG.brand)}</div>
+          <div style="width:${lw}px;height:5px;background:#e11d48;margin:28px 0;"></div>
+          <div style="font-size:34px;font-weight:700;color:#d4d4d8;max-width:1400px;text-align:center;">${esc(CFG.episode_title)}</div>
+        </div>`;
+    } else {
+      const pBr = easeInOut((t - (intro - 0.9)) / 0.9);
+      bk.style.opacity = (1 - pBr).toFixed(3);
+    }
+    return true;
+  }
+
+  if (t >= bodyEnd) {
+    const to = t - bodyEnd;
+    const pIn = easeOut(to / 0.65);
+    const fadeOut = 1.0 - clamp((to - (CFG.outro_dur - 1.1)) / 1.1);
+    bk.style.opacity = pIn.toFixed(3);
+    bk.innerHTML = `
+      <div style="position:absolute;inset:0;background:#08090c;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:${(pIn * fadeOut).toFixed(3)};">
+        <div style="font-size:78px;font-weight:900;letter-spacing:6px;color:#fcfcff;">${esc(CFG.brand)}</div>
+        <div style="width:${(pIn * 380).toFixed(1)}px;height:5px;background:#e11d48;margin:26px 0;"></div>
+        <div style="font-size:28px;font-weight:600;color:#a1a1aa;letter-spacing:3px;">前沿科技与美股深度观察</div>
+      </div>`;
+    return true;
+  }
+
+  bk.style.opacity = "0";
+  return false;
+}
+
+window.__renderAt = function(t) {
+  const intro = CFG.intro_dur;
+  const bodyEnd = CFG.body_end;
+  const isBookend = renderBookend(t);
+  document.getElementById("bug").style.opacity = isBookend ? "0" : "1";
+  document.getElementById("bg-grid").style.transform = `translate(${(-t * 14) % 96}px, ${(-t * 8) % 96}px)`;
+
+  if (t >= intro && t < bodyEnd) {
+    const prog = clamp((t - intro) / Math.max(0.1, bodyEnd - intro));
+    document.getElementById("progress-fill").style.width = `${(prog * 1920).toFixed(1)}px`;
+  } else {
+    document.getElementById("progress-fill").style.width = "0px";
+  }
+
+  // Exact faster-whisper real-time subtitle lookup
+  let sub = "";
+  if (!isBookend) {
+    for (let i = 0; i < SUBS.length; i++) {
+      if (t >= SUBS[i][0] && t <= SUBS[i][1]) { sub = SUBS[i][2]; break; }
+    }
+  }
+  document.getElementById("sub-text").textContent = sub;
+
+  if (isBookend && t >= bodyEnd) return;
+
+  // Locate active scene in speech-locked TIMELINE
+  let idx = 0;
+  for (let i = 0; i < TIMELINE.length; i++) {
+    if (t >= TIMELINE[i].start) idx = i;
+  }
+  const slot = TIMELINE[idx];
+  const la = document.getElementById("layer-a");
+  const lb = document.getElementById("layer-b");
+
+  if (idx !== curSlot) {
+    prevSlot = curSlot;
+    curSlot = idx;
+    if (prevSlot >= 0) {
+      lb.innerHTML = la.innerHTML;
+      lb.style.opacity = "1";
+    }
+    la.innerHTML = buildSceneHTML(slot.scene, idx);
+  }
+
+  const lt = Math.max(0, t - slot.start);
+  const fadeDur = 0.35;
+  if (prevSlot >= 0 && lt < fadeDur) {
+    const q = easeInOut(lt / fadeDur);
+    la.style.opacity = q.toFixed(3);
+    lb.style.opacity = (1 - q).toFixed(3);
+  } else {
+    la.style.opacity = "1";
+    lb.style.opacity = "0";
+  }
+  animateLayer(la, slot.scene, lt, slot.end - slot.start);
+};
+</script>
+</body>
+</html>
+

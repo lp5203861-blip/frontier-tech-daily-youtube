@@ -1,0 +1,15 @@
+{
+  "engine": "v9.1_4k60_10bit_turbo",
+  "track": "daily",
+  "episode_title": "英伟达真正的命门：CoWoS 60% 锁喉、HBM4 成本反超与 Neocloud 债市暗雷",
+  "last_segment": "scene_10",
+  "done_segments": 12,
+  "total_segments": 15,
+  "pct": 80.0,
+  "cached_hits": 0,
+  "rendered_segments": 12,
+  "elapsed_min": 89.0,
+  "eta_min": 22.2,
+  "disk_used_pct": 70.7,
+  "updated_at_utc": "2026-12-06T15:06:08Z"
+}

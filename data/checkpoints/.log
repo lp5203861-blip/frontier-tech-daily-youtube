@@ -1,5 +1,64 @@
 From https://github.com/lp5203861-blip/frontier-tech-daily-youtube
  * branch            main       -> FETCH_HEAD
 Already up to date.
-[GATE] Waiting for Master Orchestrator green-light (READY_TO_PACK.json not found in anime-2026-12-06). Exiting cleanly.
-Everything up-to-date
+[LP-TUNE] Checking /dev/shm & memory baseline...
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs           3.9G     0  3.9G   0% /dev/shm
+/dev/vdb         20G   13G  7.3G  63% /data
+               total        used        free      shared  buff/cache   available
+Mem:           7.8Gi       896Mi       6.7Gi        60Mi       506Mi       6.9Gi
+Swap:          4.0Gi       947Mi       3.1Gi
+[LP-DISK] /data usage=63% (limit=75%)
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vdb         20G   13G  7.3G  63% /data
+[LP-GUARD] Pausing non-essential toolbox containers to free RAM/CPU for 4K60 10-bit render...
+               total        used        free      shared  buff/cache   available
+Mem:           7.8Gi       899Mi       6.7Gi        60Mi       509Mi       6.9Gi
+Swap:          4.0Gi       946Mi       3.1Gi
+[ASSETS] Local mirror ready at /data/assets (new_bgm=2, new_sfx=6)
+[INTEL] Saved daily snapshot -> /data/workspace/frontier-tech-daily-youtube/data/intel/2026-12-06_intel.json (6 tickers, 10 repos)
+[PACK] Downloaded 1 plan(s) and 5 real photo(s) for 2026-12-06.
+[TTS] Merging 2 native natural-voice audio segments.
+[FFMPEG-SKILL] silence.py OK: {
+  "status": "completed",
+  "output": "/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-06/voice_tight_48k.wav",
+  "dry_run": false,
+  "verified": true,
+  "summary": {
+    "duration_s": 499.469,
+    "acodec": "pcm_s
+[SUB] Loading faster-whisper model='small' (cpu/int8, threads=4, cache=/data/cache/huggingface)...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[SUB] faster-whisper aligned 224 real-time speech clauses (cached).
+[SYNC] Scene 02 (fan_cards_3d) LOCKED @ 19.50s -> '以及真正怕被卡住的三张底牌'
+[SYNC] Scene 03 (highlighter_doc) LOCKED @ 38.30s -> '真正的生死线'
+[SYNC] Scene 04 (silicon_callouts) LOCKED @ 44.44s -> '没错，今天第一条身拆'
+[SYNC] Scene 05 (ring_gauges) fallback @ 157.88s
+[SYNC] Scene 06 (share_bar) LOCKED @ 247.82s -> '加上博通领先的定制ASIC阵营'
+[SYNC] Scene 07 (pacific_map) fallback @ 255.82s
+[SYNC] Scene 08 (wafer_morph) fallback @ 273.15s
+[SYNC] Scene 09 (highlighter_doc) fallback @ 311.57s
+[SYNC] Scene 10 (versus_split) fallback @ 349.99s
+[SYNC] Scene 11 (ring_gauges) LOCKED @ 361.52s -> '更加挑剔的选择合作对象'
+[SYNC] Scene 12 (line_chart) LOCKED @ 413.78s -> '或者达SPV特殊目的实体'
+[SYNC] Scene 13 (squeeze_chain) LOCKED @ 435.18s -> '因为价格战腰斩一半'
+[BEAT] Scene 01 sub-cue punch LOCKED @ 4.20s -> '上一集我们拆完了英伟达暴跌近八个'
+[BEAT] Scene 02 sub-cue punch LOCKED @ 19.50s -> '以及真正怕被卡住的三张底牌'
+[BEAT] Scene 03 sub-cue punch LOCKED @ 42.86s -> '封装，还有内存'
+[BEAT] Scene 04 sub-cue punch LOCKED @ 46.48s -> '就是台积电的CoWoS 先进封装'
+[BEAT] Scene 13 sub-cue punch LOCKED @ 475.48s -> '风险温度计'
+[WEB ENGINE v9.1 · 4K 60fps 10-bit Turbo] total_frames=30413 (506.9s @ 60fps) | segments=15 (cache_hits=0, to_render=15) | workers=2 x264_threads=2 /data=64.4%
+[PROGRESS   6.7%] 1/15 intro (RENDERED 134.0s) | elapsed=3.6m eta=50.1m /data=69.3%
+[PROGRESS  13.3%] 2/15 scene_01 (RENDERED 334.1s) | elapsed=6.9m eta=44.9m /data=69.7%
+[PROGRESS  20.0%] 3/15 scene_03 (RENDERED 112.8s) | elapsed=8.8m eta=35.2m /data=69.8%
+[PROGRESS  26.7%] 4/15 scene_02 (RENDERED 365.6s) | elapsed=9.7m eta=26.6m /data=69.8%
+[PROGRESS  33.3%] 5/15 scene_05 (RENDERED 1541.5s) | elapsed=34.5m eta=69.0m /data=70.2%
+[PROGRESS  40.0%] 6/15 scene_07 (RENDERED 308.2s) | elapsed=39.6m eta=59.4m /data=70.3%
+[PROGRESS  46.7%] 7/15 scene_09 (RENDERED 683.4s) | elapsed=51.0m eta=58.3m /data=70.5%
+[PROGRESS  53.3%] 8/15 scene_04 (RENDERED 2555.8s) | elapsed=52.3m eta=45.7m /data=70.5%
+[PROGRESS  60.0%] 9/15 scene_06 (RENDERED 133.5s) | elapsed=54.5m eta=36.3m /data=70.5%
+[PROGRESS  66.7%] 10/15 scene_08 (RENDERED 1424.7s) | elapsed=78.2m eta=39.1m /data=70.6%
+[PROGRESS  73.3%] 11/15 scene_11 (RENDERED 1748.3s) | elapsed=80.1m eta=29.1m /data=70.6%
+[PROGRESS  80.0%] 12/15 scene_10 (RENDERED 644.9s) | elapsed=89.0m eta=22.2m /data=70.7%
+Terminated
+[LP-GUARD] Restoring toolbox containers after render...

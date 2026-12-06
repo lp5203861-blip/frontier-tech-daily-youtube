@@ -1,0 +1,90 @@
+{
+  "date_cst": "2026-12-06",
+  "captured_at_utc": "2026-12-06T13:37:01.031688+00:00",
+  "market_quotes": [
+    {
+      "symbol": "NVDA",
+      "price": 138.81,
+      "prev_close": 150.49,
+      "change_pct": -7.76,
+      "currency": "USD"
+    },
+    {
+      "symbol": "SOXX",
+      "price": 137.6,
+      "prev_close": 134.07,
+      "change_pct": 2.63,
+      "currency": "USD"
+    },
+    {
+      "symbol": "TSM",
+      "price": 358.41,
+      "prev_close": 353.34,
+      "change_pct": 1.43,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AMD",
+      "price": 451.14,
+      "prev_close": 424.54,
+      "change_pct": 6.27,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AVGO",
+      "price": 317.18,
+      "prev_close": 312.34,
+      "change_pct": 1.55,
+      "currency": "USD"
+    },
+    {
+      "symbol": "^TNX",
+      "price": 5.02,
+      "prev_close": 4.92,
+      "change_pct": 2.01,
+      "currency": "USD"
+    }
+  ],
+  "github_trending_top10": [
+    {
+      "repo": "Niko1221/Strata",
+      "url": "https://github.com/Niko1221/Strata"
+    },
+    {
+      "repo": "bitcoin/bitcoin",
+      "url": "https://github.com/bitcoin/bitcoin"
+    },
+    {
+      "repo": "andrewyng/openworker",
+      "url": "https://github.com/andrewyng/openworker"
+    },
+    {
+      "repo": "jundot/omlx",
+      "url": "https://github.com/jundot/omlx"
+    },
+    {
+      "repo": "Infisical/infisical",
+      "url": "https://github.com/Infisical/infisical"
+    },
+    {
+      "repo": "ChromeDevTools/chrome-devtools-mcp",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp"
+    },
+    {
+      "repo": "debpalash/VoiceStudio",
+      "url": "https://github.com/debpalash/VoiceStudio"
+    },
+    {
+      "repo": "RinDig/icm-architect",
+      "url": "https://github.com/RinDig/icm-architect"
+    },
+    {
+      "repo": "unslothai/unsloth",
+      "url": "https://github.com/unslothai/unsloth"
+    },
+    {
+      "repo": "thesysdev/openui",
+      "url": "https://github.com/thesysdev/openui"
+    }
+  ]
+}

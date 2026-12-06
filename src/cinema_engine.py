@@ -64,7 +64,7 @@ def _find_chromium() -> str | None:
 
 
 def capture_tall_webpage(url: str, dest: Path) -> Image.Image | None:
-    """用云电脑原生 Chromium 截取官方原文/GitHub 真实长页（1920x2800），供平滑滚屏实录使用。"""
+    """用云电脑原生 Chromium 截取官方原文/GitHub 真实长页（1920x2800），内置白屏与 Cookie 遮罩自动拦截。"""
     chrome = _find_chromium()
     if not chrome or not url or not url.startswith("http"):
         return None
@@ -72,12 +72,23 @@ def capture_tall_webpage(url: str, dest: Path) -> Image.Image | None:
         subprocess.run([
             chrome, "--headless=new", "--no-sandbox", "--disable-gpu",
             "--disable-dev-shm-usage", "--hide-scrollbars",
-            "--window-size=1920,2800", "--virtual-time-budget=5000",
+            "--window-size=1920,2800", "--virtual-time-budget=8000",
             f"--screenshot={dest}", url,
-        ], timeout=22, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        ], timeout=25, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if dest.exists() and dest.stat().st_size > 25_000:
             im = Image.open(dest).convert("RGB")
             if im.width >= 1200 and im.height >= 1400:
+                top_crop = np.asarray(im.crop((0, 0, im.width, min(1080, im.height))), dtype=np.float32)
+                gray = top_crop.mean(axis=2)
+                if gray.mean() > 215.0 or (gray > 240.0).mean() > 0.65:
+                    print(f"[WEB QA] Skipping blank/overbright webpage capture: {url[:60]}")
+                    return None
+                h0, w0 = gray.shape
+                center_box = gray[int(h0 * 0.25):int(h0 * 0.68), int(w0 * 0.28):int(w0 * 0.72)]
+                border_mean = (gray[:int(h0 * 0.15), :].mean() + gray[:, :int(w0 * 0.12)].mean()) / 2.0
+                if center_box.mean() > 232.0 and border_mean < 165.0:
+                    print(f"[WEB QA] Skipping webpage with bright center Cookie modal: {url[:60]}")
+                    return None
                 return im
     except Exception:
         pass
@@ -279,7 +290,7 @@ def mix_cinema_audio(vo_wav: Path, bgm_mp3: Path, total_sec: float, cut_times: l
     delay_ms = int(INTRO_DUR * 1000)
     subprocess.run([
         "ffmpeg", "-y", "-i", str(vo_wav),
-        "-af", f"highpass=f=80,loudnorm=I=-14:TP=-1.0:LRA=9,adelay={delay_ms}|{delay_ms},apad=whole_dur={total_sec:.3f}",
+        "-af", f"highpass=f=80,loudnorm=I=-14:TP=-1.5:LRA=9,adelay={delay_ms}|{delay_ms},apad=whole_dur={total_sec:.3f}",
         "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(vo_padded),
     ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -289,7 +300,7 @@ def mix_cinema_audio(vo_wav: Path, bgm_mp3: Path, total_sec: float, cut_times: l
         subprocess.run([
             "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(bgm_mp3),
             "-t", f"{total_sec:.3f}", "-vn",
-            "-af", f"loudnorm=I=-14:TP=-1.0:LRA=8,afade=t=in:st=0:d=0.35,afade=t=out:st={fade_out_st:.3f}:d=2.3",
+            "-af", f"loudnorm=I=-14:TP=-1.5:LRA=8,afade=t=in:st=0:d=0.35,afade=t=out:st={fade_out_st:.3f}:d=2.3",
             "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(bgm_wav),
         ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     else:
@@ -304,7 +315,7 @@ def mix_cinema_audio(vo_wav: Path, bgm_mp3: Path, total_sec: float, cut_times: l
         "[1:a]volume=0.42[bgm_lvl];"
         "[bgm_lvl][vo_sc]sidechaincompress=threshold=0.025:ratio=6:attack=18:release=300:makeup=1[bgm_duck];"
         "[vo_main][bgm_duck][2:a]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0,"
-        "alimiter=limit=0.85[out]"
+        "alimiter=limit=0.78:level=disabled[out]"
     )
     subprocess.run([
         "ffmpeg", "-y", "-i", str(vo_padded), "-i", str(bgm_wav), "-i", str(sfx_wav),
@@ -426,11 +437,19 @@ def _render_four_state_frame(
         d.text((110, 110), f"DATA FOCUS // {headline[:28]}", font=font(40), fill=(250, 250, 252, 255))
         d.text((110, 166), f"一手信源：{src_name}  ·  关键维度动态评估", font=font(24), fill=(161, 161, 170, 230))
 
-        metrics = [
-            ("技术突破与行业影响度", 92, (225, 29, 72, 255), 0.00),
-            ("工程落地与开发者相关度", 84, (250, 250, 252, 240), 0.14),
-            ("长期架构演进权重", 78, (161, 161, 170, 235), 0.28),
-        ]
+        palette = [(225, 29, 72, 255), (250, 250, 252, 240), (161, 161, 170, 235)]
+        custom = topic.get("chart_metrics") or []
+        if isinstance(custom, list) and len(custom) >= 2:
+            metrics = [
+                (str(m.get("label", ""))[:22], max(5, min(100, int(m.get("value", 75)))), palette[i % 3], i * 0.14)
+                for i, m in enumerate(custom[:3])
+            ]
+        else:
+            metrics = [
+                ("技术突破与行业影响度", 92, (225, 29, 72, 255), 0.00),
+                ("工程落地与开发者相关度", 84, (250, 250, 252, 240), 0.14),
+                ("长期架构演进权重", 78, (161, 161, 170, 235), 0.28),
+            ]
         max_w = 1320
         for idx, (label, target_val, col, delay) in enumerate(metrics):
             p_bar = ease_out_cubic(max(0.0, min(1.0, (seg_p - delay) / 0.45)))
@@ -722,3 +741,4 @@ def generate_youtube_thumbnail(merged_plan: dict, first_photo: Path | None, out_
         d.text((104, 496), f"{sub}  ·  深度动态解析", font=font(30), fill=(244, 244, 245, 220))
     Image.alpha_composite(comp, ov).convert("RGB").save(out_jpg, format="JPEG", quality=92, optimize=True)
     return out_jpg
+

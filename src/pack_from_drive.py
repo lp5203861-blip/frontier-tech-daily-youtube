@@ -175,6 +175,12 @@ def main():
         pageSize=100,
     ).execute()
     files = res.get("files", [])
+    # 绿灯门禁：大管家指令为第一位，必须有 READY_TO_PACK.json（或手动 FORCE_PACK=true）才允许打包，严防半成品抢跑
+    has_greenlight = any(f["name"] == "READY_TO_PACK.json" for f in files)
+    if not has_greenlight and os.environ.get("FORCE_PACK", "").lower() != "true":
+        print(f"[GATE] Waiting for Master Orchestrator green-light (READY_TO_PACK.json not found in {sub_name}). Exiting cleanly.")
+        return
+
     plan_files = [f for f in files if f["name"].endswith("_plan.json")]
     if not plan_files:
         print(f"[INFO] No queued *_plan.json found for {track} ({date_tag}). Nothing to pack.")
@@ -223,6 +229,7 @@ def main():
         "ffmpeg_skill_check_ok": check_ok,
         "ffmpeg_skill_check_summary": check_summary[:300],
         "look_sheet": look_png.name if look_png.exists() else None,
+        "completed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }
     (data_dir / f"{date_tag}_{track}_packed.json").write_text(
         json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"

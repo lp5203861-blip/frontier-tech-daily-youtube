@@ -456,3 +456,51 @@ def render_cinema_video(
         s = int(INTRO_DUR + idx * sec_per_topic)
         chapters.append((f"{s // 60:02d}:{s % 60:02d}", (t_item.get("headline") or f"议题 {idx+1}")[:40]))
     return chapters
+
+
+def generate_youtube_thumbnail(merged_plan: dict, first_photo: Path | None, out_jpg: Path) -> Path:
+    """生成 1280x720 极简高点击率 YouTube 封面图（去 AI 味：实拍图 + 克制暗角 + 醒目无框大字）。"""
+    tw, th = 1280, 720
+    if first_photo and first_photo.exists():
+        try:
+            im = Image.open(first_photo).convert("RGB")
+            sr, dr = im.width / im.height, tw / th
+            if sr > dr:
+                nh, nw = th, int(th * sr)
+            else:
+                nw, nh = tw, int(tw / sr)
+            im = im.resize((nw, nh), Image.Resampling.LANCZOS)
+            bg = im.crop(((nw - tw) // 2, (nh - th) // 2, (nw + tw) // 2, (nh + th) // 2)).convert("RGBA")
+        except Exception:
+            bg = Image.new("RGBA", (tw, th), (9, 9, 11, 255))
+    else:
+        bg = Image.new("RGBA", (tw, th), (9, 9, 11, 255))
+
+    # Left-to-right editorial gradient scrim for ultra-high contrast headline
+    grad = np.zeros((th, tw, 4), dtype=np.uint8)
+    xs = np.linspace(1.0, 0.0, tw)
+    grad[:, :, 0], grad[:, :, 1], grad[:, :, 2] = 8, 9, 12
+    grad[:, :, 3] = np.clip((xs ** 1.35) * 230, 35, 230).astype(np.uint8)
+    comp = Image.alpha_composite(bg, Image.fromarray(grad, mode="RGBA"))
+
+    ov = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    d.rectangle([(64, 150), (74, 540)], fill=(225, 29, 72, 255))
+    d.text((104, 152), "FRONTIER LAB // 前沿科技实验室", font=font(28), fill=(212, 212, 216, 235))
+
+    title = (merged_plan.get("episode_title") or "前沿科技深度观察").strip()
+    # Wrap title cleanly into 2 crisp lines max (9 chars per line)
+    lines = [title[i : i + 9] for i in range(0, min(len(title), 18), 9)]
+    y = 228
+    for ln in lines:
+        d.text((106, y + 3), ln, font=font(86), fill=(0, 0, 0, 180))
+        d.text((104, y), ln, font=font(86), fill=(250, 250, 252, 255))
+        y += 110
+
+    sub = (merged_plan.get("date") or "").strip()
+    if sub:
+        d.text((104, 496), f"{sub}  ·  4K 深度实拍解析", font=font(30), fill=(244, 244, 245, 220))
+
+    final = Image.alpha_composite(comp, ov).convert("RGB")
+    final.save(out_jpg, format="JPEG", quality=92, optimize=True)
+    return out_jpg

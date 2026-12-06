@@ -18,7 +18,8 @@ from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseDownload
 
-from cinema_engine import render_cinema_video, probe_dur
+import shutil
+from cinema_engine import render_cinema_video, probe_dur, generate_youtube_thumbnail
 from upload_youtube import upload_to_youtube
 
 FFMPEG_SKILL_DIR = Path.home() / ".claude/skills/ffmpeg-skill/scripts"
@@ -128,6 +129,25 @@ def _merge_plans_and_voice(ep_files: list[Path], work_dir: Path) -> tuple[dict, 
     return merged_plan, voice_wav
 
 
+
+def _cleanup_old_build_cache(build_tmp_root: Path, keep_days: int = 3):
+    """仅在 YouTube 上传成功后自动清理超过 keep_days 天的旧渲染缓存，防止 20G 持久盘爆满。"""
+    if not build_tmp_root.exists():
+        return
+    cutoff = datetime.datetime.now().timestamp() - keep_days * 86400
+    removed = 0
+    for child in build_tmp_root.iterdir():
+        if child.is_dir() and child.name.startswith("pack_"):
+            try:
+                if child.stat().st_mtime < cutoff:
+                    shutil.rmtree(child, ignore_errors=True)
+                    removed += 1
+            except Exception:
+                pass
+    if removed:
+        print(f"[CLEANUP] Removed {removed} build_tmp folder(s) older than {keep_days} days.")
+
+
 def main():
     root = Path(__file__).resolve().parent.parent
     track = os.environ.get("PACK_TRACK", "daily").strip()
@@ -187,7 +207,9 @@ def main():
     look_png = data_dir / f"{date_tag}_{track}_look.png"
     _run_ffmpeg_skill("look.py", [str(out_mp4), "--tiles", "3x2", "-o", str(look_png), "--overwrite", "--json-brief"])
 
-    youtube_url = upload_to_youtube(out_mp4, merged_plan, chapters)
+    thumb_jpg = generate_youtube_thumbnail(merged_plan, real_photos[0] if real_photos else None, work_dir / 'thumbnail.jpg')
+    youtube_url = upload_to_youtube(out_mp4, merged_plan, chapters, thumb_path=thumb_jpg)
+    _cleanup_old_build_cache(root / 'build_tmp', keep_days=3)
     print(f"[PACK DONE] Uploaded cinema HQ {track} video to YouTube: {youtube_url}")
 
     record = {

@@ -1,6 +1,6 @@
 """
-YouTube Data API v3 自动断点续传模块
-自动设置栏目与标题、章节时间戳、完整图文要点、原文链接与隐私状态。
+YouTube Data API v3 自动断点续传 + 自动自定义封面上传模块
+自动设置栏目与标题、章节时间戳、完整图文要点、原文链接、隐私状态与 1280x720 封面图。
 """
 import os
 import re
@@ -45,7 +45,12 @@ def build_youtube_description(plan: dict, chapters: list[tuple[str, str]]) -> st
     return _sanitize_yt_text("\n".join(lines))[:4900]
 
 
-def upload_to_youtube(mp4_path: Path, plan: dict, chapters: list[tuple[str, str]]) -> str:
+def upload_to_youtube(
+    mp4_path: Path,
+    plan: dict,
+    chapters: list[tuple[str, str]],
+    thumb_path: Path | None = None,
+) -> str:
     creds = Credentials(
         token=None,
         refresh_token=os.environ["YT_REFRESH_TOKEN"],
@@ -89,4 +94,15 @@ def upload_to_youtube(mp4_path: Path, plan: dict, chapters: list[tuple[str, str]
     video_id = response["id"]
     url = f"https://youtu.be/{video_id}"
     print(f"[YOUTUBE] Uploaded successfully: {url} (privacy={privacy})")
+
+    if thumb_path and thumb_path.exists() and thumb_path.stat().st_size < 2_000_000:
+        try:
+            youtube.thumbnails().set(
+                videoId=video_id,
+                media_body=MediaFileUpload(str(thumb_path), mimetype="image/jpeg"),
+            ).execute()
+            print(f"[YOUTUBE] Custom thumbnail uploaded: {thumb_path.name}")
+        except Exception as e:
+            print(f"[YOUTUBE] Custom thumbnail skipped (verify channel phone if 403): {e}")
+
     return url

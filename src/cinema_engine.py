@@ -354,22 +354,46 @@ def _prepare_dynamic_video_bed(shot_videos: list[Path], body_dur: float, work_di
     if not norm_clips:
         return None
 
-    # Repeat shots cleanly in sequence until >= body_dur
-    concat_lines = []
+    # 连续不割裂拼接：镜头间使用 0.35s 电影级平滑 xfade 溶镜衔接，避免硬切跳帧
+    seq_clips = []
     acc = 0.0
     i = 0
+    xfade_d = 0.35
     while acc < body_dur + 2.0:
         c = norm_clips[i % len(norm_clips)]
-        concat_lines.append(f"file '{c.resolve()}'")
-        acc += max(1.0, probe_dur(c))
+        d = max(1.5, probe_dur(c))
+        seq_clips.append((c, d))
+        acc += (d - xfade_d) if len(seq_clips) > 1 else d
         i += 1
-    cl_txt = work_dir / "shots_concat.txt"
-    cl_txt.write_text("\n".join(concat_lines), encoding="utf-8")
+        if len(seq_clips) >= 48:
+            break
+
     bed_mp4 = work_dir / "dynamic_shots_bed.mp4"
-    subprocess.run([
-        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(cl_txt),
-        "-t", f"{body_dur:.3f}", "-c", "copy", str(bed_mp4),
-    ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if len(seq_clips) == 1:
+        subprocess.run([
+            "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(seq_clips[0][0]),
+            "-t", f"{body_dur:.3f}", "-c:v", "libx264", "-preset", "fast", "-crf", "18", str(bed_mp4),
+        ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        inputs = []
+        for p, _ in seq_clips:
+            inputs += ["-i", str(p)]
+        fc_parts = []
+        offset = seq_clips[0][1] - xfade_d
+        prev = "[0:v]"
+        for idx in range(1, len(seq_clips)):
+            out_lbl = f"[v{idx}]" if idx < len(seq_clips) - 1 else "[vout]"
+            fc_parts.append(f"{prev}[{idx}:v]xfade=transition=fade:duration={xfade_d:.2f}:offset={max(0.1, offset):.3f}{out_lbl}")
+            prev = out_lbl
+            offset += seq_clips[idx][1] - xfade_d
+        subprocess.run(
+            ["ffmpeg", "-y"] + inputs + [
+                "-filter_complex", ";".join(fc_parts),
+                "-map", "[vout]", "-t", f"{body_dur:.3f}",
+                "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p", str(bed_mp4),
+            ],
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
     print(f"[VIDEO] Built dynamic AI shot bed from {len(norm_clips)} shot(s) ({body_dur:.1f}s)")
     return bed_mp4
 

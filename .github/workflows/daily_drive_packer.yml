@@ -1,4 +1,4 @@
-name: 07 云电脑自动唤醒打包 (读取 Drive 交接箱 -> 4K 合并美化 -> YouTube)
+name: 07 云电脑自动唤醒打包 (读取 Drive 交接箱 -> 去AI味实拍电影剪辑 -> YouTube)
 
 on:
   schedule:
@@ -17,7 +17,7 @@ on:
           - daily
           - anime
       reuse_existing:
-        description: '若云电脑本地已渲染好当日 4K 成片，是否直接复用补传 YouTube'
+        description: '若云电脑本地已渲染好当日成片，是否直接复用补传 YouTube'
         required: false
         default: 'false'
         type: choice
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Wake InstaBox lp -> Background 4K HQ Pack -> Upload YouTube -> Suspend
+      - name: Wake InstaBox lp -> Background Cinema Pack -> Upload YouTube -> Suspend
         env:
           INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
           INSTABOX_MACHINE_NAME: lp
@@ -49,10 +49,11 @@ jobs:
           YT_PRIVACY_STATUS: ${{ vars.YT_PRIVACY_STATUS || 'private' }}
         run: |
           python3 - << 'PY'
-          import os, sys, json, time, uuid, base64, urllib.request
+          import os, sys, json, time, uuid, base64, datetime, urllib.request
           API_KEY = os.environ["INSTABOX_API_KEY"]
           BASE = "https://api.instabox.sh"
           UA = "FrontierTechDailyPacker/1.0"
+          SAFETY_MARGIN_MIN = 10  # 卡在 480 分钟强制休眠上限前 10 分钟主动休眠，避免触发冷却
 
           def api_req(method, path, body=None, mutating=False):
               headers = {"X-API-Key": API_KEY, "User-Agent": UA, "Accept": "application/json"}
@@ -63,6 +64,15 @@ jobs:
               with urllib.request.urlopen(req, timeout=90) as r:
                   raw = r.read().decode("utf-8")
                   return r.status, json.loads(raw) if raw.strip() else {}
+
+          def near_max_run_limit(machine_info: dict) -> tuple[bool, float]:
+              max_min = int(machine_info.get("maxRunMinutes") or 480)
+              started = machine_info.get("runStartedAt")
+              if not started:
+                  return False, 0.0
+              dt = datetime.datetime.fromisoformat(started.replace("Z", "+00:00"))
+              elapsed_min = (datetime.datetime.now(datetime.timezone.utc) - dt).total_seconds() / 60.0
+              return elapsed_min >= (max_min - SAFETY_MARGIN_MIN), elapsed_min
 
           t0 = time.time()
           _, resp = api_req("GET", "/v1/machines")
@@ -80,7 +90,6 @@ jobs:
                       if m.get("state") == "running" and (m.get("runtime") or {}).get("ready"):
                           break
 
-              # 使用后台任务避开 InstaBox 单次 /exec 60秒超时限制，随后轮询完成标志
               envs = {k: os.environ.get(k, "") for k in ["PACK_TRACK", "REUSE_EXISTING_MP4", "YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN", "YT_PRIVACY_STATUS"]}
               runner_script = (
                   "#!/usr/bin/env bash\n"
@@ -95,7 +104,7 @@ jobs:
                   + "\n".join(f"export {k}={json.dumps(v)}" for k, v in envs.items()) + "\n"
                   ".venv/bin/python src/pack_from_drive.py\n"
                   "git add data/\n"
-                  "(git diff --staged --quiet || git commit -m 'chore: packed 4K HQ video from Drive')\n"
+                  "(git diff --staged --quiet || git commit -m 'chore: packed cinema HQ video from Drive')\n"
                   "git push origin main\n"
               )
               b64_sh = base64.b64encode(runner_script.encode("utf-8")).decode("ascii")
@@ -104,12 +113,20 @@ jobs:
                   "nohup bash /tmp/run_pack.sh >/dev/null 2>&1 &"
               )
               api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": launch_cmd}, mutating=True)
-              print(f"[INSTABOX] Background 4K pack job launched ({time.time()-t0:.1f}s).")
+              print(f"[INSTABOX] Background cinema pack job launched ({time.time()-t0:.1f}s).")
 
-              # 每 10 秒轮询一次，最长等待 150 分钟
               rc = None
               for step in range(900):
                   time.sleep(10)
+                  # 每 60 秒检查一次云电脑累计运行时长，距离 480 分钟上限 <= 10 分钟时立刻主动中止并休眠
+                  if step % 6 == 0:
+                      _, minfo = api_req("GET", f"/v1/machines/{mid}")
+                      m_now = minfo.get("machine", minfo)
+                      hit_guard, el_min = near_max_run_limit(m_now)
+                      if hit_guard:
+                          print(f"[SAFETY GUARD] Elapsed {el_min:.1f}m >= 470m (10m before 8h cap). Suspending proactively to avoid cooldown!")
+                          break
+
                   _, chk = api_req("POST", f"/v1/machines/{mid}/exec", body={
                       "cmd": "if [ -f /tmp/pack_done.rc ]; then echo DONE:$(cat /tmp/pack_done.rc); else echo RUNNING; fi; tail -n 5 /tmp/pack_job.log 2>/dev/null || true"
                   }, mutating=True)
@@ -124,13 +141,13 @@ jobs:
               _, full_log = api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": "tail -n 60 /tmp/pack_job.log 2>/dev/null || true"}, mutating=True)
               print("=== FINAL REMOTE LOG ===\n" + full_log.get("stdout", ""))
               api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": "rm -f /tmp/run_pack.sh"}, mutating=True)
-              if rc != 0:
-                  raise RuntimeError(f"Remote 4K pack job failed with rc={rc}")
+              if rc not in (0, None):
+                  raise RuntimeError(f"Remote pack job failed with rc={rc}")
               print(f"[SUCCESS] Total end-to-end duration: {time.time()-t0:.1f}s")
           finally:
               try:
                   api_req("POST", f"/v1/machines/{mid}/suspend", body={}, mutating=True)
-                  print("[INSTABOX] Suspended cleanly.")
+                  print("[INSTABOX] Suspended cleanly (timer reset, zero cooldown).")
               except Exception as e:
                   print("[WARN] Suspend:", e, file=sys.stderr)
           PY

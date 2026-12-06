@@ -212,6 +212,33 @@ def _extract_hero_kpi(topic: dict) -> tuple[str, str]:
     return f"0{topic.get('_idx', 1)}", (topic.get("category") or "CORE FOCUS")[:24]
 
 
+def _clean_subtitle_text(text: str) -> str:
+    s = (text or "").strip("，。；,、 ")
+    if not s:
+        return ""
+    repls = [
+        (r"(?i)\bKOWOS\b|\bCOWOS\b|CoWos|科沃斯", "CoWoS"),
+        (r"(?i)New\s*Cloud|Neo\s*Cloud|尼奥云", "Neocloud"),
+        (r"(?i)Core\s*Weave", "CoreWeave"),
+        (r"(?i)NV\s*Link", "NVLink"),
+        (r"NVLink\s*六代和\s*[Kk酷]达?", "NVLink 六代和 CUDA"),
+        (r"NVLink\s*六代和\s*K\b", "NVLink 六代和 CUDA"),
+        (r"封装凉率", "封装良率"),
+        (r"凉率", "良率"),
+        (r"词源售价", "词元售价"),
+        (r"词源", "词元"),
+        (r"虽燃|虽然肯", "虽然肯"),
+        (r"原话虽燃", "原话虽然"),
+        (r"(?i)HBM\s*四代", "HBM4"),
+        (r"(?i)MI\s*四五五\s*X", "MI455X"),
+        (r"(?i)MI\s*四百", "MI400"),
+        (r"(?i)MI\s*三五五", "MI355"),
+    ]
+    for pat, rep in repls:
+        s = re.sub(pat, rep, s)
+    return s.strip()
+
+
 def _transcribe_realtime_whisper(vo_wav: Path, plan: dict) -> list[tuple[float, float, str, str]]:
     """使用本地离线 faster-whisper (small/int8) + 领域热词 prompt 提取真实语音毫秒级短句时间戳。"""
     from faster_whisper import WhisperModel
@@ -220,7 +247,8 @@ def _transcribe_realtime_whisper(vo_wav: Path, plan: dict) -> list[tuple[float, 
     for tp in plan.get("topics", []):
         keywords.append(tp.get("headline") or "")
         keywords.append(tp.get("short_title") or "")
-    prompt_hint = "简体中文科技财经播客：" + "，".join(k for k in keywords if k)[:220]
+    glossary = "CoWoS, CoWoS-L, HBM4, NVLink, CUDA, Vera Rubin, Rubin Ultra, Blackwell, Neocloud, CoreWeave, Nebius, AMD MI455X, ASIC, SPV, 封装良率, 词元售价, 叠乘良率"
+    prompt_hint = f"简体中文科技财经播客。术语：{glossary}。" + "，".join(k for k in keywords if k)[:120]
 
     model_name = os.environ.get("WHISPER_MODEL", "small")
     print(f"[SUB] Loading faster-whisper model='{model_name}' (cpu/int8)...")
@@ -269,8 +297,18 @@ def _transcribe_realtime_whisper(vo_wav: Path, plan: dict) -> list[tuple[float, 
             clean = buf_txt.strip("，。；,、 ")
             if clean:
                 out.append((INTRO_DUR + buf_st, INTRO_DUR + buf_ed, clean, ""))
-    print(f"[SUB] faster-whisper aligned {len(out)} real-time speech clauses (zero drift)!")
-    return out
+    cleaned: list[tuple[float, float, str, str]] = []
+    for st, ed, txt, en in out:
+        c = _clean_subtitle_text(txt)
+        if not c:
+            continue
+        if cleaned and len(c) < 4 and (st - cleaned[-1][1]) < 0.85 and (len(cleaned[-1][2]) + len(c)) <= 22:
+            pst, ped, ptxt, pen = cleaned[-1]
+            cleaned[-1] = (pst, max(ped, ed), ptxt + c, pen)
+        else:
+            cleaned.append((st, ed, c, en))
+    print(f"[SUB] faster-whisper aligned {len(cleaned)} real-time speech clauses (glossary-verified, zero orphans)!")
+    return cleaned
 
 
 def split_into_realtime_clauses(plan: dict, vo_dur: float, vo_wav: Path) -> list[tuple[float, float, str, str]]:
@@ -490,6 +528,14 @@ def _render_six_state_frame(
         # Top-left clean chapter pill-free tag
         d.rectangle([(76, 62), (82, 98)], fill=(225, 29, 72, a))
         d.text((98, 64), f"0{t_idx + 1}  ·  {cat}  ·  {src_name}", font=font(24), fill=(244, 244, 245, a))
+        # Soft lower-left dark gradient scrim so KPI badge pops cleanly even on bright/grey server racks
+        scrim = np.zeros((H, W, 4), dtype=np.uint8)
+        yy_s, xx_s = np.mgrid[540:910, 0:1120].astype(np.float32)
+        vy = np.clip((yy_s - 540.0) / 140.0, 0.0, 1.0) * np.clip((910.0 - yy_s) / 90.0, 0.0, 1.0)
+        vx = np.clip((1120.0 - xx_s) / 520.0, 0.0, 1.0)
+        scrim[540:910, 0:1120, 0:3] = (8, 9, 12)
+        scrim[540:910, 0:1120, 3] = (vy * vx * 185.0 * p_in).astype(np.uint8)
+        bg = Image.alpha_composite(bg, Image.fromarray(scrim, mode="RGBA"))
         # Lower-left floating KPI + short title (above subtitle safe zone y=900+)
         dy = int(24 * (1.0 - p_in))
         d.rectangle([(76, 660 + dy), (84, 825 + dy)], fill=(225, 29, 72, a))

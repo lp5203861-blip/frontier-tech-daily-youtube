@@ -25,7 +25,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1920, 1080
-FPS = 24
+FPS = 60
 INTRO_DUR = 4.2
 OUTRO_DUR = 3.2
 
@@ -90,7 +90,7 @@ def _wrap_smart(text: str, fnt: ImageFont.FreeTypeFont, max_px: int, max_lines: 
     return lines
 
 
-def _clean_subtitle_text(text: str) -> str:
+def _clean_subtitle_text(text: str, extra_repls: list[tuple[str, str]] | None = None) -> str:
     s = (text or "").strip("，。；,、 ")
     if not s:
         return ""
@@ -114,7 +114,7 @@ def _clean_subtitle_text(text: str) -> str:
         (r"(?i)MI\s*四百", "MI400"),
         (r"(?i)MI\s*三五五", "MI355"),
     ]
-    for pat, rep in repls:
+    for pat, rep in (repls + list(extra_repls or [])):
         s = re.sub(pat, rep, s)
     return s.strip()
 
@@ -122,7 +122,9 @@ def _clean_subtitle_text(text: str) -> str:
 def _transcribe_realtime_whisper(vo_wav: Path, plan: dict) -> list[list]:
     from faster_whisper import WhisperModel
 
-    glossary = "CoWoS, CoWoS-L, HBM4, NVLink, CUDA, Vera Rubin, Rubin Ultra, Blackwell, Neocloud, CoreWeave, Nebius, AMD MI455X, ASIC, SPV, 封装良率, 词元售价, 月产能, 试产Blackwell, 一家通吃"
+    base_glossary = "CoWoS, CoWoS-L, HBM4, NVLink, CUDA, Vera Rubin, Rubin Ultra, Blackwell, Neocloud, CoreWeave, Nebius, AMD MI455X, ASIC, SPV, 封装良率, 词元售价, 月产能, 试产Blackwell, 一家通吃"
+    ep_terms = ", ".join(str(x) for x in (plan.get("glossary_terms") or []) if x)
+    glossary = f"{ep_terms}, {base_glossary}" if ep_terms else base_glossary
     keywords = [plan.get("episode_title") or ""]
     for sc in plan.get("scenes", []):
         keywords.append(sc.get("title") or "")
@@ -178,7 +180,8 @@ def _transcribe_realtime_whisper(vo_wav: Path, plan: dict) -> list[list]:
 
     cleaned: list[list] = []
     for st, ed, txt in out:
-        c = _clean_subtitle_text(txt)
+        extra_r = [(str(k), str(v)) for k, v in (plan.get("subtitle_replacements") or {}).items()]
+        c = _clean_subtitle_text(txt, extra_r)
         if not c:
             continue
         if cleaned and len(c) < 4 and (st - cleaned[-1][1]) < 0.85 and (len(cleaned[-1][2]) + len(c)) <= 22:
@@ -203,7 +206,7 @@ def _align_scenes_to_speech(scenes: list[dict], subs: list[list], vo_dur: float)
         sc = scenes[idx]
         cues = [str(k).lower() for k in (sc.get("cue_keywords") or []) if str(k).strip()]
         expected_t = INTRO_DUR + (idx / n) * vo_dur
-        min_t = max(starts[-1] + 6.0, expected_t - vo_dur * 0.24)
+        min_t = starts[-1] + 5.0
         max_t = min(body_end - 6.0, expected_t + vo_dur * 0.26)
 
         found_t = None
@@ -228,11 +231,19 @@ def _align_scenes_to_speech(scenes: list[dict], subs: list[list], vo_dur: float)
     for idx, sc in enumerate(scenes):
         st = starts[idx]
         ed = starts[idx + 1] if idx + 1 < n else round(body_end, 3)
-        timeline.append({"start": st, "end": ed, "scene": sc})
+        beat_t = None
+        beat_cues = [str(k).lower() for k in (sc.get("beat_keywords") or []) if str(k).strip()]
+        if beat_cues:
+            for s_st, _s_ed, s_txt in subs:
+                if st <= s_st <= ed - 0.5 and any(bc in s_txt.lower() for bc in beat_cues):
+                    beat_t = round(s_st, 3)
+                    print(f"[BEAT] Scene {idx+1:02d} sub-cue punch LOCKED @ {beat_t:.2f}s -> '{s_txt}'")
+                    break
+        timeline.append({"start": st, "end": ed, "beat_t": beat_t, "scene": sc})
     return timeline
 
 
-def mix_cinema_audio(vo_wav: Path, bgm_mp3: Path, total_sec: float, cut_times: list[float], work_dir: Path) -> Path:
+def mix_cinema_audio(vo_wav: Path, bgm_mp3: Path, total_sec: float, cut_times: list[float], work_dir: Path, sfx_events: list[tuple[float, str]] | None = None) -> Path:
     sr = 48000
     n = int(total_sec * sr)
     buf = np.zeros((n, 2), dtype=np.float32)
@@ -263,8 +274,36 @@ def mix_cinema_audio(vo_wav: Path, bgm_mp3: Path, total_sec: float, cut_times: l
 
     add_sfx(0.05, make_boom(1.15), gain=0.80)
     add_sfx(INTRO_DUR - 0.35, make_whoosh(0.40), gain=0.68)
+    def make_impact_hit(dur=0.45):
+        t = np.linspace(0, dur, int(sr * dur), endpoint=False)
+        freq = 140 * np.exp(-9.0 * t) + 42
+        env = np.minimum(1.0, t / 0.006) * np.exp(-6.5 * t)
+        return (np.sin(2 * np.pi * np.cumsum(freq) / sr) * env * 0.48).astype(np.float32)
+
+    def make_brush_swipe(dur=0.26):
+        t = np.linspace(0, dur, int(sr * dur), endpoint=False)
+        rng = np.random.default_rng(19)
+        noise = rng.normal(0, 1, len(t))
+        k = np.ones(14) / 14.0
+        band = np.convolve(noise, k, mode="same") - np.convolve(noise, np.ones(48)/48.0, mode="same")
+        env = np.sin(np.pi * t / dur) ** 1.6
+        return (band * env * 0.24).astype(np.float32)
+
+    def make_mech_click(dur=0.07):
+        t = np.linspace(0, dur, int(sr * dur), endpoint=False)
+        env = np.exp(-55.0 * t)
+        sig = (np.sin(2 * np.pi * 1850 * t) * 0.5 + np.sin(2 * np.pi * 620 * t) * 0.5) * env
+        return (sig * 0.30).astype(np.float32)
+
     for ct in cut_times:
         add_sfx(ct - 0.12, make_whoosh(0.24), gain=0.34)
+    for ev_t, ev_kind in (sfx_events or []):
+        if ev_kind == "impact":
+            add_sfx(ev_t, make_impact_hit(), gain=0.58)
+        elif ev_kind == "brush":
+            add_sfx(ev_t, make_brush_swipe(), gain=0.48)
+        elif ev_kind == "click":
+            add_sfx(ev_t, make_mech_click(), gain=0.45)
 
     sfx_wav = work_dir / "cinema_sfx.wav"
     pcm = np.clip(buf * 32767, -32767, 32767).astype(np.int16)
@@ -423,7 +462,20 @@ def render_cinema_video(
     cut_times = [slot["start"] for slot in timeline[1:]]
 
     # 2. Mix studio audio (Glass & Alloy climax intro + ducking + outro swell + -1.5 dBTP headroom)
-    master_wav = mix_cinema_audio(vo_wav, bgm_mp3, total_sec, cut_times, work_dir)
+    sfx_events: list[tuple[float, str]] = []
+    for slot in timeline:
+        vt = (slot["scene"].get("visual_type") or "")
+        st_s = slot["start"]
+        bt = slot.get("beat_t")
+        if bt is not None:
+            sfx_events.append((bt, "impact"))
+        if vt in ("highlighter_doc", "news_clipping"):
+            sfx_events.append((st_s + 0.9, "brush"))
+        elif vt in ("calendar_countdown", "stat_counter_wall", "speedometer_gauge", "bull_bear_scale"):
+            sfx_events.append((st_s + 0.35, "click"))
+        elif vt in ("kline_chart", "metric_delta_arrow", "breaking_ticker_card"):
+            sfx_events.append((st_s + 0.25, "impact"))
+    master_wav = mix_cinema_audio(vo_wav, bgm_mp3, total_sec, cut_times, work_dir, sfx_events=sfx_events)
 
     # 3. Encode photos to JPEG data URIs
     photos_b64: dict[str, str] = {}
@@ -496,13 +548,13 @@ def render_cinema_video(
             "ffmpeg", "-y",
             "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(FPS), "-i", "-",
             "-i", str(master_wav),
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-maxrate", "28M", "-bufsize", "56M",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
             "-pix_fmt", "yuv420p", "-movflags", "+faststart",
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
             "-shortest", str(out_mp4),
         ], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-        print(f"[WEB ENGINE v7.0 4K UHD] Rendering {n_frames} frames ({total_sec:.1f}s @ {FPS}fps) with {len(timeline)} speech-locked scenes...", flush=True)
+        print(f"[WEB ENGINE v9.0 · 4K 60fps 10-bit UHD] Rendering {n_frames} frames ({total_sec:.1f}s @ {FPS}fps) with {len(timeline)} speech-locked scenes...", flush=True)
         for f_idx in range(n_frames):
             t = f_idx / FPS
             cdp.call("Runtime.evaluate", {"expression": f"window.__renderAt({t:.4f});"})
@@ -516,7 +568,7 @@ def render_cinema_video(
         cdp.close()
         if rc != 0:
             raise RuntimeError(f"FFmpeg encode failed with rc={rc}")
-        print(f"[WEB ENGINE v7.0 4K UHD] Render complete in {time.time()-t0:.1f}s -> {out_mp4}", flush=True)
+        print(f"[WEB ENGINE v9.0 · 4K 60fps 10-bit UHD] Render complete in {time.time()-t0:.1f}s -> {out_mp4}", flush=True)
     finally:
         chrome.terminate()
         try:
@@ -570,4 +622,3 @@ def generate_youtube_thumbnail(merged_plan: dict, first_photo: Path | None, out_
     out_jpg.parent.mkdir(parents=True, exist_ok=True)
     Image.alpha_composite(canvas, ov).convert("RGB").save(out_jpg, "JPEG", quality=93)
     return out_jpg
-

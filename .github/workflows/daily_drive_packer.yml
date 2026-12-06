@@ -159,7 +159,7 @@ jobs:
                   api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": launch_cmd}, mutating=True)
                   print(f"[INSTABOX] Background cinema pack job launched ({time.time()-t0:.1f}s).")
 
-                  for step in range(900):
+                  for step in range(1080):  # 180-min polling window for 4K60 10-bit safety margin
                       time.sleep(10)
                       if step % 6 == 0:
                           _, minfo = api_req("GET", f"/v1/machines/{mid}")

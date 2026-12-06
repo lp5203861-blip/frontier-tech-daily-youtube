@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
-<title>Web Broadcast Cinema Engine v7.0 (15-Module Broadcast Motion & Cinema VFX)</title>
+<title>Web Broadcast Cinema Engine v9.0 (66-Module Broadcast Motion & Cinema VFX)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -598,6 +598,674 @@ function buildSceneHTML(sc, idx) {
       </div>`;
   }
 
+
+  if (vt === "radar_chart") {
+    const axes = sc.axes || ["算力密度", "能效比", "软件生态", "供应链稳健", "估值安全边际", "客户粘性"];
+    const sA = sc.series_a || [96, 94, 98, 62, 74, 92];
+    const sB = sc.series_b || [78, 72, 65, 76, 82, 70];
+    const cx = 660, cy = 570, R = 280;
+    const pt = (i, r) => {
+      const ang = -Math.PI/2 + i * (Math.PI * 2 / 6);
+      return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
+    };
+    let web = "";
+    for (const frac of [0.33, 0.66, 1.0]) {
+      const pts = Array.from({length:6}, (_, i) => pt(i, R * frac).map(v => v.toFixed(1)).join(",")).join(" ");
+      web += `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>`;
+    }
+    let labels = "";
+    for (let i = 0; i < 6; i++) {
+      const [x2, y2] = pt(i, R);
+      const [lx, ly] = pt(i, R + 42);
+      web += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(255,255,255,0.10)"/>`;
+      labels += `<text x="${lx.toFixed(1)}" y="${(ly+8).toFixed(1)}" text-anchor="middle" fill="#e4e4e7" font-size="25" font-weight="700">${esc(axes[i])}</text>`;
+    }
+    const polyA = sA.map((v, i) => pt(i, R * (v/100)).map(n => n.toFixed(1)).join(",")).join(" ");
+    const polyB = sB.map((v, i) => pt(i, R * (v/100)).map(n => n.toFixed(1)).join(",")).join(" ");
+    const notes = (sc.notes || ["主对象在算力密度与软件生态全面领先", "供应链单点依赖与估值波动是主要短板"]).map((n, i) =>
+      `<div data-fade="${i}" style="opacity:0;background:#12151e;border-left:5px solid ${i===0?'#e11d48':'#38bdf8'};border-radius:10px;padding:24px 28px;margin-bottom:24px;font-size:26px;color:#e4e4e7;line-height:1.5;">${esc(n)}</div>`
+    ).join("");
+    return `
+      <div style="position:absolute;left:110px;top:98px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">
+        ${web}
+        <polygon points="${polyB}" fill="rgba(56,189,248,0.20)" stroke="#38bdf8" stroke-width="3.5" data-fade="0" opacity="0"/>
+        <polygon points="${polyA}" fill="rgba(225,29,72,0.30)" stroke="#e11d48" stroke-width="4.5" data-fade="1" opacity="0"/>
+        ${labels}
+      </svg>
+      <div style="position:absolute;left:1120px;top:320px;width:680px;">
+        <div style="display:flex;gap:32px;margin-bottom:32px;font-size:24px;font-weight:800;">
+          <span style="color:#fb7185;">■ ${esc(sc.label_a || 'Vera Rubin')}</span>
+          <span style="color:#38bdf8;">■ ${esc(sc.label_b || '竞品基准')}</span>
+        </div>
+        ${notes}
+      </div>`;
+  }
+
+  if (vt === "heatmap_grid") {
+    const tiles = sc.tiles || [
+      {sym:"NVDA",chg:"-7.81%",val:"$138.81",up:false,w:2},{sym:"AMD",chg:"-8.37%",val:"半导体",up:false,w:1},
+      {sym:"TSM",chg:"-2.40%",val:"代工",up:false,w:1},{sym:"AVGO",chg:"+1.12%",val:"ASIC",up:true,w:1},
+      {sym:"MSFT",chg:"-1.85%",val:"云大厂",up:false,w:1},{sym:"HUM",chg:"+1.53%",val:"医疗防御",up:true,w:1},
+      {sym:"GOLD",chg:"+0.34%",val:"$3,783",up:true,w:1},{sym:"BTC",chg:"-7.28%",val:"$48,248",up:false,w:2}
+    ];
+    const boxes = tiles.slice(0, 8).map((t, i) => {
+      const bg = t.up ? "linear-gradient(145deg,#064e3b,#022c22)" : "linear-gradient(145deg,#881337,#3b0714)";
+      const bd = t.up ? "#10b981" : "#e11d48";
+      return `<div class="sheen-card" data-fade="${i}" style="grid-column:span ${t.w||1};background:${bg};border:2px solid ${bd};border-radius:14px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;opacity:0;">
+        <div class="sheen-beam" data-sheen="${i%3}"></div>
+        <div style="font-size:26px;font-weight:800;color:rgba(255,255,255,0.82);">${esc(t.sym)} · <span style="font-weight:500;font-size:22px;">${esc(t.val||'')}</span></div>
+        <div style="font-size:58px;font-weight:900;color:#fff;">${esc(t.chg)}</div>
+      </div>`;
+    }).join("");
+    return `
+      <div style="position:absolute;left:110px;top:98px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div data-drift="1" style="position:absolute;left:110px;top:245px;width:1700px;height:620px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:22px;">${boxes}</div>`;
+  }
+
+  if (vt === "waterfall_chart") {
+    const bars = sc.bars || [
+      {label:"总营收",val:115.8,disp:"$115.8B",base:0,h:115.8,col:"#f8fafc"},
+      {label:"销售成本",val:-29.1,disp:"-$29.1B",base:86.7,h:29.1,col:"#e11d48"},
+      {label:"营业费用",val:-8.8,disp:"-$8.8B",base:77.9,h:8.8,col:"#fb7185"},
+      {label:"税项及其他",val:-13.0,disp:"-$13.0B",base:64.9,h:13.0,col:"#71717a"},
+      {label:"净利润",val:64.9,disp:"$64.9B",base:0,h:64.9,col:"#10b981"}
+    ];
+    const maxV = Math.max(...bars.map(b => b.base + b.h), 10);
+    const x0 = 160, y0 = 780, Hc = 470, step = 1600 / bars.length;
+    const svgB = bars.map((b, i) => {
+      const bx = x0 + i * step + step * 0.16, bw = step * 0.66;
+      const topY = y0 - ((b.base + b.h) / maxV) * Hc;
+      const bh = Math.max(14, (b.h / maxV) * Hc);
+      return `<g data-fade="${i}" opacity="0">
+        <rect x="${bx.toFixed(1)}" y="${topY.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="8" fill="${b.col}"/>
+        <text x="${(bx+bw/2).toFixed(1)}" y="${(topY-16).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="30" font-weight="900">${esc(b.disp)}</text>
+        <text x="${(bx+bw/2).toFixed(1)}" y="${y0+46}" text-anchor="middle" fill="#cbd5e1" font-size="25" font-weight="700">${esc(b.label)}</text>
+      </g>`;
+    }).join("");
+    return `
+      <div style="position:absolute;left:110px;top:98px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">
+        <line x1="140" y1="${y0}" x2="1780" y2="${y0}" stroke="#3f3f46" stroke-width="2"/>
+        ${svgB}
+      </svg>`;
+  }
+
+  if (vt === "funnel_pipeline") {
+    const stages = sc.stages || [
+      {name:"100% 原始输入 / 全量数据",val:"100%",w:1520,col:"#27272a"},
+      {name:"静态确定性规则前置过滤",val:"38%",w:1180,col:"#3f3f46"},
+      {name:"高信噪比核心片段送审",val:"18%",w:860,col:"#9f1239"},
+      {name:"最终 Token 账单直降为 1/9",val:"11%",w:580,col:"#e11d48"}
+    ];
+    const rows = stages.slice(0, 4).map((s, i) => `
+      <div class="sheen-card" data-fade="${i}" style="width:${s.w}px;height:122px;background:${s.col};border-radius:14px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;opacity:0;box-shadow:0 18px 40px rgba(0,0,0,0.45);">
+        <div class="sheen-beam" data-sheen="${i%3}"></div>
+        <div style="font-size:32px;font-weight:800;color:#fff;">${esc(s.name)}</div>
+        <div style="font-size:46px;font-weight:900;color:#fff;">${esc(s.val)}</div>
+      </div>`).join("");
+    return `
+      <div style="position:absolute;left:110px;top:98px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div style="position:absolute;left:0;right:0;top:270px;display:flex;flex-direction:column;align-items:center;gap:26px;" data-drift="1">${rows}</div>`;
+  }
+
+  if (vt === "speedometer_gauge") {
+    const val = sc.value ?? 21.54, maxV = sc.max_val ?? 40;
+    const pct = clamp(val / maxV, 0.05, 0.98);
+    const deg = -90 + pct * 180;
+    return `
+      <div style="position:absolute;left:110px;top:102px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">
+        <path d="M560,720 A400,400 0 0,1 1360,720" fill="none" stroke="#1e222d" stroke-width="46" stroke-linecap="round"/>
+        <path d="M560,720 A400,400 0 0,1 830,342" fill="none" stroke="#10b981" stroke-width="46" stroke-linecap="round"/>
+        <path d="M845,336 A400,400 0 0,1 1075,336" fill="none" stroke="#f59e0b" stroke-width="46"/>
+        <path d="M1090,342 A400,400 0 0,1 1360,720" fill="none" stroke="#e11d48" stroke-width="46" stroke-linecap="round"/>
+        <g data-needle="${deg.toFixed(1)}" transform="rotate(-90 960 720)">
+          <polygon points="952,720 968,720 960,365" fill="#ffffff"/>
+          <circle cx="960" cy="720" r="24" fill="#e11d48" stroke="#fff" stroke-width="5"/>
+        </g>
+        <text x="960" y="830" text-anchor="middle" fill="#fff" font-size="92" font-weight="900">${esc(sc.display || String(val))}</text>
+        <text x="960" y="882" text-anchor="middle" fill="#fb7185" font-size="28" font-weight="800">${esc(sc.status_label || '市场恐慌警戒区')}</text>
+      </svg>`;
+  }
+
+  if (vt === "matrix_quadrant") {
+    const pts = sc.points || [
+      {name:"NVIDIA Rubin",x:86,y:92,col:"#e11d48",r:30},{name:"Broadcom ASIC",x:78,y:68,col:"#f8fafc",r:24},
+      {name:"AMD MI455X",x:66,y:74,col:"#38bdf8",r:22},{name:"传统通用 GPU",x:35,y:38,col:"#71717a",r:18}
+    ];
+    const x0=240, x1=1680, y0=810, y1=260;
+    const dots = pts.map((pt, i) => {
+      const px = x0 + (pt.x/100)*(x1-x0), py = y0 - (pt.y/100)*(y0-y1);
+      return `<g data-fade="${i}" opacity="0">
+        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pt.r||22}" fill="${pt.col}" opacity="0.88" stroke="#fff" stroke-width="3"/>
+        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(pt.r||22)+14}" fill="none" stroke="${pt.col}" stroke-width="2" data-sonar="${i%3}"/>
+        <text x="${px.toFixed(1)}" y="${(py-(pt.r||22)-14).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="26" font-weight="800">${esc(pt.name)}</text>
+      </g>`;
+    }).join("");
+    return `
+      <div style="position:absolute;left:110px;top:94px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">
+        <rect x="${x0}" y="${y1}" width="${x1-x0}" height="${y0-y1}" fill="rgba(18,21,30,0.75)" stroke="#3f3f46" stroke-width="2" rx="12"/>
+        <line x1="${(x0+x1)/2}" y1="${y1}" x2="${(x0+x1)/2}" y2="${y0}" stroke="rgba(255,255,255,0.16)" stroke-dasharray="10 8"/>
+        <line x1="${x0}" y1="${(y0+y1)/2}" x2="${x1}" y2="${(y0+y1)/2}" stroke="rgba(255,255,255,0.16)" stroke-dasharray="10 8"/>
+        <text x="${x1-20}" y="${y0-18}" text-anchor="end" fill="#a1a1aa" font-size="24">${esc(sc.x_label || '商业规模 / 生态成熟度 →')}</text>
+        <text x="${x0+20}" y="${y1+36}" fill="#a1a1aa" font-size="24">${esc(sc.y_label || '↑ 单瓦算力与技术代差')}</text>
+        ${dots}
+      </svg>`;
+  }
+
+  if (vt === "stacked_area") {
+    const xs = sc.labels || ["Q3 FY26","Q4 FY26","Q1 FY27","Q2 FY27","Q3 FY27","Q4E"];
+    const d1 = sc.layer1 || [51, 64, 76, 89, 107.6, 121];
+    const d2 = sc.layer2 || [6, 7, 7, 7.2, 8.2, 9];
+    const x0=180, x1=1720, y0=790, y1=290, maxY = Math.max(...d1.map((v,i)=>v+d2[i]))*1.12;
+    const pts1 = d1.map((v,i) => [x0+(i/(xs.length-1))*(x1-x0), y0-(v/maxY)*(y0-y1)]);
+    const pts2 = d1.map((v,i) => [x0+(i/(xs.length-1))*(x1-x0), y0-((v+d2[i])/maxY)*(y0-y1)]);
+    const area1 = `M${x0},${y0} ` + pts1.map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ") + ` L${x1},${y0} Z`;
+    const area2 = pts2.map((p,i)=>`${i===0?'M':'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ") + " " + pts1.slice().reverse().map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ") + " Z";
+    const lbls = xs.map((l,i)=>`<text x="${(x0+(i/(xs.length-1))*(x1-x0)).toFixed(1)}" y="${y0+44}" text-anchor="middle" fill="#a1a1aa" font-size="24">${esc(l)}</text>`).join("");
+    return `
+      <div style="position:absolute;left:110px;top:98px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">
+        <path d="${area2}" fill="rgba(248,250,252,0.22)" stroke="#e4e4e7" stroke-width="2.5" data-fade="1" opacity="0"/>
+        <path d="${area1}" fill="rgba(225,29,72,0.52)" stroke="#e11d48" stroke-width="4" data-fade="0" opacity="0"/>
+        ${lbls}
+      </svg>`;
+  }
+
+  if (vt === "architecture_stack") {
+    const layers = sc.layers || [
+      {name:"L4 · Agent 应用与推理服务层",desc:"多步自主执行 · OpenAI / Claude / 自研模型",col:"#e11d48"},
+      {name:"L3 · 软件栈与互联协议层",desc:"CUDA · NVLink 6 · TensorRT-LLM · Dynamo",col:"#f4f4f5"},
+      {name:"L2 · 异构算力芯片层",desc:"Vera Rubin GPU × Broadcom ASIC × AMD MI455X",col:"#38bdf8"},
+      {name:"L1 · 物理封装与内存底座",desc:"台积电 CoWoS-L × HBM4 16层堆叠 × ABF 载板",col:"#f59e0b"}
+    ];
+    const rows = layers.slice(0, 4).map((ly, i) => `
+      <div class="sheen-card" data-fade="${3-i}" style="width:1480px;height:126px;background:linear-gradient(90deg,rgba(24,28,38,0.96),rgba(14,16,22,0.96));border-left:10px solid ${ly.col};border-radius:14px;padding:0 44px;display:flex;align-items:center;justify-content:space-between;opacity:0;box-shadow:0 22px 48px rgba(0,0,0,0.65);">
+        <div class="sheen-beam" data-sheen="${i%3}"></div>
+        <div style="font-size:34px;font-weight:900;color:#fff;">${esc(ly.name)}</div>
+        <div style="font-size:25px;color:#cbd5e1;">${esc(ly.desc)}</div>
+      </div>`).join("");
+    return `
+      <div style="position:absolute;left:110px;top:94px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div data-drift="1" style="position:absolute;left:220px;top:255px;display:flex;flex-direction:column;gap:26px;">${rows}</div>`;
+  }
+
+  if (vt === "mcu_bus_flow") {
+    const nodes = sc.nodes || ["STM32 / ARM Cortex-M", "DMA 零拷贝总线", "CAN-FD / 工业以太网", "端侧 TinyML 推理"];
+    return `
+      <div style="position:absolute;left:110px;top:98px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">
+        <rect x="740" y="340" width="440" height="380" rx="22" fill="#121622" stroke="#e11d48" stroke-width="5"/>
+        <text x="960" y="515" text-anchor="middle" fill="#fff" font-size="38" font-weight="900">${esc(nodes[0])}</text>
+        <text x="960" y="568" text-anchor="middle" fill="#fb7185" font-size="24" font-weight="700">HARD REAL-TIME CORE</text>
+        <line x1="180" y1="440" x2="740" y2="440" stroke="#38bdf8" stroke-width="5" stroke-dasharray="600" stroke-dashoffset="600" data-dash="0" data-len="600"/>
+        <line x1="180" y1="620" x2="740" y2="620" stroke="#10b981" stroke-width="5" stroke-dasharray="600" stroke-dashoffset="600" data-dash="1" data-len="600"/>
+        <line x1="1180" y1="530" x2="1740" y2="530" stroke="#e11d48" stroke-width="6" stroke-dasharray="600" stroke-dashoffset="600" data-dash="2" data-len="600"/>
+        <text x="190" y="420" fill="#38bdf8" font-size="28" font-weight="800">${esc(nodes[1])}</text>
+        <text x="190" y="600" fill="#34d399" font-size="28" font-weight="800">${esc(nodes[2])}</text>
+        <text x="1730" y="505" text-anchor="end" fill="#fb7185" font-size="30" font-weight="900">${esc(nodes[3])}</text>
+      </svg>`;
+  }
+
+  if (vt === "social_pulse") {
+    const sent = sc.sentiment || [{label:"看好技术突破",pct:54,col:"#10b981"},{label:"担忧监管与估值",pct:31,col:"#e11d48"},{label:"观望等待财报",pct:15,col:"#f59e0b"}];
+    const quotes = (sc.quotes || ["“算力军备没停，只是资金不再无脑给单一龙头溢价。”", "“普通开发者最大的红利，是各家芯片价格战把推理成本打穿。”"]).map((q, i) =>
+      `<div class="sheen-card" data-fade="${i+1}" style="opacity:0;background:#12151e;border-left:5px solid #e11d48;border-radius:12px;padding:30px 36px;margin-bottom:24px;font-size:30px;color:#f1f5f9;line-height:1.5;">${esc(q)}</div>`
+    ).join("");
+    const bars = sent.map((s, i) => `
+      <div style="margin-bottom:26px;">
+        <div style="display:flex;justify-content:space-between;font-size:26px;font-weight:700;margin-bottom:10px;"><span>${esc(s.label)}</span><span style="color:${s.col};">${s.pct}%</span></div>
+        <div style="width:100%;height:26px;background:#1e222d;border-radius:13px;overflow:hidden;"><div data-seg="${i}" data-w="${s.pct}" data-lbl="" style="width:0%;height:100%;background:${s.col};"></div></div>
+      </div>`).join("");
+    return `
+      <div style="position:absolute;left:110px;top:98px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div style="position:absolute;left:110px;top:270px;width:740px;">${bars}</div>
+      <div style="position:absolute;left:920px;top:270px;width:890px;">${quotes}</div>`;
+  }
+
+  if (vt === "stat_counter_wall") {
+    const items = sc.items || [
+      {val:115.8,dec:1,pre:"$",suf:"B",label:"Q3 FY27 单季营收 (+103%)"},
+      {val:74.9,dec:1,pre:"",suf:"%",label:"非 GAAP 毛利率"},
+      {val:227.3,dec:1,pre:"$",suf:"B",label:"剩余股票回购授权额度"},
+      {val:30,dec:0,pre:"",suf:"×",label:"Vera Rubin 每兆瓦智能体吞吐"}
+    ];
+    const grid = items.slice(0, 4).map((it, i) => `
+      <div class="sheen-card" data-fade="${i}" style="background:#12151e;border:1px solid rgba(255,255,255,0.12);border-top:6px solid ${i%2===0?'#e11d48':'#f4f4f5'};border-radius:16px;padding:42px;opacity:0;">
+        <div class="sheen-beam" data-sheen="${i%3}"></div>
+        <div style="font-size:96px;font-weight:900;color:${i%2===0?'#fb7185':'#ffffff'};" data-count="${i}" data-val="${it.val}" data-dec="${it.dec||0}" data-pre="${esc(it.pre||'')}" data-suf="${esc(it.suf||'')}">0</div>
+        <div style="font-size:28px;color:#cbd5e1;font-weight:700;margin-top:14px;">${esc(it.label)}</div>
+      </div>`).join("");
+    return `
+      <div style="position:absolute;left:110px;top:94px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div data-drift="1" style="position:absolute;left:110px;top:245px;width:1700px;display:grid;grid-template-columns:1fr 1fr;gap:34px;">${grid}</div>`;
+  }
+
+  if (vt === "leaderboard_rank") {
+    const rows = sc.rows || [
+      {name:"NVIDIA Vera Rubin NVL72",score:"100",pct:100},{name:"NVIDIA GB300 NVL72",score:"50",pct:50},
+      {name:"AWS Trainium3SR (Decode)",score:"44",pct:44},{name:"AMD Instinct MI455X (Est.)",score:"42",pct:42},
+      {name:"上代 H200 集群基准",score:"18",pct:18}
+    ];
+    const htmlR = rows.slice(0, 5).map((r, i) => `
+      <div style="margin-bottom:28px;">
+        <div style="display:flex;justify-content:space-between;font-size:28px;font-weight:800;margin-bottom:10px;">
+          <span>#${i+1}  ${esc(r.name)}</span><span style="color:${i===0?'#fb7185':'#e4e4e7'};">${esc(r.score)}</span>
+        </div>
+        <div style="width:100%;height:42px;background:#161922;border-radius:10px;overflow:hidden;">
+          <div data-seg="${i}" data-w="${r.pct}" data-lbl="" style="width:0%;height:100%;background:${i===0?'linear-gradient(90deg,#e11d48,#fb7185)':'#52525b'};"></div>
+        </div>
+      </div>`).join("");
+    return `
+      <div style="position:absolute;left:110px;top:94px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div style="position:absolute;left:110px;top:245px;width:1700px;">${htmlR}</div>`;
+  }
+
+  if (vt === "before_after_wipe") {
+    return `
+      <div style="position:absolute;left:110px;top:94px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div style="position:absolute;left:110px;top:250px;width:1700px;height:580px;border-radius:18px;overflow:hidden;border:2px solid rgba(255,255,255,0.14);background:#12151e;">
+        <div style="position:absolute;inset:0;padding:64px;background:linear-gradient(135deg,#181b24,#0d0f14);">
+          <div style="font-size:28px;color:#a1a1aa;font-weight:800;letter-spacing:2px;">BEFORE · 旧范式</div>
+          <div style="font-size:58px;font-weight:900;color:#d4d4d8;margin:28px 0;">${esc(sc.before_title || '单一堆参数 · 静态算力租赁')}</div>
+          <div style="font-size:32px;color:#94a3b8;line-height:1.6;">${esc(sc.before_desc || '单卡逐字串行解码、高杠杆举债囤卡、忽视单任务总成本')}</div>
+        </div>
+        <div data-wipe="1" style="position:absolute;inset:0;padding:64px;background:linear-gradient(135deg,#2a0d16,#0d0f15);clip-path:inset(0 0 0 100%);">
+          <div style="font-size:28px;color:#fb7185;font-weight:800;letter-spacing:2px;">AFTER · 2027 新范式</div>
+          <div style="font-size:58px;font-weight:900;color:#ffffff;margin:28px 0;">${esc(sc.after_title || '软硬协同 · 每兆瓦吞吐与良率决胜')}</div>
+          <div style="font-size:32px;color:#e2e8f0;line-height:1.6;">${esc(sc.after_desc || 'GPU 训练 + ASIC 推理分流、单任务成本压低 45×、严控信贷利差')}</div>
+        </div>
+      </div>`;
+  }
+
+  if (vt === "quote_spotlight") {
+    return `
+      <div style="position:absolute;left:180px;top:170px;width:1560px;" data-drift="1">
+        <div style="font-size:160px;line-height:0.6;color:#e11d48;font-weight:900;opacity:0.85;">“</div>
+        <div data-anim="slideUp" style="font-size:54px;font-weight:800;line-height:1.48;color:#ffffff;margin:16px 0 42px 0;">${esc(sc.quote || title)}</div>
+        <div data-anim="lineW" data-w="320" style="height:5px;width:0px;background:#e11d48;margin-bottom:28px;"></div>
+        <div style="font-size:32px;font-weight:800;color:#fb7185;">${esc(sc.speaker || 'Colette Kress')}</div>
+        <div style="font-size:24px;color:#a1a1aa;margin-top:8px;">${esc(sc.role || 'NVIDIA CFO · UBS Global Technology & AI Conference')}</div>
+      </div>`;
+  }
+
+
+  if (vt === "donut_breakdown") {
+    const slices = sc.slices || [{name:"数据中心",pct:93,col:"#e11d48"},{name:"游戏业务",pct:4,col:"#f4f4f5"},{name:"专业视觉",pct:2,col:"#38bdf8"},{name:"汽车",pct:1,col:"#10b981"}];
+    let acc = 0, circles = "";
+    const C = 2 * Math.PI * 200;
+    slices.forEach((s, i) => {
+      const len = C * (s.pct / 100);
+      circles += `<circle cx="560" cy="570" r="200" fill="none" stroke="${s.col}" stroke-width="58" stroke-dasharray="${len.toFixed(1)} ${(C-len).toFixed(1)}" stroke-dashoffset="${(-acc).toFixed(1)}" transform="rotate(-90 560 570)" data-fade="${i}" opacity="0"/>`;
+      acc += len;
+    });
+    const leg = slices.map((s, i) => `<div data-fade="${i}" style="opacity:0;display:flex;align-items:center;justify-content:space-between;background:#12151e;border-left:6px solid ${s.col};border-radius:10px;padding:24px 32px;margin-bottom:20px;"><span style="font-size:30px;font-weight:800;">${esc(s.name)}</span><span style="font-size:40px;font-weight:900;color:${s.col};">${s.pct}%</span></div>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">${circles}<text x="560" y="562" text-anchor="middle" fill="#fff" font-size="68" font-weight="900">${esc(sc.center_val||'100%')}</text><text x="560" y="610" text-anchor="middle" fill="#a1a1aa" font-size="24">${esc(sc.center_lbl||'结构占比')}</text></svg>
+      <div style="position:absolute;left:980px;top:300px;width:800px;">${leg}</div>`;
+  }
+
+  if (vt === "dual_axis_chart") {
+    const xs = sc.labels || ["Q3 FY26","Q4 FY26","Q1 FY27","Q2 FY27","Q3 FY27"];
+    const bars = sc.bars || [57, 71, 83, 96.2, 115.8];
+    const line = sc.line || [73.5, 74.1, 74.6, 75.0, 74.9];
+    const x0=200, x1=1700, y0=790, y1=290, maxB=Math.max(...bars)*1.15;
+    const step = (x1-x0)/xs.length;
+    let svgB = "", pts = [];
+    xs.forEach((l, i) => {
+      const cx = x0 + step*(i+0.5), bh = (bars[i]/maxB)*(y0-y1);
+      const ly = y0 - ((line[i]-65)/15)*(y0-y1);
+      pts.push(`${cx.toFixed(1)},${ly.toFixed(1)}`);
+      svgB += `<g data-fade="${i}" opacity="0"><rect x="${(cx-44).toFixed(1)}" y="${(y0-bh).toFixed(1)}" width="88" height="${bh.toFixed(1)}" rx="8" fill="rgba(225,29,72,0.75)"/><text x="${cx.toFixed(1)}" y="${(y0-bh-14).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="26" font-weight="800">$${bars[i]}B</text><text x="${cx.toFixed(1)}" y="${y0+42}" text-anchor="middle" fill="#a1a1aa" font-size="24">${esc(l)}</text></g>`;
+    });
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;"><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#3f3f46" stroke-width="2"/>${svgB}<path d="M${pts.join(' L')}" fill="none" stroke="#38bdf8" stroke-width="6" stroke-dasharray="2000" stroke-dashoffset="2000" data-dash="0" data-len="2000"/></svg>`;
+  }
+
+  if (vt === "gantt_roadmap") {
+    const tracks = sc.tracks || [
+      {name:"Blackwell GB200/300",s:0,w:42,col:"#71717a",txt:"2025–2026 主力放量"},
+      {name:"Vera Rubin NVL72",s:26,w:44,col:"#e11d48",txt:"2026 Q3 史上最快爬坡"},
+      {name:"Rubin Ultra (9×光罩)",s:52,w:34,col:"#fb7185",txt:"2027 16-HBM4 旗舰"},
+      {name:"美国本土 CoWoS-L",s:74,w:26,col:"#38bdf8",txt:"2028+ 产能落地"}
+    ];
+    const rows = tracks.slice(0, 4).map((tr, i) => `
+      <div style="margin-bottom:32px;">
+        <div style="font-size:28px;font-weight:800;margin-bottom:12px;">${esc(tr.name)}</div>
+        <div style="position:relative;width:100%;height:56px;background:#141822;border-radius:10px;overflow:hidden;">
+          <div data-fade="${i}" style="opacity:0;position:absolute;left:${tr.s}%;width:${tr.w}%;height:100%;background:${tr.col};border-radius:10px;display:flex;align-items:center;padding-left:20px;font-size:23px;font-weight:800;color:#fff;">${esc(tr.txt)}</div>
+        </div>
+      </div>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div style="position:absolute;left:110px;top:260px;width:1700px;">${rows}</div>`;
+  }
+
+  if (vt === "sankey_flow") {
+    const flows = sc.flows || [
+      {src:"云大厂资本开支",dst:"英伟达算力集群",val:"60%",y1:360,y2:330,w:68,col:"#e11d48"},
+      {src:"云大厂资本开支",dst:"博通定制 ASIC",val:"24%",y1:490,y2:530,w:38,col:"#f4f4f5"},
+      {src:"云大厂资本开支",dst:"AMD / 其他芯片",val:"16%",y1:600,y2:700,w:26,col:"#38bdf8"}
+    ];
+    const paths = flows.map((f, i) => `<path d="M460,${f.y1} C820,${f.y1} 1060,${f.y2} 1420,${f.y2}" fill="none" stroke="${f.col}" stroke-width="${f.w}" opacity="0.72" stroke-dasharray="1400" stroke-dashoffset="1400" data-dash="${i}" data-len="1400"/>
+      <text x="1450" y="${f.y2+10}" fill="#fff" font-size="30" font-weight="800" data-fade="${i}" opacity="0">${esc(f.dst)} · ${esc(f.val)}</text>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;"><rect x="140" y="300" width="320" height="380" rx="16" fill="#161b26" stroke="#e11d48" stroke-width="3"/><text x="300" y="498" text-anchor="middle" fill="#fff" font-size="34" font-weight="900">${esc(sc.root_label||'AI 算力资本流')}</text>${paths}</svg>`;
+  }
+
+  if (vt === "treemap_budget") {
+    const items = sc.items || [
+      {name:"GPU 集群采购",pct:"48%",bg:"#881337"},{name:"数据中心电力基建",pct:"24%",bg:"#1e293b"},
+      {name:"高速光互联网络",pct:"16%",bg:"#0f172a"},{name:"液冷与存储系统",pct:"12%",bg:"#1f2937"}
+    ];
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div data-drift="1" style="position:absolute;left:110px;top:245px;width:1700px;height:610px;display:grid;grid-template-columns:1.6fr 1fr;gap:20px;">
+        <div class="sheen-card" data-fade="0" style="opacity:0;background:${items[0].bg};border:2px solid #e11d48;border-radius:16px;padding:44px;display:flex;flex-direction:column;justify-content:space-between;"><div class="sheen-beam" data-sheen="0"></div><div style="font-size:36px;font-weight:800;">${esc(items[0].name)}</div><div style="font-size:112px;font-weight:900;">${esc(items[0].pct)}</div></div>
+        <div style="display:grid;grid-template-rows:1.2fr 1fr;gap:20px;">
+          <div class="sheen-card" data-fade="1" style="opacity:0;background:${items[1].bg};border:2px solid #475569;border-radius:16px;padding:34px;display:flex;flex-direction:column;justify-content:space-between;"><div style="font-size:30px;font-weight:800;">${esc(items[1].name)}</div><div style="font-size:74px;font-weight:900;">${esc(items[1].pct)}</div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div data-fade="2" style="opacity:0;background:${items[2].bg};border:2px solid #334155;border-radius:16px;padding:26px;"><div style="font-size:24px;font-weight:700;">${esc(items[2].name)}</div><div style="font-size:54px;font-weight:900;margin-top:16px;">${esc(items[2].pct)}</div></div>
+            <div data-fade="3" style="opacity:0;background:${items[3].bg};border:2px solid #334155;border-radius:16px;padding:26px;"><div style="font-size:24px;font-weight:700;">${esc(items[3].name)}</div><div style="font-size:54px;font-weight:900;margin-top:16px;">${esc(items[3].pct)}</div></div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  if (vt === "sparkline_table") {
+    const rows = sc.rows || [
+      {sym:"NVDA",price:"$138.81",chg:"-7.81%",up:false,pts:"0,8 40,12 80,22 120,30 160,42"},
+      {sym:"AMD",price:"$122.40",chg:"-8.37%",up:false,pts:"0,10 40,16 80,20 120,32 160,44"},
+      {sym:"AVGO",price:"$214.50",chg:"+1.12%",up:true,pts:"0,36 40,30 80,26 120,18 160,10"},
+      {sym:"TSM",price:"$198.20",chg:"-2.40%",up:false,pts:"0,16 40,20 80,18 120,24 160,28"},
+      {sym:"CRWV",price:"$49.80",chg:"-2.40%",up:false,pts:"0,6 40,18 80,28 120,36 160,44"}
+    ];
+    const tr = rows.slice(0, 5).map((r, i) => `
+      <div data-fade="${i}" style="opacity:0;display:grid;grid-template-columns:1.2fr 1.2fr 1.2fr 1.4fr;align-items:center;background:#12151e;border-radius:12px;padding:22px 38px;margin-bottom:18px;border-left:5px solid ${r.up?'#10b981':'#e11d48'};">
+        <div style="font-size:34px;font-weight:900;">${esc(r.sym)}</div>
+        <div style="font-size:32px;font-family:monospace;">${esc(r.price)}</div>
+        <div style="font-size:32px;font-weight:900;color:${r.up?'#34d399':'#fb7185'};">${esc(r.chg)}</div>
+        <svg width="180" height="50"><polyline points="${r.pts}" fill="none" stroke="${r.up?'#10b981':'#e11d48'}" stroke-width="4" stroke-linecap="round"/></svg>
+      </div>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div style="position:absolute;left:110px;top:250px;width:1700px;">${tr}</div>`;
+  }
+
+  if (vt === "order_book_depth") {
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">
+        <path d="M180,780 L180,360 L380,420 L580,520 L760,620 L920,740 L920,780 Z" fill="rgba(16,185,129,0.38)" stroke="#10b981" stroke-width="5" data-fade="0" opacity="0"/>
+        <path d="M1000,780 L1000,720 L1180,580 L1380,450 L1580,350 L1740,290 L1740,780 Z" fill="rgba(225,29,72,0.38)" stroke="#e11d48" stroke-width="5" data-fade="1" opacity="0"/>
+        <line x1="960" y1="270" x2="960" y2="800" stroke="#fff" stroke-width="2.5" stroke-dasharray="10 8"/>
+        <text x="540" y="835" text-anchor="middle" fill="#34d399" font-size="32" font-weight="900">${esc(sc.bid_label||'买盘支撑深度（机构逢低承接）')}</text>
+        <text x="1380" y="835" text-anchor="middle" fill="#fb7185" font-size="32" font-weight="900">${esc(sc.ask_label||'卖盘抛压深度（监管与止损盘）')}</text>
+      </svg>`;
+  }
+
+  if (vt === "yield_curve") {
+    const pts = sc.points || [{t:"2Y",y:4.72},{t:"5Y",y:4.88},{t:"10Y",y:5.08},{t:"30Y",y:5.26}];
+    const x0=240, x1=1680, y0=770, y1=320;
+    const cs = pts.map((pt, i) => ({px: x0+(i/(pts.length-1))*(x1-x0), py: y0-((pt.y-4.2)/1.4)*(y0-y1), ...pt}));
+    const d = cs.map((c,i)=>`${i===0?'M':'L'}${c.px.toFixed(1)},${c.py.toFixed(1)}`).join(" ");
+    const dots = cs.map((c,i)=>`<circle cx="${c.px.toFixed(1)}" cy="${c.py.toFixed(1)}" r="11" fill="#f59e0b" stroke="#fff" stroke-width="3" data-fade="${i}" opacity="0"/><text x="${c.px.toFixed(1)}" y="${(c.py-24).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="32" font-weight="900" data-fade="${i}" opacity="0">${c.y}%</text><text x="${c.px.toFixed(1)}" y="${y0+46}" text-anchor="middle" fill="#a1a1aa" font-size="28">${esc(c.t)}</text>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;"><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#3f3f46" stroke-width="2"/><path d="${d}" fill="none" stroke="#f59e0b" stroke-width="7" stroke-dasharray="2000" stroke-dashoffset="2000" data-dash="0" data-len="2000"/>${dots}</svg>`;
+  }
+
+  if (vt === "valuation_band") {
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">
+        <rect x="200" y="300" width="1520" height="140" fill="rgba(225,29,72,0.18)"/><text x="1700" y="378" text-anchor="end" fill="#fb7185" font-size="26" font-weight="800">高估区 (35×–45× PE)</text>
+        <rect x="200" y="440" width="1520" height="160" fill="rgba(248,250,252,0.08)"/><text x="1700" y="528" text-anchor="end" fill="#cbd5e1" font-size="26" font-weight="800">历史中枢 (25×–35× PE)</text>
+        <rect x="200" y="600" width="1520" height="170" fill="rgba(16,185,129,0.18)"/><text x="1700" y="692" text-anchor="end" fill="#34d399" font-size="26" font-weight="800">深度折价区 (&lt; 20× PE)</text>
+        <path d="M220,350 L540,380 L880,460 L1220,560 L1560,705" fill="none" stroke="#ffffff" stroke-width="6" stroke-dasharray="2000" stroke-dashoffset="2000" data-dash="0" data-len="2000"/>
+        <circle cx="1560" cy="705" r="14" fill="#10b981" stroke="#fff" stroke-width="4" data-fade="1" opacity="0"/>
+        <text x="1520" y="750" text-anchor="end" fill="#34d399" font-size="34" font-weight="900" data-fade="1" opacity="0">${esc(sc.cur_label||'当前 14.9× PE')}</text>
+      </svg>`;
+  }
+
+  if (vt === "earnings_beat_miss") {
+    const qs = sc.quarters || [{q:"Q4 FY26",est:1.82,act:1.96},{q:"Q1 FY27",est:2.05,act:2.18},{q:"Q2 FY27",est:2.14,act:2.22},{q:"Q3 FY27",est:2.49,act:2.68}];
+    const x0=220, y0=780, step=380;
+    const svg = qs.map((d, i) => {
+      const bx = x0 + i*step, h1 = d.est*155, h2 = d.act*155;
+      return `<g data-fade="${i}" opacity="0"><rect x="${bx}" y="${(y0-h1).toFixed(1)}" width="85" height="${h1.toFixed(1)}" rx="6" fill="#52525b"/><rect x="${bx+98}" y="${(y0-h2).toFixed(1)}" width="85" height="${h2.toFixed(1)}" rx="6" fill="#10b981"/><text x="${bx+140}" y="${(y0-h2-16).toFixed(1)}" text-anchor="middle" fill="#34d399" font-size="28" font-weight="900">$${d.act}</text><text x="${bx+92}" y="${y0+44}" text-anchor="middle" fill="#e4e4e7" font-size="26" font-weight="700">${esc(d.q)}</text></g>`;
+    }).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;"><line x1="180" y1="${y0}" x2="1740" y2="${y0}" stroke="#3f3f46" stroke-width="2"/>${svg}</svg>`;
+  }
+
+  if (vt === "supply_web") {
+    const nodes = sc.nodes || ["台积电 N3P","CoWoS-L 封装","SK海力士 HBM4","味之素 ABF膜","揖斐电载板","京元电子测试"];
+    const cx=960, cy=565, R=300;
+    const spokes = nodes.slice(0, 6).map((n, i) => {
+      const ang = -Math.PI/2 + i*(Math.PI*2/6);
+      const nx = cx + Math.cos(ang)*R*1.45, ny = cy + Math.sin(ang)*R*0.86;
+      return `<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#e11d48" stroke-width="3.5" stroke-dasharray="600" stroke-dashoffset="600" data-dash="${i%3}" data-len="600"/>
+        <g data-fade="${i%4}" opacity="0"><rect x="${(nx-135).toFixed(1)}" y="${(ny-34).toFixed(1)}" width="270" height="68" rx="12" fill="#141824" stroke="#52525b" stroke-width="2"/><text x="${nx.toFixed(1)}" y="${(ny+10).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="26" font-weight="800">${esc(n)}</text></g>`;
+    }).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">${spokes}<circle cx="${cx}" cy="${cy}" r="96" fill="#e11d48" stroke="#fff" stroke-width="4"/><text x="${cx}" y="${cy+12}" text-anchor="middle" fill="#fff" font-size="34" font-weight="900">${esc(sc.hub||'RUBIN GPU')}</text></svg>`;
+  }
+
+  if (vt === "chip_die_floorplan") {
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div data-drift="1" style="position:absolute;left:220px;top:245px;width:1480px;height:600px;background:#0e121a;border:4px solid #e11d48;border-radius:18px;padding:24px;display:grid;grid-template-columns:1fr 2.4fr 1fr;gap:18px;">
+        <div data-fade="0" style="opacity:0;display:grid;grid-template-rows:repeat(4,1fr);gap:14px;">
+          <div style="background:#1e3a8a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;">HBM4 Stack</div>
+          <div style="background:#1e3a8a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;">HBM4 Stack</div>
+          <div style="background:#1e3a8a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;">HBM4 Stack</div>
+          <div style="background:#1e3a8a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;">HBM4 Stack</div>
+        </div>
+        <div data-fade="1" style="opacity:0;display:grid;grid-template-rows:2.5fr 1fr;gap:16px;">
+          <div style="background:linear-gradient(135deg,#881337,#4c0519);border:2px solid #fb7185;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;"><div style="font-size:48px;font-weight:900;">DUAL LOGIC DIES</div><div style="font-size:24px;color:#fda4af;margin-top:10px;">N3P · CoWoS-L 硅桥互联</div></div>
+          <div style="background:#1f2937;border:2px solid #64748b;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;">NVLink 6 High-Speed I/O</div>
+        </div>
+        <div data-fade="2" style="opacity:0;display:grid;grid-template-rows:repeat(4,1fr);gap:14px;">
+          <div style="background:#1e3a8a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;">HBM4 Stack</div>
+          <div style="background:#1e3a8a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;">HBM4 Stack</div>
+          <div style="background:#1e3a8a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;">HBM4 Stack</div>
+          <div style="background:#1e3a8a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;">HBM4 Stack</div>
+        </div>
+      </div>`;
+  }
+
+  if (vt === "memory_bandwidth_race") {
+    const lanes = sc.lanes || [{name:"HBM4 (Vera Rubin)",bw:"13+ TB/s",pct:100,col:"#e11d48"},{name:"HBM3e (Blackwell)",bw:"8.0 TB/s",pct:62,col:"#f4f4f5"},{name:"LPDDR5X (Vera CPU)",bw:"1.2 TB/s",pct:18,col:"#38bdf8"}];
+    const html = lanes.map((l,i)=>`<div style="margin-bottom:44px;"><div style="display:flex;justify-content:space-between;font-size:32px;font-weight:800;margin-bottom:14px;"><span>${esc(l.name)}</span><span style="color:${l.col};">${esc(l.bw)}</span></div><div style="height:56px;background:#141822;border-radius:12px;overflow:hidden;"><div data-seg="${i}" data-w="${l.pct}" data-lbl="" style="width:0%;height:100%;background:${l.col};"></div></div></div>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div><div style="position:absolute;left:110px;top:290px;width:1700px;">${html}</div>`;
+  }
+
+  if (vt === "power_efficiency_bars") {
+    const rows = sc.rows || [{m:"智能体吞吐/MW",l:100,r:34},{m:"词元推理降本",l:95,r:28},{m:"MLPerf 单卡训练",l:90,r:45}];
+    const html = rows.map((r,i)=>`<div style="display:grid;grid-template-columns:1fr 340px 1fr;align-items:center;gap:24px;margin-bottom:44px;">
+      <div style="display:flex;justify-content:flex-end;height:48px;background:#141822;border-radius:10px;overflow:hidden;"><div data-seg="${i}" data-w="${r.l}" data-lbl="" style="width:0%;height:100%;background:#e11d48;"></div></div>
+      <div style="text-align:center;font-size:30px;font-weight:800;">${esc(r.m)}</div>
+      <div style="height:48px;background:#141822;border-radius:10px;overflow:hidden;"><div data-seg="${i}" data-w="${r.r}" data-lbl="" style="width:0%;height:100%;background:#64748b;"></div></div>
+    </div>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div style="position:absolute;left:110px;top:245px;width:1700px;display:flex;justify-content:space-between;font-size:30px;font-weight:900;"><span style="color:#fb7185;">◀ ${esc(sc.left_name||'新一代架构')}</span><span style="color:#94a3b8;">${esc(sc.right_name||'上代基准')} ▶</span></div>
+      <div style="position:absolute;left:110px;top:330px;width:1700px;">${html}</div>`;
+  }
+
+  if (vt === "neural_moe_routing") {
+    let experts = "";
+    for (let i = 0; i < 16; i++) {
+      const act = (i === 2 || i === 7 || i === 13);
+      experts += `<div data-fade="${act?1:0}" style="opacity:0;height:110px;border-radius:12px;background:${act?'#e11d48':'#161a24'};border:2px solid ${act?'#fff':'#334155'};display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;box-shadow:${act?'0 0 28px rgba(225,29,72,0.7)':'none'};">E${i+1}${act?' · ACTIVE':''}</div>`;
+    }
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div style="position:absolute;left:140px;top:260px;width:1640px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;">${experts}</div>`;
+  }
+
+  if (vt === "context_window_scale") {
+    const steps = [{l:"4K",w:8},{l:"128K",w:28},{l:"1M Token (端侧)",w:64},{l:"10M+ 分层压缩",w:100}];
+    const html = steps.map((s,i)=>`<div style="margin-bottom:34px;"><div style="font-size:28px;font-weight:800;margin-bottom:10px;">${s.l}</div><div style="height:46px;background:#141822;border-radius:10px;overflow:hidden;"><div data-seg="${i}" data-w="${s.w}" data-lbl="" style="width:0%;height:100%;background:${i>=2?'#e11d48':'#52525b'};"></div></div></div>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div><div style="position:absolute;left:110px;top:270px;width:1700px;">${html}</div>`;
+  }
+
+  if (vt === "agent_sandbox_loop") {
+    const boxes = [{t:"Worker Agent",d:"规划拆解与写代码",c:"#38bdf8"},{t:"gVisor 隔离沙盒",d:"受控执行 · 500ms 快照秒醒",c:"#f59e0b"},{t:"独立 Reviewer",d:"全新上下文验收 · 拒绝自夸",c:"#10b981"}];
+    const html = boxes.map((b,i)=>`<div data-fade="${i}" style="opacity:0;width:490px;height:420px;background:#12151e;border-top:8px solid ${b.c};border-radius:16px;padding:42px;"><div style="font-size:38px;font-weight:900;color:${b.c};margin-bottom:24px;">${b.t}</div><div style="font-size:28px;color:#cbd5e1;line-height:1.55;">${b.d}</div></div>`).join(`<div style="font-size:54px;color:#e11d48;font-weight:900;">⟳</div>`);
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div><div style="position:absolute;left:110px;top:300px;width:1700px;display:flex;align-items:center;justify-content:space-between;">${html}</div>`;
+  }
+
+  if (vt === "git_commit_graph") {
+    const cs = sc.commits || [{sha:"078675b",msg:"4-state dynamic engine + faster-whisper"},{sha:"e05a9d9",msg:"Final Output QA Inspector 4x3 dual gate"},{sha:"0c83110",msg:"Web Broadcast Engine v7.0 Native 4K UHD"},{sha:"v9.0",msg:"66-Module Broadcast Motion & VFX Library"}];
+    const rows = cs.map((c,i)=>`<div data-fade="${i}" style="opacity:0;display:flex;align-items:center;gap:28px;margin-bottom:32px;"><div style="width:26px;height:26px;border-radius:50%;background:#e11d48;box-shadow:0 0 18px #e11d48;"></div><div style="font-family:monospace;font-size:28px;color:#38bdf8;background:#141926;padding:8px 18px;border-radius:8px;">${esc(c.sha)}</div><div style="font-size:32px;font-weight:700;color:#fff;">${esc(c.msg)}</div></div>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div><div style="position:absolute;left:160px;top:290px;border-left:4px solid rgba(225,29,72,0.5);padding-left:38px;">${rows}</div>`;
+  }
+
+  if (vt === "repo_stars_rocket") {
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">
+        <path d="M220,760 Q780,750 1120,560 T1660,290" fill="none" stroke="#f59e0b" stroke-width="8" stroke-dasharray="2200" stroke-dashoffset="2200" data-dash="0" data-len="2200"/>
+        <circle cx="1660" cy="290" r="16" fill="#f59e0b" stroke="#fff" stroke-width="4" data-fade="1" opacity="0"/>
+        <text x="1620" y="255" text-anchor="end" fill="#fbbf24" font-size="44" font-weight="900" data-fade="1" opacity="0">★ ${esc(sc.stars||'48.2K Stars')}</text>
+      </svg>`;
+  }
+
+  if (vt === "api_latency_cdf") {
+    const ps = [{p:"P50 中位延迟",v:"42 ms",w:22,c:"#10b981"},{p:"P95 长尾延迟",v:"118 ms",w:55,c:"#f59e0b"},{p:"P99 极端长尾",v:"240 ms",w:92,c:"#e11d48"}];
+    const html = ps.map((x,i)=>`<div style="margin-bottom:42px;"><div style="display:flex;justify-content:space-between;font-size:32px;font-weight:800;margin-bottom:12px;"><span>${x.p}</span><span style="color:${x.c};">${x.v}</span></div><div style="height:48px;background:#141822;border-radius:10px;overflow:hidden;"><div data-seg="${i}" data-w="${x.w}" data-lbl="" style="width:0%;height:100%;background:${x.c};"></div></div></div>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div><div style="position:absolute;left:110px;top:290px;width:1700px;">${html}</div>`;
+  }
+
+  if (vt === "pcb_layer_cutaway") {
+    const ls = [{n:"Top Signal (高速差分线)",c:"#e11d48"},{n:"ABF Build-up Film (日本味之素)",c:"#f59e0b"},{n:"GND Reference Plane",c:"#10b981"},{n:"Power Distribution Plane",c:"#38bdf8"},{n:"BT / Glass Core 载板芯层",c:"#6366f1"},{n:"Bottom BGA Solder Balls",c:"#94a3b8"}];
+    const html = ls.map((l,i)=>`<div data-fade="${i%4}" style="opacity:0;height:78px;background:#121622;border-left:14px solid ${l.c};border-radius:8px;display:flex;align-items:center;padding-left:34px;margin-bottom:16px;font-size:28px;font-weight:800;">L${i+1} · ${l.n}</div>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div><div style="position:absolute;left:200px;top:250px;width:1520px;">${html}</div>`;
+  }
+
+  if (vt === "rtos_task_scheduler") {
+    const lanes = [{n:"ISR 硬中断 (10µs)",s:[5,35,65],w:8,c:"#e11d48"},{n:"电机控制环 (1ms)",s:[14,44,74],w:16,c:"#10b981"},{n:"CAN-FD 通信任务",s:[31,61],w:12,c:"#38bdf8"},{n:"AI 异常检测低优任务",s:[80],w:18,c:"#f59e0b"}];
+    const html = lanes.map((ln,i)=>`<div style="margin-bottom:32px;"><div style="font-size:26px;font-weight:800;margin-bottom:10px;">${ln.n}</div><div style="position:relative;height:52px;background:#141822;border-radius:8px;">${ln.s.map(x=>`<div data-fade="${i}" style="opacity:0;position:absolute;left:${x}%;width:${ln.w}%;height:100%;background:${ln.c};border-radius:6px;"></div>`).join("")}</div></div>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div><div style="position:absolute;left:110px;top:270px;width:1700px;">${html}</div>`;
+  }
+
+  if (vt === "career_transition_stairs") {
+    const st = [{n:"阶段 1",t:"工业售后现场排障",y:560},{n:"阶段 2",t:"C 语言 + STM32 外设",y:460},{n:"阶段 3",t:"FreeRTOS + CAN/Modbus",y:360},{n:"阶段 4",t:"嵌入式软硬研发工程师",y:260}];
+    const html = st.map((s,i)=>`<div data-fade="${i}" style="opacity:0;position:absolute;left:${120+i*420}px;top:${s.y}px;width:390px;height:260px;background:#12151e;border-top:6px solid ${i===3?'#e11d48':'#38bdf8'};border-radius:14px;padding:30px;"><div style="font-size:24px;color:#fb7185;font-weight:800;">${s.n}</div><div style="font-size:34px;font-weight:900;margin-top:14px;line-height:1.3;">${s.t}</div></div>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>${html}`;
+  }
+
+  if (vt === "policy_impact_grid") {
+    const items = sc.items || [{t:"国产算力与设备",s:"利好",c:"#10b981"},{t:"工业母机与自动化",s:"利好",c:"#10b981"},{t:"高端先进封装",s:"卡点",c:"#f59e0b"},{t:"跨国芯片出口",s:"承压",c:"#e11d48"},{t:"端侧嵌入式 AI",s:"加速",c:"#38bdf8"},{t:"高杠杆纯算力租赁",s:"出清",c:"#e11d48"}];
+    const html = items.slice(0,6).map((x,i)=>`<div data-fade="${i%4}" style="opacity:0;background:#12151e;border-left:8px solid ${x.c};border-radius:12px;padding:32px;display:flex;justify-content:space-between;align-items:center;"><span style="font-size:32px;font-weight:800;">${esc(x.t)}</span><span style="font-size:26px;font-weight:900;color:${x.c};padding:8px 18px;border:2px solid ${x.c};border-radius:8px;">${esc(x.s)}</span></div>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div><div style="position:absolute;left:110px;top:260px;width:1700px;display:grid;grid-template-columns:1fr 1fr;gap:28px;">${html}</div>`;
+  }
+
+  if (vt === "global_corridor_map") {
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">
+        <path d="M320,520 Q720,260 1120,480" fill="none" stroke="#e11d48" stroke-width="5" stroke-dasharray="1200" stroke-dashoffset="1200" data-dash="0" data-len="1200"/>
+        <path d="M1120,480 Q1380,310 1620,500" fill="none" stroke="#38bdf8" stroke-width="5" stroke-dasharray="1200" stroke-dashoffset="1200" data-dash="1" data-len="1200"/>
+        <path d="M320,520 Q960,780 1620,500" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="1600" stroke-dashoffset="1600" data-dash="2" data-len="1600"/>
+        <circle cx="320" cy="520" r="18" fill="#e11d48"/><text x="320" y="575" text-anchor="middle" fill="#fff" font-size="28" font-weight="800">北美算力中心</text>
+        <circle cx="1120" cy="480" r="18" fill="#38bdf8"/><text x="1120" y="535" text-anchor="middle" fill="#fff" font-size="28" font-weight="800">欧洲 / 中东主权云</text>
+        <circle cx="1620" cy="500" r="18" fill="#f59e0b"/><text x="1620" y="555" text-anchor="middle" fill="#fff" font-size="28" font-weight="800">东亚制造与封装</text>
+      </svg>`;
+  }
+
+  if (vt === "breaking_ticker_card") {
+    const bs = sc.bullets || ["参议院银行委员会就芯片出口与治理连续质询", "11 月美国非农意外负增长 6,000 人", "纳斯达克单日重挫 2.37%，VIX 飙升至 21.54"];
+    const html = bs.map((b,i)=>`<div data-fade="${i}" style="opacity:0;font-size:34px;font-weight:700;padding:24px 32px;background:#161924;border-left:6px solid #e11d48;border-radius:10px;margin-bottom:22px;">${esc(b)}</div>`).join("");
+    return `<div style="position:absolute;left:110px;top:110px;width:1700px;">
+      <div style="display:inline-block;background:#e11d48;color:#fff;font-size:28px;font-weight:900;padding:10px 26px;border-radius:8px;letter-spacing:3px;margin-bottom:24px;">BREAKING · 突发要闻</div>
+      <div class="h2-lg" style="margin-bottom:40px;">${title}</div>${html}</div>`;
+  }
+
+  if (vt === "stakeholder_triangle") {
+    const p = sc.parties || ["监管与政策层","科技与算力巨头","一线开发者与用户"];
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">
+        <polygon points="960,290 480,760 1440,760" fill="rgba(225,29,72,0.10)" stroke="#e11d48" stroke-width="4" stroke-dasharray="2800" stroke-dashoffset="2800" data-dash="0" data-len="2800"/>
+        <g data-fade="0" opacity="0"><rect x="760" y="250" width="400" height="80" rx="14" fill="#141824" stroke="#e11d48" stroke-width="3"/><text x="960" y="302" text-anchor="middle" fill="#fff" font-size="32" font-weight="900">${esc(p[0])}</text></g>
+        <g data-fade="1" opacity="0"><rect x="280" y="720" width="400" height="80" rx="14" fill="#141824" stroke="#38bdf8" stroke-width="3"/><text x="480" y="772" text-anchor="middle" fill="#fff" font-size="32" font-weight="900">${esc(p[1])}</text></g>
+        <g data-fade="2" opacity="0"><rect x="1240" y="720" width="400" height="80" rx="14" fill="#141824" stroke="#10b981" stroke-width="3"/><text x="1440" y="772" text-anchor="middle" fill="#fff" font-size="32" font-weight="900">${esc(p[2])}</text></g>
+      </svg>`;
+  }
+
+  if (vt === "poll_split_donut") {
+    const y = sc.yes_pct ?? 64, n = 100 - y;
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div style="position:absolute;left:160px;top:330px;width:1600px;display:flex;gap:48px;">
+        <div data-fade="0" style="opacity:0;flex:1;background:#0a1f1a;border:3px solid #10b981;border-radius:20px;padding:56px;text-align:center;"><div style="font-size:32px;color:#34d399;font-weight:800;">${esc(sc.yes_label||'支持 / 看多')}</div><div style="font-size:136px;font-weight:900;color:#fff;margin-top:20px;">${y}%</div></div>
+        <div data-fade="1" style="opacity:0;flex:1;background:#240c14;border:3px solid #e11d48;border-radius:20px;padding:56px;text-align:center;"><div style="font-size:32px;color:#fb7185;font-weight:800;">${esc(sc.no_label||'反对 / 谨慎')}</div><div style="font-size:136px;font-weight:900;color:#fff;margin-top:20px;">${n}%</div></div>
+      </div>`;
+  }
+
+  if (vt === "fact_check_verdict") {
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div data-anim="slideUp" style="position:absolute;left:180px;top:270px;width:1560px;background:#12151e;border:2px solid #3f4352;border-radius:18px;padding:64px;">
+        <div style="font-size:28px;color:#a1a1aa;margin-bottom:20px;">传闻 / 市场叙事</div>
+        <div style="font-size:44px;font-weight:800;color:#e4e4e7;margin-bottom:44px;">${esc(sc.claim||'“英伟达大跌是因为 AI 芯片卖不动了”')}</div>
+        <div style="display:inline-block;background:#e11d48;color:#fff;font-size:30px;font-weight:900;padding:10px 28px;border-radius:8px;margin-bottom:24px;">${esc(sc.verdict||'核查结论：以偏概全')}</div>
+        <div style="font-size:34px;color:#cbd5e1;line-height:1.55;">${esc(sc.evidence||'Q3 营收仍大涨 103% 至 $115.8B，真正压制估值的是高利率、监管听证会与信贷利差。')}</div>
+      </div>`;
+  }
+
+  if (vt === "risk_checklist") {
+    const items = sc.items || ["把算力需求真伪与治理监管折价拆开看","紧盯 CoreWeave 债息与 10Y 美债利差","保持推理后端硬件中立可插拔","忌在监管调查落地前高杠杆抄底"];
+    const html = items.map((x,i)=>`<div data-fade="${i}" style="opacity:0;display:flex;align-items:center;gap:24px;background:#12151e;border-radius:12px;padding:24px 36px;margin-bottom:20px;"><div style="width:40px;height:40px;border-radius:50%;background:#e11d48;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;">!</div><div style="font-size:32px;font-weight:700;">${esc(x)}</div></div>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div><div style="position:absolute;left:110px;top:255px;width:1700px;">${html}</div>`;
+  }
+
+  if (vt === "decision_tree") {
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <svg width="1920" height="1080" style="position:absolute;inset:0;">
+        <rect x="660" y="250" width="600" height="110" rx="14" fill="#161b26" stroke="#f8fafc" stroke-width="3"/><text x="960" y="316" text-anchor="middle" fill="#fff" font-size="32" font-weight="900">${esc(sc.root||'FOMC 释放宽松信号？')}</text>
+        <path d="M840,360 L540,560" stroke="#10b981" stroke-width="5" stroke-dasharray="500" stroke-dashoffset="500" data-dash="0" data-len="500"/>
+        <path d="M1080,360 L1380,560" stroke="#e11d48" stroke-width="5" stroke-dasharray="500" stroke-dashoffset="500" data-dash="1" data-len="500"/>
+        <g data-fade="1" opacity="0"><rect x="260" y="560" width="560" height="190" rx="14" fill="#0a1f1a" stroke="#10b981" stroke-width="3"/><text x="540" y="635" text-anchor="middle" fill="#34d399" font-size="34" font-weight="900">YES · 利率回落</text><text x="540" y="695" text-anchor="middle" fill="#e2e8f0" font-size="26">14.9× PE 迎来估值修复窗口</text></g>
+        <g data-fade="2" opacity="0"><rect x="1100" y="560" width="560" height="190" rx="14" fill="#240c14" stroke="#e11d48" stroke-width="3"/><text x="1380" y="635" text-anchor="middle" fill="#fb7185" font-size="34" font-weight="900">NO · 维持鹰派</text><text x="1380" y="695" text-anchor="middle" fill="#e2e8f0" font-size="26">高利率继续挤压 Neocloud 债市</text></g>
+      </svg>`;
+  }
+
+  if (vt === "comparison_table") {
+    const hdr = sc.headers || ["维度","NVIDIA Vera Rubin","Broadcom ASIC","AMD MI455X"];
+    const rows = sc.rows || [["核心定位","通用训练+推理旗舰","云大厂定制推理","高带宽挑战者"],["CoWoS 份额","~60%","~15%","~11%"],["最大护城河","CUDA + NVLink 6","极致单任务成本","显存容量与性价比"]];
+    const th = hdr.map(h=>`<div style="font-size:26px;font-weight:900;color:#fb7185;padding:22px;">${esc(h)}</div>`).join("");
+    const tr = rows.map((r,i)=>`<div data-fade="${i}" style="opacity:0;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,0.1);">${r.map((c,j)=>`<div style="font-size:26px;font-weight:${j===0?800:600};color:${j===0?'#fff':'#cbd5e1'};padding:26px 22px;">${esc(c)}</div>`).join("")}</div>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div style="position:absolute;left:110px;top:255px;width:1700px;background:#12151e;border:1px solid rgba(255,255,255,0.14);border-radius:16px;overflow:hidden;"><div style="display:grid;grid-template-columns:repeat(4,1fr);background:#181d2a;">${th}</div>${tr}</div>`;
+  }
+
+  if (vt === "chapter_title_cinematic") {
+    return `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+      <div style="position:absolute;font-size:460px;font-weight:900;color:rgba(225,29,72,0.08);letter-spacing:-12px;">${esc(sc.num||'02')}</div>
+      <div class="eyebrow" style="margin-bottom:20px;">${tag}</div>
+      <div class="h1-xl" data-anim="slideUp" style="text-align:center;max-width:1460px;">${title}</div>
+      <div data-anim="lineW" data-w="420" style="height:6px;width:0px;background:#e11d48;margin-top:34px;"></div>
+    </div>`;
+  }
+
+  if (vt === "metric_delta_arrow") {
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div style="position:absolute;left:140px;top:310px;width:1640px;display:flex;align-items:center;justify-content:space-between;">
+        <div data-fade="0" style="opacity:0;width:540px;background:#141822;border-radius:18px;padding:48px;text-align:center;"><div style="font-size:28px;color:#a1a1aa;">${esc(sc.from_lbl||'Q3 FY26')}</div><div style="font-size:96px;font-weight:900;color:#d4d4d8;margin-top:16px;">${esc(sc.from_val||'$57.0B')}</div></div>
+        <div data-fade="1" style="opacity:0;text-align:center;"><div style="font-size:64px;font-weight:900;color:#10b981;">${esc(sc.delta||'+103%')}</div><div style="font-size:74px;color:#e11d48;line-height:0.9;">➔</div></div>
+        <div data-fade="2" style="opacity:0;width:540px;background:#240c14;border:3px solid #e11d48;border-radius:18px;padding:48px;text-align:center;"><div style="font-size:28px;color:#fb7185;">${esc(sc.to_lbl||'Q3 FY27')}</div><div style="font-size:96px;font-weight:900;color:#fff;margin-top:16px;">${esc(sc.to_val||'$115.8B')}</div></div>
+      </div>`;
+  }
+
+  if (vt === "calendar_countdown") {
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:90px;">
+        <div class="sheen-card" data-anim="slideUp" style="background:#141824;border:3px solid #e11d48;border-radius:24px;padding:48px 110px;text-align:center;box-shadow:0 36px 90px rgba(0,0,0,0.75);">
+          <div class="sheen-beam" data-sheen="0"></div>
+          <div style="font-size:148px;font-weight:900;font-family:monospace;color:#fff;letter-spacing:8px;">${esc(sc.countdown||'T - 04 DAYS')}</div>
+          <div style="font-size:36px;font-weight:800;color:#fb7185;margin-top:18px;">${esc(sc.event_name||'美联储 FOMC 议息会议 · 决定科技估值锚')}</div>
+        </div>
+      </div>`;
+  }
+
+  if (vt === "key_takeaway_trio") {
+    const pts = sc.points || ["物理护城河：CoWoS 与 Vera Rubin 构筑两年工程领先","2027 看良率：HBM4 16 层与 9× 光罩产出定增长斜率","债市温度计：盯紧 CoreWeave 债息与 10Y 美债利差"];
+    const html = pts.slice(0,3).map((pt,i)=>`<div data-fade="${i}" style="opacity:0;display:flex;align-items:center;gap:32px;background:#12151e;border-radius:14px;padding:34px 42px;margin-bottom:28px;border-left:8px solid #e11d48;"><div style="font-size:52px;font-weight:900;color:#fb7185;">0${i+1}</div><div style="font-size:34px;font-weight:800;color:#fff;">${esc(pt)}</div></div>`).join("");
+    return `<div style="position:absolute;left:110px;top:96px;"><div class="eyebrow">${tag}</div><div class="h2-lg" style="margin-top:8px;">${title}</div></div><div style="position:absolute;left:110px;top:260px;width:1700px;">${html}</div>`;
+  }
+
   const steps = (sc.steps || []).slice(0, 3);
   const boxes = steps.map((st, i) => `
     <div class="sheen-card" data-fade="${i}" style="width:500px;height:470px;background:#12151e;border:2px solid ${i===2?'#e11d48':'#3f4352'};border-radius:16px;padding:40px;opacity:0;">
@@ -707,9 +1375,10 @@ function animateLayer(rootEl, sc, lt, dur, t) {
     const i = parseInt(el.dataset.count, 10);
     const val = parseFloat(el.dataset.val || "100");
     const dec = parseInt(el.dataset.dec || "0", 10);
+    const pre = el.dataset.pre || "";
     const suf = el.dataset.suf || "";
     const q = easeOut((lt - 0.18 - i * 0.95) / 1.5);
-    el.textContent = (val * q).toFixed(dec) + suf;
+    el.textContent = pre + (val * q).toFixed(dec) + suf;
   });
   rootEl.querySelectorAll("[data-seg]").forEach(el => {
     const i = parseInt(el.dataset.seg, 10);
@@ -717,6 +1386,19 @@ function animateLayer(rootEl, sc, lt, dur, t) {
     const q = easeOut((lt - 0.18 - i * 0.85) / 0.95);
     el.style.width = `${(w * q).toFixed(1)}%`;
     el.textContent = q > 0.45 ? (el.dataset.lbl || "") : "";
+  });
+
+  // Speedometer needle rotation
+  rootEl.querySelectorAll("[data-needle]").forEach(el => {
+    const target = parseFloat(el.dataset.needle || "0");
+    const q = easeOut((lt - 0.25) / 1.4);
+    const cur = -90 + (target + 90) * q;
+    el.setAttribute("transform", `rotate(${cur.toFixed(1)} 960 720)`);
+  });
+  // Before/After laser curtain wipe
+  rootEl.querySelectorAll("[data-wipe]").forEach(el => {
+    const q = easeInOut(clamp((lt - 1.2) / 1.8));
+    el.style.clipPath = `inset(0 0 0 ${((1 - q) * 100).toFixed(1)}%)`;
   });
 
   // Pacific arc + repeating flight pulse
@@ -785,7 +1467,7 @@ window.__renderAt = function(t) {
     tc.style.opacity = isBookend ? "0" : "1";
     const mm = String(Math.floor(t / 60)).padStart(2, "0");
     const ss = String(Math.floor(t % 60)).padStart(2, "0");
-    const ff = String(Math.floor((t % 1) * 24)).padStart(2, "0");
+    const ff = String(Math.floor((t % 1) * 60)).padStart(2, "0");
     tc.textContent = `TC ${mm}:${ss}:${ff}`;
   }
   const o1 = document.getElementById("orb-1"), o2 = document.getElementById("orb-2");
@@ -872,9 +1554,9 @@ window.__renderAt = function(t) {
   }
 
   animateLayer(la, slot.scene, lt, slot.end - slot.start, t);
-  drawGlobalVFX(t, Boolean(sub), isBookend ? -1 : lt);
+  const beatLt = (slot.beat_t && t >= slot.beat_t) ? (t - slot.beat_t) : -1;
+  drawGlobalVFX(t, Boolean(sub), isBookend ? -1 : (beatLt >= 0 && beatLt < 0.75 ? beatLt : lt));
 };
 </script>
 </body>
 </html>
-

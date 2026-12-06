@@ -5,6 +5,16 @@
 -rw-rw-r-- 1 user user  28K Dec  6 00:00 build_tmp/pack_daily_2026-12-06/subtitles.ass
 -rw-rw-r-- 1 user user 135M Dec  6 00:00 build_tmp/pack_daily_2026-12-06/voice_norm.wav
 -rw-rw-r-- 1 user user 135M Dec  5 23:59 build_tmp/pack_daily_2026-12-06/voice_raw.wav
+-rw-rw-r-- 1 user user  33M Dec  6 01:48 build_tmp/pack_flagship_2026-12-06/cinema_bgm_loop.wav
+-rw-rw-r-- 1 user user  33M Dec  6 01:48 build_tmp/pack_flagship_2026-12-06/cinema_master.wav
+-rw-rw-r-- 1 user user  33M Dec  6 01:48 build_tmp/pack_flagship_2026-12-06/cinema_sfx.wav
+-rw-rw-r-- 1 user user  33M Dec  6 01:48 build_tmp/pack_flagship_2026-12-06/cinema_vo_padded.wav
+-rw-rw-r-- 1 user user  32M Dec  6 01:47 build_tmp/pack_flagship_2026-12-06/ep01_w01_flagship_01_part1.wav
+-rw-rw-r-- 1 user user  116 Dec  6 01:47 build_tmp/pack_flagship_2026-12-06/ext_audio_concat.txt
+-rw-rw-r-- 1 user user  32M Dec  6 01:47 build_tmp/pack_flagship_2026-12-06/ext_voice_48k.wav
+-rw-rw-r-- 1 user user  50M Dec  6 01:50 build_tmp/pack_flagship_2026-12-06/flagship_2026-12-06_cinema_HQ.mp4
+-rw-rw-r-- 1 user user 243K Dec  6 01:50 build_tmp/pack_flagship_2026-12-06/thumbnail.jpg
+-rw-rw-r-- 1 user user  31M Dec  6 01:47 build_tmp/pack_flagship_2026-12-06/voice_tight_48k.wav
 
 build_tmp/pack_daily_2026-12-06/inbox:
 total 68K
@@ -254,3 +264,17 @@ total 226M
 -rw-rw-r-- 1 user user  1.7M Dec  6 00:12 trans_20.mp4
 -rw-rw-r-- 1 user user  1.1M Dec  6 00:12 trans_21.mp4
 -rw-rw-r-- 1 user user  1.2M Dec  6 00:13 trans_22.mp4
+
+build_tmp/pack_flagship_2026-12-06/inbox:
+total 5.6M
+-rw-rw-r-- 1 user user 4.0M Dec  6 01:47 flagship_01_part1.mp3
+-rw-rw-r-- 1 user user 7.6K Dec  6 01:47 flagship_01_plan.json
+-rw-rw-r-- 1 user user 481K Dec  6 01:47 real_01_anthropic_joint.jpg
+-rw-rw-r-- 1 user user 657K Dec  6 01:47 real_02_sf_hq.jpg
+-rw-rw-r-- 1 user user  97K Dec  6 01:47 real_03_deepseek_reuters.jpg
+-rw-rw-r-- 1 user user 383K Dec  6 01:47 real_04_google_cncf.jpg
+
+build_tmp/pack_flagship_2026-12-06/og_photos:
+total 128K
+-rw-rw-r-- 1 user user 30K Dec  6 01:47 og_01.jpg
+-rw-rw-r-- 1 user user 93K Dec  6 01:48 og_02.jpg

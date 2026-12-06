@@ -4,18 +4,18 @@ Already up to date.
 [LP-TUNE] Checking /dev/shm & memory baseline...
 Filesystem      Size  Used Avail Use% Mounted on
 tmpfs           3.9G     0  3.9G   0% /dev/shm
-/dev/vdb         20G   13G  7.3G  63% /data
+/dev/vdb         20G   14G  5.7G  71% /data
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       896Mi       6.7Gi        60Mi       506Mi       6.9Gi
-Swap:          4.0Gi       947Mi       3.1Gi
-[LP-DISK] /data usage=63% (limit=75%)
+Mem:           7.8Gi       1.8Gi       5.1Gi       182Mi       1.3Gi       6.0Gi
+Swap:          4.0Gi       1.0Gi       3.0Gi
+[LP-DISK] /data usage=71% (limit=75%)
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/vdb         20G   13G  7.3G  63% /data
+/dev/vdb         20G   14G  5.7G  71% /data
 [LP-GUARD] Pausing non-essential toolbox containers to free RAM/CPU for 4K60 10-bit render...
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       899Mi       6.7Gi        60Mi       509Mi       6.9Gi
-Swap:          4.0Gi       946Mi       3.1Gi
-[ASSETS] Local mirror ready at /data/assets (new_bgm=2, new_sfx=6)
+Mem:           7.8Gi       1.8Gi       5.1Gi       182Mi       1.3Gi       6.0Gi
+Swap:          4.0Gi       1.0Gi       3.0Gi
+[ASSETS] Local mirror ready at /data/assets (new_bgm=0, new_sfx=0)
 [INTEL] Saved daily snapshot -> /data/workspace/frontier-tech-daily-youtube/data/intel/2026-12-06_intel.json (6 tickers, 10 repos)
 [PACK] Downloaded 1 plan(s) and 5 real photo(s) for 2026-12-06.
 [TTS] Merging 2 native natural-voice audio segments.
@@ -27,9 +27,7 @@ Swap:          4.0Gi       946Mi       3.1Gi
   "summary": {
     "duration_s": 499.469,
     "acodec": "pcm_s
-[SUB] Loading faster-whisper model='small' (cpu/int8, threads=4, cache=/data/cache/huggingface)...
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-[SUB] faster-whisper aligned 224 real-time speech clauses (cached).
+[SUB CACHE HIT] Reused 224 locked clauses from 363f7c77c04848ac_1f63282d.json
 [SYNC] Scene 02 (fan_cards_3d) LOCKED @ 19.50s -> '以及真正怕被卡住的三张底牌'
 [SYNC] Scene 03 (highlighter_doc) LOCKED @ 38.30s -> '真正的生死线'
 [SYNC] Scene 04 (silicon_callouts) LOCKED @ 44.44s -> '没错，今天第一条身拆'
@@ -47,18 +45,47 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 [BEAT] Scene 03 sub-cue punch LOCKED @ 42.86s -> '封装，还有内存'
 [BEAT] Scene 04 sub-cue punch LOCKED @ 46.48s -> '就是台积电的CoWoS 先进封装'
 [BEAT] Scene 13 sub-cue punch LOCKED @ 475.48s -> '风险温度计'
-[WEB ENGINE v9.1 · 4K 60fps 10-bit Turbo] total_frames=30413 (506.9s @ 60fps) | segments=15 (cache_hits=0, to_render=15) | workers=2 x264_threads=2 /data=64.4%
-[PROGRESS   6.7%] 1/15 intro (RENDERED 134.0s) | elapsed=3.6m eta=50.1m /data=69.3%
-[PROGRESS  13.3%] 2/15 scene_01 (RENDERED 334.1s) | elapsed=6.9m eta=44.9m /data=69.7%
-[PROGRESS  20.0%] 3/15 scene_03 (RENDERED 112.8s) | elapsed=8.8m eta=35.2m /data=69.8%
-[PROGRESS  26.7%] 4/15 scene_02 (RENDERED 365.6s) | elapsed=9.7m eta=26.6m /data=69.8%
-[PROGRESS  33.3%] 5/15 scene_05 (RENDERED 1541.5s) | elapsed=34.5m eta=69.0m /data=70.2%
-[PROGRESS  40.0%] 6/15 scene_07 (RENDERED 308.2s) | elapsed=39.6m eta=59.4m /data=70.3%
-[PROGRESS  46.7%] 7/15 scene_09 (RENDERED 683.4s) | elapsed=51.0m eta=58.3m /data=70.5%
-[PROGRESS  53.3%] 8/15 scene_04 (RENDERED 2555.8s) | elapsed=52.3m eta=45.7m /data=70.5%
-[PROGRESS  60.0%] 9/15 scene_06 (RENDERED 133.5s) | elapsed=54.5m eta=36.3m /data=70.5%
-[PROGRESS  66.7%] 10/15 scene_08 (RENDERED 1424.7s) | elapsed=78.2m eta=39.1m /data=70.6%
-[PROGRESS  73.3%] 11/15 scene_11 (RENDERED 1748.3s) | elapsed=80.1m eta=29.1m /data=70.6%
-[PROGRESS  80.0%] 12/15 scene_10 (RENDERED 644.9s) | elapsed=89.0m eta=22.2m /data=70.7%
-Terminated
+[PROGRESS   6.7%] 1/15 intro (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
+[PROGRESS  13.3%] 2/15 scene_01 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
+[PROGRESS  20.0%] 3/15 scene_02 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
+[PROGRESS  26.7%] 4/15 scene_03 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
+[PROGRESS  33.3%] 5/15 scene_04 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
+[PROGRESS  40.0%] 6/15 scene_05 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
+[PROGRESS  46.7%] 7/15 scene_06 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
+[PROGRESS  53.3%] 8/15 scene_07 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
+[PROGRESS  60.0%] 9/15 scene_08 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
+[PROGRESS  66.7%] 10/15 scene_09 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
+[PROGRESS  73.3%] 11/15 scene_10 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
+[PROGRESS  80.0%] 12/15 scene_11 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
+[WEB ENGINE v9.1 · 4K 60fps 10-bit Turbo] total_frames=30413 (506.9s @ 60fps) | segments=15 (cache_hits=12, to_render=3) | workers=2 x264_threads=2 /data=70.8%
+[PROGRESS  86.7%] 13/15 scene_12 (RENDERED 1104.4s) | elapsed=18.9m eta=37.8m /data=71.2%
+[PROGRESS  93.3%] 14/15 outro (RENDERED 227.6s) | elapsed=22.7m eta=11.3m /data=71.2%
+[PROGRESS 100.0%] 15/15 scene_13 (RENDERED 2378.1s) | elapsed=40.1m eta=0.0m /data=71.3%
+[WEB ENGINE v9.1] Complete in 2425.9s -> /data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-06/daily_2026-12-06_cinema_HQ.mp4
+[FFMPEG-SKILL] check.py OK: {
+  "status": "completed",
+  "output": null,
+  "dry_run": false,
+  "verified": false,
+  "commands": 1,
+  "lossless": false,
+  "platform": "youtube",
+  "checks": [
+    {
+      "check": "duration",
+      "status": "PASS",
+      "value": "506.
+[FFMPEG-SKILL] look.py skipped due to error: Command '['python3', '/data/home/.claude/skills/ffmpeg-skill/scripts/look.py', '/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-06/daily_2026-12-06_cinema_HQ.mp4', '--tiles', '4x3', '-o', '/data/workspace/frontier-tech-daily-youtube/data/archive/2026-12-06_daily_look.png', '--overwrite', '--json-brief']' timed out after 300 seconds
+[QA PREVIEW] Generated 15s 1080p60 QA preview -> 2026-12-06_daily_qa_preview.mp4 (1.36 MB)
+[AUDIO QA] ebur128 failed: Command '['ffmpeg', '-hide_banner', '-nostats', '-i', '/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-06/daily_2026-12-06_cinema_HQ.mp4', '-af', 'ebur128=peak=true', '-f', 'null', '-']' timed out after 180 seconds
+[QA GATE HOLD] Staged MP4 + 4x3 look sheet + 15s 1080p60 QA preview + sync/ebur128 audits. Upload blocked until APPROVED_TO_PUBLISH.json is signed.
+[main a93207b] chore: v9.1 turbo cinema pack & intel
+ 7 files changed, 28 insertions(+), 3 deletions(-)
+ create mode 100644 data/archive/.2026-12-06_daily_look.ffskill-319378.png
+ create mode 100644 data/archive/.2026-12-06_daily_look.png.ffskill-lock
+ create mode 100644 data/archive/2026-12-06_daily_qa_preview.mp4
+ create mode 100644 data/archive/2026-12-06_daily_thumb_A.jpg
+ create mode 100644 data/archive/2026-12-06_daily_thumb_B.jpg
+To https://github.com/lp5203861-blip/frontier-tech-daily-youtube.git
+   b9bb815..a93207b  main -> main
 [LP-GUARD] Restoring toolbox containers after render...

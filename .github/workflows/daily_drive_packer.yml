@@ -31,13 +31,13 @@ permissions:
 jobs:
   wake-and-pack:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Wake InstaBox lp -> Background Cinema Pack -> Upload YouTube -> Suspend
+      - name: Wake InstaBox lp -> Cinema Pack -> 470m Graceful WIP Suspend -> 5m Auto-Resume -> Suspend
         env:
           INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
           INSTABOX_MACHINE_NAME: lp
@@ -53,7 +53,9 @@ jobs:
           API_KEY = os.environ["INSTABOX_API_KEY"]
           BASE = "https://api.instabox.sh"
           UA = "FrontierTechDailyPacker/1.0"
-          SAFETY_MARGIN_MIN = 10  # 卡在 480 分钟强制休眠上限前 10 分钟主动休眠，避免触发冷却
+          SAFETY_MARGIN_MIN = 10   # 卡在 480 分钟强制休眠上限前 10 分钟优雅收尾并休眠
+          WIP_COOLDOWN_SEC = 300   # 半成品收尾停机后等待 5 分钟再自动唤醒续跑
+          MAX_RELAY_ROUNDS = 3     # 最多自动接力 3 轮，防止死循环
 
           def api_req(method, path, body=None, mutating=False):
               headers = {"X-API-Key": API_KEY, "User-Agent": UA, "Accept": "application/json"}
@@ -74,80 +76,125 @@ jobs:
               elapsed_min = (datetime.datetime.now(datetime.timezone.utc) - dt).total_seconds() / 60.0
               return elapsed_min >= (max_min - SAFETY_MARGIN_MIN), elapsed_min
 
-          t0 = time.time()
-          _, resp = api_req("GET", "/v1/machines")
-          machines = resp if isinstance(resp, list) else resp.get("machines", resp.get("data", []))
-          target = next((m for m in machines if m.get("name") == os.environ.get("INSTABOX_MACHINE_NAME", "lp")), machines[0])
-          mid = target["id"]
-          try:
-              if target.get("state") != "running" or not (target.get("runtime") or {}).get("ready"):
-                  if target.get("state") == "suspended":
+          def wake_and_wait(mid: str):
+              _, info = api_req("GET", f"/v1/machines/{mid}")
+              m = info.get("machine", info)
+              if m.get("state") != "running" or not (m.get("runtime") or {}).get("ready"):
+                  if m.get("state") == "suspended":
                       api_req("POST", f"/v1/machines/{mid}/resume", body={}, mutating=True)
                   for _ in range(60):
                       time.sleep(2)
                       _, info = api_req("GET", f"/v1/machines/{mid}")
                       m = info.get("machine", info)
                       if m.get("state") == "running" and (m.get("runtime") or {}).get("ready"):
-                          break
+                          return
 
-              envs = {k: os.environ.get(k, "") for k in ["PACK_TRACK", "REUSE_EXISTING_MP4", "YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN", "YT_PRIVACY_STATUS"]}
-              runner_script = (
-                  "#!/usr/bin/env bash\n"
-                  "set -eo pipefail\n"
-                  "rm -f /tmp/pack_done.rc /tmp/pack_job.log\n"
-                  "exec > /tmp/pack_job.log 2>&1\n"
-                  "trap 'rc=$?; echo $rc > /tmp/pack_done.rc' EXIT\n"
+          def graceful_wrapup_on_lp(mid: str, reason: str):
+              wrap_cmd = (
+                  "set +e\n"
                   "cd /data/workspace/frontier-tech-daily-youtube\n"
-                  "git pull origin main\n"
-                  "if [ ! -x .venv/bin/python ]; then python3 -m venv .venv; fi\n"
-                  ".venv/bin/pip install -q -r requirements.txt\n"
-                  + "\n".join(f"export {k}={json.dumps(v)}" for k, v in envs.items()) + "\n"
-                  ".venv/bin/python src/pack_from_drive.py\n"
+                  "mkdir -p data/checkpoints\n"
+                  "TS=$(date -u +%Y%m%d_%H%M%SZ)\n"
+                  "pkill -TERM -f 'pack_from_drive.py' 2>/dev/null || true\n"
+                  "pkill -TERM -f 'ffmpeg' 2>/dev/null || true\n"
+                  "sleep 8\n"
+                  "cp /tmp/pack_job.log \"data/checkpoints/${TS}_wip.log\" 2>/dev/null || true\n"
+                  "ls -lh build_tmp/pack_*/* 2>/dev/null > \"data/checkpoints/${TS}_wip_files.txt\" || true\n"
+                  f"echo '{{\"reason\": \"{reason}\", \"saved_at_utc\": \"'\"$TS\"'\", \"wip_preserved_on_data\": true}}' > \"data/checkpoints/${{TS}}_checkpoint.json\"\n"
+                  "sync\n"
                   "git add data/\n"
-                  "(git diff --staged --quiet || git commit -m 'chore: packed cinema HQ video from Drive')\n"
-                  "git push origin main\n"
+                  "(git diff --staged --quiet || git commit -m 'chore: graceful WIP checkpoint before suspend')\n"
+                  "git push origin main || true\n"
+                  "rm -f /tmp/run_pack.sh\n"
+                  "echo GRACEFUL_WRAPUP_OK\n"
               )
-              b64_sh = base64.b64encode(runner_script.encode("utf-8")).decode("ascii")
-              launch_cmd = (
-                  f"echo '{b64_sh}' | base64 -d > /tmp/run_pack.sh && chmod +x /tmp/run_pack.sh && "
-                  "nohup bash /tmp/run_pack.sh >/dev/null 2>&1 &"
-              )
-              api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": launch_cmd}, mutating=True)
-              print(f"[INSTABOX] Background cinema pack job launched ({time.time()-t0:.1f}s).")
+              try:
+                  _, wr = api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": wrap_cmd}, mutating=True)
+                  print("[WRAPUP]", wr.get("stdout", "").strip())
+              except Exception as e:
+                  print("[WARN] Wrapup step error:", e, file=sys.stderr)
 
+          t0 = time.time()
+          _, resp = api_req("GET", "/v1/machines")
+          machines = resp if isinstance(resp, list) else resp.get("machines", resp.get("data", []))
+          target = next((m for m in machines if m.get("name") == os.environ.get("INSTABOX_MACHINE_NAME", "lp")), machines[0])
+          mid = target["id"]
+
+          resume_wip = False
+          for round_idx in range(1, MAX_RELAY_ROUNDS + 1):
+              hit_guard = False
               rc = None
-              for step in range(900):
-                  time.sleep(10)
-                  # 每 60 秒检查一次云电脑累计运行时长，距离 480 分钟上限 <= 10 分钟时立刻主动中止并休眠
-                  if step % 6 == 0:
-                      _, minfo = api_req("GET", f"/v1/machines/{mid}")
-                      m_now = minfo.get("machine", minfo)
-                      hit_guard, el_min = near_max_run_limit(m_now)
-                      if hit_guard:
-                          print(f"[SAFETY GUARD] Elapsed {el_min:.1f}m >= 470m (10m before 8h cap). Suspending proactively to avoid cooldown!")
+              try:
+                  print(f"[RELAY] Starting round {round_idx}/{MAX_RELAY_ROUNDS} (resume_wip={resume_wip})")
+                  wake_and_wait(mid)
+
+                  envs = {k: os.environ.get(k, "") for k in ["PACK_TRACK", "REUSE_EXISTING_MP4", "YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN", "YT_PRIVACY_STATUS"]}
+                  envs["RESUME_WIP"] = "true" if resume_wip else "false"
+                  runner_script = (
+                      "#!/usr/bin/env bash\n"
+                      "set -eo pipefail\n"
+                      "rm -f /tmp/pack_done.rc /tmp/pack_job.log\n"
+                      "exec > /tmp/pack_job.log 2>&1\n"
+                      "trap 'rc=$?; echo $rc > /tmp/pack_done.rc' EXIT\n"
+                      "cd /data/workspace/frontier-tech-daily-youtube\n"
+                      "git pull origin main\n"
+                      "if [ ! -x .venv/bin/python ]; then python3 -m venv .venv; fi\n"
+                      ".venv/bin/pip install -q -r requirements.txt\n"
+                      + "\n".join(f"export {k}={json.dumps(v)}" for k, v in envs.items()) + "\n"
+                      ".venv/bin/python src/pack_from_drive.py\n"
+                      "sync\n"
+                      "git add data/\n"
+                      "(git diff --staged --quiet || git commit -m 'chore: packed cinema HQ video from Drive')\n"
+                      "git push origin main\n"
+                  )
+                  b64_sh = base64.b64encode(runner_script.encode("utf-8")).decode("ascii")
+                  launch_cmd = (
+                      f"echo '{b64_sh}' | base64 -d > /tmp/run_pack.sh && chmod +x /tmp/run_pack.sh && "
+                      "nohup bash /tmp/run_pack.sh >/dev/null 2>&1 &"
+                  )
+                  api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": launch_cmd}, mutating=True)
+                  print(f"[INSTABOX] Background cinema pack job launched ({time.time()-t0:.1f}s).")
+
+                  for step in range(900):
+                      time.sleep(10)
+                      if step % 6 == 0:
+                          _, minfo = api_req("GET", f"/v1/machines/{mid}")
+                          m_now = minfo.get("machine", minfo)
+                          hit_guard, el_min = near_max_run_limit(m_now)
+                          if hit_guard:
+                              print(f"[SAFETY GUARD] Elapsed {el_min:.1f}m >= 470m. Wrapping up WIP cleanly!")
+                              break
+
+                      _, chk = api_req("POST", f"/v1/machines/{mid}/exec", body={
+                          "cmd": "if [ -f /tmp/pack_done.rc ]; then echo DONE:$(cat /tmp/pack_done.rc); else echo RUNNING; fi; tail -n 5 /tmp/pack_job.log 2>/dev/null || true"
+                      }, mutating=True)
+                      out = chk.get("stdout", "").strip()
+                      first_line = out.splitlines()[0] if out else ""
+                      if step % 3 == 0 or first_line.startswith("DONE:"):
+                          print(f"[{int(time.time()-t0)}s] {out}", flush=True)
+                      if first_line.startswith("DONE:"):
+                          rc = int(first_line.split(":", 1)[1].strip())
                           break
 
-                  _, chk = api_req("POST", f"/v1/machines/{mid}/exec", body={
-                      "cmd": "if [ -f /tmp/pack_done.rc ]; then echo DONE:$(cat /tmp/pack_done.rc); else echo RUNNING; fi; tail -n 5 /tmp/pack_job.log 2>/dev/null || true"
-                  }, mutating=True)
-                  out = chk.get("stdout", "").strip()
-                  first_line = out.splitlines()[0] if out else ""
-                  if step % 3 == 0 or first_line.startswith("DONE:"):
-                      print(f"[{int(time.time()-t0)}s] {out}", flush=True)
-                  if first_line.startswith("DONE:"):
-                      rc = int(first_line.split(":", 1)[1].strip())
-                      break
+                  _, full_log = api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": "tail -n 60 /tmp/pack_job.log 2>/dev/null || true"}, mutating=True)
+                  print("=== FINAL REMOTE LOG ===\n" + full_log.get("stdout", ""))
+              finally:
+                  reason = "470m_safety_guard_wip" if hit_guard else "job_finished_or_exit"
+                  graceful_wrapup_on_lp(mid, reason)
+                  try:
+                      api_req("POST", f"/v1/machines/{mid}/suspend", body={}, mutating=True)
+                      print("[INSTABOX] Suspended cleanly after graceful WIP wrap-up.")
+                  except Exception as e:
+                      print("[WARN] Suspend:", e, file=sys.stderr)
 
-              _, full_log = api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": "tail -n 60 /tmp/pack_job.log 2>/dev/null || true"}, mutating=True)
-              print("=== FINAL REMOTE LOG ===\n" + full_log.get("stdout", ""))
-              api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": "rm -f /tmp/run_pack.sh"}, mutating=True)
-              if rc not in (0, None):
+              if hit_guard and round_idx < MAX_RELAY_ROUNDS:
+                  print(f"[AUTO-RESUME] WIP saved. Waiting {WIP_COOLDOWN_SEC}s (5 minutes) after suspend before waking lp to finish WIP...", flush=True)
+                  time.sleep(WIP_COOLDOWN_SEC)
+                  resume_wip = True
+                  continue
+
+              if rc != 0:
                   raise RuntimeError(f"Remote pack job failed with rc={rc}")
               print(f"[SUCCESS] Total end-to-end duration: {time.time()-t0:.1f}s")
-          finally:
-              try:
-                  api_req("POST", f"/v1/machines/{mid}/suspend", body={}, mutating=True)
-                  print("[INSTABOX] Suspended cleanly (timer reset, zero cooldown).")
-              except Exception as e:
-                  print("[WARN] Suspend:", e, file=sys.stderr)
+              break
           PY

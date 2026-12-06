@@ -1,23 +1,23 @@
 -rw-rw-r-- 1 user user  85K Dec  5 23:57 build_tmp/pack_daily_2026-12-06/chime_045s.wav
--rw-rw-r-- 1 user user  93M Dec  6 06:52 build_tmp/pack_daily_2026-12-06/cinema_bgm_loop.wav
--rw-rw-r-- 1 user user  93M Dec  6 06:52 build_tmp/pack_daily_2026-12-06/cinema_master.wav
--rw-rw-r-- 1 user user  93M Dec  6 06:51 build_tmp/pack_daily_2026-12-06/cinema_sfx.wav
--rw-rw-r-- 1 user user  93M Dec  6 06:52 build_tmp/pack_daily_2026-12-06/cinema_vo_padded.wav
+-rw-rw-r-- 1 user user  93M Dec  6 07:13 build_tmp/pack_daily_2026-12-06/cinema_bgm_loop.wav
+-rw-rw-r-- 1 user user  93M Dec  6 07:13 build_tmp/pack_daily_2026-12-06/cinema_master.wav
+-rw-rw-r-- 1 user user  93M Dec  6 07:13 build_tmp/pack_daily_2026-12-06/cinema_sfx.wav
+-rw-rw-r-- 1 user user  93M Dec  6 07:13 build_tmp/pack_daily_2026-12-06/cinema_vo_padded.wav
 -rw-rw-r-- 1 user user 137M Dec  6 00:22 build_tmp/pack_daily_2026-12-06/daily_2026-12-06_4K_HQ.mp4
 -rw-rw-r-- 1 user user 137M Dec  6 07:01 build_tmp/pack_daily_2026-12-06/daily_2026-12-06_cinema_HQ.mp4
 -rw-rw-r-- 1 user user  40M Dec  6 06:02 build_tmp/pack_daily_2026-12-06/ep01_w01_c2_ep01_part1.wav
--rw-rw-r-- 1 user user  44M Dec  6 06:51 build_tmp/pack_daily_2026-12-06/ep01_w01_c2_ep02_part1.wav
+-rw-rw-r-- 1 user user  44M Dec  6 07:13 build_tmp/pack_daily_2026-12-06/ep01_w01_c2_ep02_part1.wav
 -rw-rw-r-- 1 user user  54M Dec  6 06:02 build_tmp/pack_daily_2026-12-06/ep01_w02_c2_ep01_part2.wav
--rw-rw-r-- 1 user user  50M Dec  6 06:51 build_tmp/pack_daily_2026-12-06/ep01_w02_c2_ep02_part2.wav
--rw-rw-r-- 1 user user  219 Dec  6 06:51 build_tmp/pack_daily_2026-12-06/ext_audio_concat.txt
--rw-rw-r-- 1 user user  94M Dec  6 06:51 build_tmp/pack_daily_2026-12-06/ext_voice_48k.wav
+-rw-rw-r-- 1 user user  50M Dec  6 07:13 build_tmp/pack_daily_2026-12-06/ep01_w02_c2_ep02_part2.wav
+-rw-rw-r-- 1 user user  219 Dec  6 07:13 build_tmp/pack_daily_2026-12-06/ext_audio_concat.txt
+-rw-rw-r-- 1 user user  94M Dec  6 07:13 build_tmp/pack_daily_2026-12-06/ext_voice_48k.wav
 -rw-rw-r-- 1 user user 135M Dec  6 00:00 build_tmp/pack_daily_2026-12-06/master_mixed.wav
 -rw-rw-r-- 1 user user 5.9M Dec  6 00:00 build_tmp/pack_daily_2026-12-06/studio_tech_bgm.wav
 -rw-rw-r-- 1 user user  28K Dec  6 00:00 build_tmp/pack_daily_2026-12-06/subtitles.ass
 -rw-rw-r-- 1 user user 189K Dec  6 07:01 build_tmp/pack_daily_2026-12-06/thumbnail.jpg
 -rw-rw-r-- 1 user user 135M Dec  6 00:00 build_tmp/pack_daily_2026-12-06/voice_norm.wav
 -rw-rw-r-- 1 user user 135M Dec  5 23:59 build_tmp/pack_daily_2026-12-06/voice_raw.wav
--rw-rw-r-- 1 user user  92M Dec  6 06:51 build_tmp/pack_daily_2026-12-06/voice_tight_48k.wav
+-rw-rw-r-- 1 user user  92M Dec  6 07:13 build_tmp/pack_daily_2026-12-06/voice_tight_48k.wav
 -rw-rw-r-- 1 user user  22M Dec  6 02:09 build_tmp/pack_drama_2026-12-06/cinema_bgm_loop.wav
 -rw-rw-r-- 1 user user  22M Dec  6 02:09 build_tmp/pack_drama_2026-12-06/cinema_master.wav
 -rw-rw-r-- 1 user user  22M Dec  6 02:09 build_tmp/pack_drama_2026-12-06/cinema_sfx.wav
@@ -41,22 +41,22 @@
 
 build_tmp/pack_daily_2026-12-06/inbox:
 total 30M
--rw-rw-r-- 1 user user 612K Dec  6 06:51 01_tpl_silicon_macro.jpg
+-rw-rw-r-- 1 user user 612K Dec  6 07:13 01_tpl_silicon_macro.jpg
 -rw-rw-r-- 1 user user 756K Dec  6 06:02 01_tpl_wallstreet_dusk.jpg
--rw-rw-r-- 1 user user 926K Dec  6 06:51 02_real_amd_mi400_chiplet.jpg
+-rw-rw-r-- 1 user user 926K Dec  6 07:13 02_real_amd_mi400_chiplet.jpg
 -rw-rw-r-- 1 user user 234K Dec  6 06:02 02_real_nvidia_rubin_platform.jpg
--rw-rw-r-- 1 user user 601K Dec  6 06:51 03_real_nvidia_vera_rubin_dsx.jpg
--rw-rw-r-- 1 user user 637K Dec  6 06:51 04_tpl_datacenter_aisle.jpg
+-rw-rw-r-- 1 user user 601K Dec  6 07:13 03_real_nvidia_vera_rubin_dsx.jpg
+-rw-rw-r-- 1 user user 637K Dec  6 07:13 04_tpl_datacenter_aisle.jpg
 -rw-rw-r-- 1 user user 612K Dec  6 06:02 04_tpl_silicon_macro.jpg
 -rw-rw-r-- 1 user user 136K Dec  6 06:02 05_real_nvidia_rubin_production.jpg
--rw-rw-r-- 1 user user 756K Dec  6 06:51 05_tpl_wallstreet_dusk.jpg
+-rw-rw-r-- 1 user user 756K Dec  6 07:13 05_tpl_wallstreet_dusk.jpg
 -rw-rw-r-- 1 user user 637K Dec  6 06:02 06_tpl_datacenter_aisle.jpg
 -rw-rw-r-- 1 user user 5.0M Dec  6 06:02 c2_ep01_part1.mp3
 -rw-rw-r-- 1 user user 6.8M Dec  6 06:02 c2_ep01_part2.mp3
 -rw-rw-r-- 1 user user  12K Dec  6 06:02 c2_ep01_plan.json
--rw-rw-r-- 1 user user 5.5M Dec  6 06:51 c2_ep02_part1.mp3
--rw-rw-r-- 1 user user 6.3M Dec  6 06:51 c2_ep02_part2.mp3
--rw-rw-r-- 1 user user 7.5K Dec  6 06:51 c2_ep02_plan.json
+-rw-rw-r-- 1 user user 5.5M Dec  6 07:13 c2_ep02_part1.mp3
+-rw-rw-r-- 1 user user 6.3M Dec  6 07:13 c2_ep02_part2.mp3
+-rw-rw-r-- 1 user user 7.5K Dec  6 07:13 c2_ep02_plan.json
 -rw-rw-r-- 1 user user 4.1K Dec  5 23:57 daily_ep01_plan.json
 -rw-rw-r-- 1 user user  18K Dec  5 23:57 ep01_plan.json
 -rw-rw-r-- 1 user user  16K Dec  5 23:57 ep02_plan.json
@@ -309,9 +309,9 @@ total 226M
 
 build_tmp/pack_daily_2026-12-06/web_captures:
 total 1.2M
--rw-rw-r-- 1 user user 491K Dec  6 06:51 web_00.png
--rw-rw-r-- 1 user user 624K Dec  6 06:51 web_01.png
--rw-rw-r-- 1 user user  46K Dec  6 06:51 web_02.png
+-rw-rw-r-- 1 user user 491K Dec  6 07:13 web_00.png
+-rw-rw-r-- 1 user user 625K Dec  6 07:13 web_01.png
+-rw-rw-r-- 1 user user  46K Dec  6 07:13 web_02.png
 
 build_tmp/pack_daily_2026-12-06/web_scroll:
 total 2.2M

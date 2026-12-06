@@ -10,6 +10,6 @@
   "ffmpeg_skill_check_ok": true,
   "ffmpeg_skill_check_summary": "{\n  \"status\": \"completed\",\n  \"output\": null,\n  \"dry_run\": false,\n  \"verified\": false,\n  \"commands\": 1,\n  \"lossless\": false,\n  \"platform\": \"youtube\",\n  \"checks\": [\n    {\n      \"check\": \"duration\",\n      \"status\": \"PASS\",\n      \"value\": \"506.87s\",\n      \"expected\": \"<= 43200s\",\n      \"fix\": \"choose what to keep with cut.py, or explicitly retime with fit.py --duration N --method speed\",\n      \"reason\": \"\",\n      \"kind\": \"judgement\",\n      \"basis\": \"guidance\"\n    },\n    {\n      \"check\": \"aspect\",\n  ",
   "look_sheet": "2026-12-06_daily_look.png",
-  "staged_at_utc": "2026-12-06T07:31:15.167353+00:00",
+  "staged_at_utc": "2026-12-06T09:00:17.478492+00:00",
   "next_action": "Final Output QA Inspector & Master Orchestrator inspect 4x3 look_sheet + check_ok; sign APPROVED_TO_PUBLISH.json in Drive and re-run with reuse_existing=true to publish."
 }

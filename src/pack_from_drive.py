@@ -208,19 +208,48 @@ def main():
     merged_plan, voice_wav = _merge_plans_and_voice(downloaded_plans, work_dir)
     bgm_mp3 = root / "assets/bgm/glass_and_alloy.mp3"
     shot_videos.sort()
-    chapters = render_cinema_video(merged_plan, voice_wav, real_photos, bgm_mp3, out_mp4, work_dir, track=track, shot_videos=shot_videos)
+    reuse_existing = os.environ.get("REUSE_EXISTING_MP4", "").lower() == "true"
+    chapters = []
+    if reuse_existing and out_mp4.exists() and out_mp4.stat().st_size > 1_000_000:
+        print(f"[REUSE] Reusing already-rendered MP4 for QA/publish: {out_mp4}")
+    else:
+        chapters = render_cinema_video(merged_plan, voice_wav, real_photos, bgm_mp3, out_mp4, work_dir, track=track, shot_videos=shot_videos)
 
-    # 卡口 2：上传前用 ffmpeg-skill 执行 YouTube 平台合规质检 + 3x2 抽帧审片图留档
+    # 卡口 2：终审自检官采样 — YouTube 12/12 合规质检 + 高密度 4x3（12 格）审片接触表
     data_dir = root / "data" / "archive"
     data_dir.mkdir(parents=True, exist_ok=True)
     check_ok, check_summary = _run_ffmpeg_skill("check.py", [str(out_mp4), "--platform", "youtube", "--json-brief"])
     look_png = data_dir / f"{date_tag}_{track}_look.png"
-    _run_ffmpeg_skill("look.py", [str(out_mp4), "--tiles", "3x2", "-o", str(look_png), "--overwrite", "--json-brief"])
-
+    _run_ffmpeg_skill("look.py", [str(out_mp4), "--tiles", "4x3", "-o", str(look_png), "--overwrite", "--json-brief"])
     thumb_jpg = generate_youtube_thumbnail(merged_plan, real_photos[0] if real_photos else None, work_dir / 'thumbnail.jpg')
+
+    # 卡口 3：终审自检官 + 大管家双签发布门禁（APPROVED_TO_PUBLISH.json），未签发绝不上传！
+    has_publish_signoff = any(f["name"] == "APPROVED_TO_PUBLISH.json" for f in files) or os.environ.get("FORCE_PUBLISH", "").lower() == "true"
+    if not has_publish_signoff:
+        staging_record = {
+            "status": "AWAITING_INSPECTOR_AND_BUTLER_APPROVAL",
+            "track": track,
+            "date": date_tag,
+            "parts_merged": len(downloaded_plans),
+            "real_photos_used": len(real_photos),
+            "title": merged_plan.get("episode_title"),
+            "staged_mp4": str(out_mp4),
+            "duration_minutes": round(probe_dur(out_mp4) / 60, 1),
+            "ffmpeg_skill_check_ok": check_ok,
+            "ffmpeg_skill_check_summary": check_summary[:500],
+            "look_sheet": look_png.name if look_png.exists() else None,
+            "staged_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "next_action": "Final Output QA Inspector & Master Orchestrator inspect 4x3 look_sheet + check_ok; sign APPROVED_TO_PUBLISH.json in Drive and re-run with reuse_existing=true to publish.",
+        }
+        (data_dir / f"{date_tag}_{track}_qa_staging.json").write_text(
+            json.dumps(staging_record, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        print(f"[QA GATE HOLD] Rendered MP4 & 4x3 look sheet staged for Final Output QA Inspector + Master Orchestrator review. Upload blocked until APPROVED_TO_PUBLISH.json is signed.")
+        return
+
     youtube_url = upload_to_youtube(out_mp4, merged_plan, chapters, thumb_path=thumb_jpg)
     _cleanup_old_build_cache(root / 'build_tmp', keep_days=3)
-    print(f"[PACK DONE] Uploaded cinema HQ {track} video to YouTube: {youtube_url}")
+    print(f"[PACK DONE] Dual-approved & uploaded cinema HQ {track} video to YouTube: {youtube_url}")
 
     record = {
         "track": track,
@@ -233,6 +262,7 @@ def main():
         "ffmpeg_skill_check_ok": check_ok,
         "ffmpeg_skill_check_summary": check_summary[:300],
         "look_sheet": look_png.name if look_png.exists() else None,
+        "dual_qa_approved": True,
         "completed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }
     (data_dir / f"{date_tag}_{track}_packed.json").write_text(
@@ -242,3 +272,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

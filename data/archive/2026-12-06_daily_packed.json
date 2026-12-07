@@ -1,14 +1,31 @@
 {
+  "engine": "v9.1_4k60_10bit_turbo",
   "track": "daily",
   "date": "2026-12-06",
   "parts_merged": 1,
   "real_photos_used": 5,
   "title": "英伟达真正的命门：CoWoS 60% 锁喉、HBM4 成本反超与 Neocloud 债市暗雷",
-  "youtube_url": "https://youtu.be/Wx1qNw22Yaw",
+  "youtube_url": "https://youtu.be/ujJps1-s550",
   "duration_minutes": 8.4,
   "ffmpeg_skill_check_ok": true,
   "ffmpeg_skill_check_summary": "{\n  \"status\": \"completed\",\n  \"output\": null,\n  \"dry_run\": false,\n  \"verified\": false,\n  \"commands\": 1,\n  \"lossless\": false,\n  \"platform\": \"youtube\",\n  \"checks\": [\n    {\n      \"check\": \"duration\",\n      \"status\": \"PASS\",\n      \"value\": \"506.87s\",\n      \"expected\": \"<= 43200s\",\n      \"fix\": \"choose wh",
+  "ebur128": {
+    "integrated_lufs": null,
+    "true_peak_dbtp": null
+  },
+  "sync_audit": {
+    "subtitle_clauses": 224,
+    "scene_count": 13,
+    "locked_scenes": 8,
+    "fallback_scenes": 5,
+    "beats_locked": 5,
+    "subtitle_overlaps": 0,
+    "zero_overlap_ok": true,
+    "max_scene_cue_drift_ms": 1420.0,
+    "avg_scene_cue_drift_ms": 261.1
+  },
   "look_sheet": "2026-12-06_daily_look.png",
+  "qa_preview_mp4": "2026-12-06_daily_qa_preview.mp4",
   "dual_qa_approved": true,
-  "completed_at_utc": "2026-12-06T07:34:05.509443+00:00"
+  "completed_at_utc": "2026-12-07T09:05:56.548294+00:00"
 }

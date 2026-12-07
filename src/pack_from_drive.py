@@ -420,6 +420,7 @@ def main():
         print("[QA GATE HOLD] Staged MP4 + 4x3 look sheet + 15s 1080p60 QA preview + sync/ebur128 audits. Upload blocked until APPROVED_TO_PUBLISH.json is signed.")
         return
 
+    dur_min = round(probe_dur(out_mp4) / 60, 1)
     youtube_url = upload_to_youtube(out_mp4, merged_plan, chapters, thumb_path=thumb_jpg)
     _cleanup_old_build_cache(root / "build_tmp", keep_days=0)
     shutil.rmtree(work_dir, ignore_errors=True)
@@ -436,7 +437,7 @@ def main():
         "real_photos_used": len(real_photos),
         "title": merged_plan.get("episode_title"),
         "youtube_url": youtube_url,
-        "duration_minutes": round(probe_dur(out_mp4) / 60, 1),
+        "duration_minutes": dur_min,
         "ffmpeg_skill_check_ok": check_ok,
         "ffmpeg_skill_check_summary": check_summary[:300],
         "ebur128": ebur_stats,

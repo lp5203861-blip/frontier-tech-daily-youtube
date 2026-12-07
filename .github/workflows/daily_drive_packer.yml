@@ -22,6 +22,15 @@ on:
         options:
           - 'false'
           - 'true'
+      target_node:
+        description: '指定独立执行节点（1项目=1台云电脑：lp 或 11，禁止同项目双机抢跑）'
+        required: false
+        default: 'lp'
+        type: choice
+        options:
+          - lp
+          - '11'
+          - '313'
       pack_date:
         description: '可选指定 Drive 日期子目录（如 2026-12-06），留空默认当天 CST'
         required: false
@@ -47,8 +56,8 @@ jobs:
           python-version: '3.11'
       - name: Wake InstaBox lp -> v9.1 Turbo Pack -> 470m Graceful WIP Suspend -> 5m Auto-Resume -> Suspend
         env:
-          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
-          INSTABOX_MACHINE_NAME: lp
+          INSTABOX_API_KEY: ${{ github.event.inputs.target_node == '313' && secrets.INSTABOX_API_KEY_NODE3 || (github.event.inputs.target_node == '11' && secrets.INSTABOX_API_KEY_NODE2 || secrets.INSTABOX_API_KEY) }}
+          INSTABOX_MACHINE_NAME: ${{ github.event.inputs.target_node || 'lp' }}
           PACK_DATE: ${{ github.event.inputs.pack_date || '' }}
           PACK_TRACK: ${{ github.event.inputs.pack_track || (github.event.schedule == '30 11 * * *' && 'anime' || (github.event.schedule == '0 7 * * *' && 'drama' || 'daily')) }}
           REUSE_EXISTING_MP4: ${{ github.event.inputs.reuse_existing || 'false' }}
@@ -116,7 +125,7 @@ jobs:
                   "sync\n"
                   "git add data/\n"
                   "(git diff --staged --quiet || git commit -m 'chore: graceful WIP checkpoint before suspend')\n"
-                  "git push origin main || true\n"
+                  "for _i in 1 2 3; do git pull --rebase --autostash origin main && git push origin main && break; sleep 5; done || true\n"
                   "rm -f /tmp/run_pack.sh\n"
                   "echo GRACEFUL_WRAPUP_OK\n"
               )
@@ -166,7 +175,7 @@ jobs:
                       "sync\n"
                       "git add data/\n"
                       "(git diff --staged --quiet || git commit -m 'chore: v9.1 turbo cinema pack & intel')\n"
-                      "git push origin main\n"
+                      "for _i in 1 2 3; do git pull --rebase --autostash origin main && git push origin main && break; sleep 5; done\n"
                   )
                   b64_sh = base64.b64encode(runner_script.encode("utf-8")).decode("ascii")
                   launch_cmd = (

@@ -1,6 +1,6 @@
 {
   "date_cst": "2026-12-07",
-  "captured_at_utc": "2026-12-07T11:07:01.988355+00:00",
+  "captured_at_utc": "2026-12-07T11:58:11.222999+00:00",
   "market_quotes": [
     {
       "symbol": "NVDA",
@@ -47,6 +47,10 @@
   ],
   "github_trending_top10": [
     {
+      "repo": "RinDig/icm-architect",
+      "url": "https://github.com/RinDig/icm-architect"
+    },
+    {
       "repo": "Niko1221/Strata",
       "url": "https://github.com/Niko1221/Strata"
     },
@@ -55,36 +59,32 @@
       "url": "https://github.com/bitcoin/bitcoin"
     },
     {
-      "repo": "andrewyng/openworker",
-      "url": "https://github.com/andrewyng/openworker"
-    },
-    {
-      "repo": "jundot/omlx",
-      "url": "https://github.com/jundot/omlx"
-    },
-    {
-      "repo": "jesdga95/basalt",
-      "url": "https://github.com/jesdga95/basalt"
+      "repo": "thesysdev/openui",
+      "url": "https://github.com/thesysdev/openui"
     },
     {
       "repo": "Infisical/infisical",
       "url": "https://github.com/Infisical/infisical"
     },
     {
-      "repo": "ChromeDevTools/chrome-devtools-mcp",
-      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp"
+      "repo": "jesdga95/basalt",
+      "url": "https://github.com/jesdga95/basalt"
     },
     {
-      "repo": "RinDig/icm-architect",
-      "url": "https://github.com/RinDig/icm-architect"
+      "repo": "magnitudedev/magnitude",
+      "url": "https://github.com/magnitudedev/magnitude"
     },
     {
       "repo": "unslothai/unsloth",
       "url": "https://github.com/unslothai/unsloth"
     },
     {
-      "repo": "thesysdev/openui",
-      "url": "https://github.com/thesysdev/openui"
+      "repo": "jundot/omlx",
+      "url": "https://github.com/jundot/omlx"
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "url": "https://github.com/lukasz-madon/awesome-remote-job"
     }
   ]
 }

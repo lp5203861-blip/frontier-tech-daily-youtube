@@ -421,8 +421,11 @@ def main():
         return
 
     youtube_url = upload_to_youtube(out_mp4, merged_plan, chapters, thumb_path=thumb_jpg)
-    _cleanup_old_build_cache(root / "build_tmp", keep_days=3)
-    enforce_disk_guard(cache_root, max_pct=75.0, keep_days=3)
+    _cleanup_old_build_cache(root / "build_tmp", keep_days=0)
+    shutil.rmtree(work_dir, ignore_errors=True)
+    shutil.rmtree(cache_root / "scenes", ignore_errors=True)
+    (cache_root / "scenes").mkdir(parents=True, exist_ok=True)
+    enforce_disk_guard(cache_root, max_pct=70.0, keep_days=1)
     print(f"[PACK DONE] Dual-approved & uploaded cinema HQ {track} video to YouTube: {youtube_url}")
 
     record = {

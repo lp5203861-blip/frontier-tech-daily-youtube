@@ -9,7 +9,8 @@
     "(?i)RTOS": "RTOS",
     "(?i)失产\\s*Black\\s*Wild|试产\\s*Black\\s*Wild": "试产Blackwell",
     "大幅挑税|挑税": "跳水",
-    "价格占": "价格战"
+    "价格占": "价格战",
+    "费创半导体": "费城半导体"
   },
   "postmortems": [
     {
@@ -23,6 +24,12 @@
       "defect": "AAC 编码后 True Peak 轻微超标导致 YouTube 合规 11/12",
       "root_cause": "alimiter=0.85 留量不足，有损压缩产生间采样峰值",
       "permanent_fix": "锁定 loudnorm=I=-14:TP=-1.5 + alimiter=limit=0.78:level=disabled，稳过 12/12"
+    },
+    {
+      "date": "2026-12-07",
+      "defect": "Ep3 Checkpoint 2 caught ring_gauges NaN, metric_delta_arrow fallback +103%, key_takeaway_trio fallback Ep2 text, and breaking_ticker_card missing bullets",
+      "root_cause": "plan.json used wrong field names (value/cards/headline) instead of web_stage_template.html exact schema (val/points/bullets/from_lbl/to_lbl/delta)",
+      "permanent_fix": "Use exact template schema keys and enforce schema check in Checkpoint 1"
     }
   ]
 }

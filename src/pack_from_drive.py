@@ -282,7 +282,7 @@ def main():
     root = Path(__file__).resolve().parent.parent
     track = os.environ.get("PACK_TRACK", "daily").strip()
     today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d")
-    date_tag = os.environ.get("PACK_DATE", today)
+    date_tag = (os.environ.get("PACK_DATE") or "").strip() or today
 
     work_dir = root / "build_tmp" / f"pack_{track}_{date_tag}"
     inbox_dir = work_dir / "inbox"

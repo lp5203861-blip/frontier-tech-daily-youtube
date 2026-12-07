@@ -22,6 +22,11 @@ on:
         options:
           - 'false'
           - 'true'
+      pack_date:
+        description: '可选指定 Drive 日期子目录（如 2026-12-06），留空默认当天 CST'
+        required: false
+        default: ''
+        type: string
       rework_scenes:
         description: 'W1 返工增量重渲镜头号（留空全片智能缓存；如填 "7" 或 "3,7" 仅重渲指定镜头，3-5分钟出片）'
         required: false
@@ -44,6 +49,7 @@ jobs:
         env:
           INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
           INSTABOX_MACHINE_NAME: lp
+          PACK_DATE: ${{ github.event.inputs.pack_date || '' }}
           PACK_TRACK: ${{ github.event.inputs.pack_track || (github.event.schedule == '30 11 * * *' && 'anime' || (github.event.schedule == '0 7 * * *' && 'drama' || 'daily')) }}
           REUSE_EXISTING_MP4: ${{ github.event.inputs.reuse_existing || 'false' }}
           REWORK_SCENES: ${{ github.event.inputs.rework_scenes || '' }}
@@ -135,7 +141,7 @@ jobs:
                   wake_and_wait(mid)
 
                   envs = {k: os.environ.get(k, "") for k in [
-                      "PACK_TRACK", "REUSE_EXISTING_MP4", "REWORK_SCENES", "RENDER_WORKERS",
+                      "PACK_TRACK", "PACK_DATE", "REUSE_EXISTING_MP4", "REWORK_SCENES", "RENDER_WORKERS",
                       "YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN", "YT_PRIVACY_STATUS",
                   ]}
                   envs["RESUME_WIP"] = "true" if resume_wip else "false"

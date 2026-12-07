@@ -6,22 +6,51 @@ Filesystem      Size  Used Avail Use% Mounted on
 tmpfs           3.9G     0  3.9G   0% /dev/shm
 /dev/vdb         20G   17G  3.3G  84% /data
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       1.8Gi       4.5Gi       160Mi       1.9Gi       6.0Gi
-Swap:          4.0Gi       990Mi       3.0Gi
+Mem:           7.8Gi       1.7Gi       5.7Gi       160Mi       759Mi       6.0Gi
+Swap:          4.0Gi       989Mi       3.0Gi
 [LP-DISK] /data usage=84% (limit=75%)
 [LP-DISK] /data still >= 75%, pruning oldest cached scene dirs...
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/vdb         20G   17G  3.3G  84% /data
 [LP-GUARD] Pausing non-essential toolbox containers to free RAM/CPU for 4K60 10-bit render...
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       1.8Gi       4.4Gi       160Mi       2.0Gi       6.0Gi
-Swap:          4.0Gi       990Mi       3.0Gi
+Mem:           7.8Gi       1.8Gi       5.6Gi       160Mi       794Mi       6.0Gi
+Swap:          4.0Gi       989Mi       3.0Gi
 [ASSETS] Local mirror ready at /data/assets (new_bgm=0, new_sfx=0)
-[GATE] Waiting for Master Orchestrator green-light (READY_TO_PACK.json not found in 2026-12-07). Exiting cleanly.
 [INTEL] Saved daily snapshot -> /data/workspace/frontier-tech-daily-youtube/data/intel/2026-12-07_intel.json (6 tickers, 10 repos)
-[main cde0775] chore: v9.1 turbo cinema pack & intel
- 1 file changed, 90 insertions(+)
- create mode 100644 data/intel/2026-12-07_intel.json
-To https://github.com/lp5203861-blip/frontier-tech-daily-youtube.git
-   c45498d..cde0775  main -> main
+[PACK] Downloaded 1 plan(s) and 5 real photo(s) for 2026-12-06.
+[TTS] Merging 2 native natural-voice audio segments.
+[FFMPEG-SKILL] silence.py OK: {
+  "status": "completed",
+  "output": "/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-06/voice_tight_48k.wav",
+  "dry_run": false,
+  "verified": true,
+  "summary": {
+    "duration_s": 499.469,
+    "acodec": "pcm_s
+[SUB] Loading faster-whisper model='small' (cpu/int8, threads=4, cache=/data/cache/huggingface)...
+[SUB] faster-whisper aligned 224 real-time speech clauses (cached).
+[SYNC] Scene 02 (fan_cards_3d) LOCKED @ 19.50s -> '以及真正怕被卡住的三张底牌'
+[SYNC] Scene 03 (highlighter_doc) LOCKED @ 38.30s -> '真正的生死线'
+[SYNC] Scene 04 (silicon_callouts) LOCKED @ 44.44s -> '没错，今天第一条身拆'
+[SYNC] Scene 05 (ring_gauges) fallback @ 157.88s
+[SYNC] Scene 06 (share_bar) LOCKED @ 247.82s -> '加上博通领先的定制ASIC阵营'
+[SYNC] Scene 07 (pacific_map) fallback @ 255.82s
+[SYNC] Scene 08 (wafer_morph) fallback @ 273.15s
+[SYNC] Scene 09 (highlighter_doc) fallback @ 311.57s
+[SYNC] Scene 10 (versus_split) fallback @ 349.99s
+[SYNC] Scene 11 (ring_gauges) LOCKED @ 361.52s -> '更加挑剔的选择合作对象'
+[SYNC] Scene 12 (line_chart) LOCKED @ 413.78s -> '或者达SPV特殊目的实体'
+[SYNC] Scene 13 (squeeze_chain) LOCKED @ 435.18s -> '因为价格战腰斩一半'
+[BEAT] Scene 01 sub-cue punch LOCKED @ 4.20s -> '上一集我们拆完了英伟达暴跌近八个'
+[BEAT] Scene 02 sub-cue punch LOCKED @ 19.50s -> '以及真正怕被卡住的三张底牌'
+[BEAT] Scene 03 sub-cue punch LOCKED @ 42.86s -> '封装，还有内存'
+[BEAT] Scene 04 sub-cue punch LOCKED @ 46.48s -> '就是台积电的CoWoS 先进封装'
+[BEAT] Scene 13 sub-cue punch LOCKED @ 475.48s -> '风险温度计'
+[RAM GUARD] MemAvailable=5.46 GiB < 5.5 GiB -> safely downgrading RENDER_WORKERS from 2 to 1
+[WEB ENGINE v9.2 · 4K 60fps 10-bit Turbo] total_frames=30413 (506.9s @ 60fps) | segments=15 (cache_hits=0, to_render=15) | workers=1 x264_threads=4 /data=83.2%
+[PROGRESS   6.7%] 1/15 scene_04 (RENDERED 2552.1s) | elapsed=46.3m eta=647.9m /data=84.8%
+[PROGRESS  13.3%] 2/15 scene_05 (RENDERED 1771.7s) | elapsed=75.8m eta=492.8m /data=85.4%
+[PROGRESS  20.0%] 3/15 scene_13 (RENDERED 1286.1s) | elapsed=97.2m eta=389.0m /data=85.9%
+Terminated
 [LP-GUARD] Restoring toolbox containers after render...

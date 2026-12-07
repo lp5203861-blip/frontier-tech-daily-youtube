@@ -21,6 +21,7 @@ import hashlib
 import json
 import math
 import os
+import queue
 import re
 import shutil
 import socket
@@ -230,6 +231,11 @@ def _clean_subtitle_text(text: str, extra_repls: list[tuple[str, str]] | None = 
         (r"(?i)MI\s*四五五\s*X", "MI455X"),
         (r"(?i)MI\s*四百", "MI400"),
         (r"(?i)MI\s*三五五", "MI355"),
+        (r"(?i)[失试市]产\s*Black\s*Wild", "试产Blackwell"),
+        (r"(?i)Black\s*Wild", "Blackwell"),
+        (r"大幅挑税", "大幅跳水"),
+        (r"挑税", "跳水"),
+        (r"价格占", "价格战"),
     ]
     for pat, rep in (repls + list(extra_repls or [])):
         s = re.sub(pat, rep, s)
@@ -259,7 +265,7 @@ def _transcribe_realtime_whisper(vo_wav: Path, plan: dict, cache_root: Path) -> 
     glossary_sig = hashlib.sha256(
         json.dumps({"g": plan.get("glossary_terms"), "r": extra_r}, ensure_ascii=False, sort_keys=True).encode()
     ).hexdigest()[:8]
-    whisper_cache = cache_root / "whisper" / f"{audio_hash}_{glossary_sig}.json"
+    whisper_cache = cache_root / "whisper" / f"v92_{audio_hash}_{glossary_sig}.json"
     if whisper_cache.exists() and os.environ.get("FORCE_RETRANSCRIBE", "").lower() != "true":
         try:
             cached = json.loads(whisper_cache.read_text(encoding="utf-8"))
@@ -754,10 +760,10 @@ def _render_segment_worker(
 
             ff_cmd = nice_pfx + [
                 "ffmpeg", "-y",
-                "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(FPS), "-i", "-",
+                "-threads", "2", "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(FPS), "-i", "-",
                 "-an",
-                "-c:v", "libx264", "-profile:v", profile_v, "-preset", "veryfast",
-                "-crf", "18", "-maxrate", "55M", "-bufsize", "110M",
+                "-c:v", "libx264", "-profile:v", profile_v, "-preset", "superfast",
+                "-crf", "17", "-maxrate", "55M", "-bufsize", "110M",
                 "-x264-params", x264_params,
                 "-pix_fmt", pix_fmt,
                 "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
@@ -766,17 +772,55 @@ def _render_segment_worker(
             ff = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             _expand_pipe_buffer(ff.stdin, 8 * 1024 * 1024)
 
-            for f_idx in range(f_start, f_end):
+            write_q: queue.Queue[tuple[str | None, int]] = queue.Queue(maxsize=16)
+            writer_err: list[BaseException] = []
+
+            def _writer_loop():
+                try:
+                    while True:
+                        b64_data, repeat = write_q.get()
+                        if b64_data is None:
+                            break
+                        raw = base64.b64decode(b64_data)
+                        for _ in range(repeat):
+                            ff.stdin.write(raw)
+                except BaseException as exc:
+                    writer_err.append(exc)
+
+            wt = threading.Thread(target=_writer_loop, daemon=True)
+            wt.start()
+
+            is_bookend = seg["label"] in ("intro", "outro")
+            seg_st_s = f_start / FPS
+            seg_ed_s = f_end / FPS
+            beat_s = seg.get("beat_t")
+            adaptive_60 = os.environ.get("ADAPTIVE_60FPS", "true").lower() == "true"
+
+            f_idx = f_start
+            while f_idx < f_end:
                 t = f_idx / FPS
+                high_motion = (
+                    not adaptive_60
+                    or is_bookend
+                    or (t - seg_st_s) < 2.5
+                    or (seg_ed_s - t) < 0.85
+                    or (beat_s is not None and abs(t - beat_s) <= 1.5)
+                )
+                step = 1 if (high_motion or f_idx + 1 >= f_end) else 2
                 cdp.call("Runtime.evaluate", {"expression": f"window.__renderAt({t:.4f});"})
                 shot = cdp.call("Page.captureScreenshot", {
                     "format": "jpeg",
                     "quality": jpg_quality,
                     "optimizeForSpeed": True,
                 })
-                ff.stdin.write(base64.b64decode(shot["data"]))
+                write_q.put((shot["data"], step))
+                f_idx += step
 
+            write_q.put((None, 0))
+            wt.join()
             ff.stdin.close()
+            if writer_err:
+                raise writer_err[0]
             rc = ff.wait()
             if rc != 0:
                 raise RuntimeError(f"Worker {worker_id} FFmpeg failed on {seg['label']} (rc={rc})")
@@ -937,6 +981,7 @@ def render_cinema_video(
             "f_end": f_end,
             "out_path": seg_path,
             "force_rework": force_rework,
+            "beat_t": meta_obj.get("beat_t") if isinstance(meta_obj, dict) else None,
         })
 
     # 5. W1 + W2 + W6: 缓存命中跳过 + 双路并行渲染未命中分片 + 原子进度心跳
@@ -957,7 +1002,7 @@ def render_cinema_video(
             avg_render_m = elapsed_m / max(1, progress_state["rendered"]) if progress_state["rendered"] else 0.0
             eta_m = round(rem * avg_render_m, 1) if progress_state["rendered"] else 0.0
             rec = {
-                "engine": "v9.1_4k60_10bit_turbo",
+                "engine": "v9.2_4k60_10bit_turbo",
                 "track": track,
                 "episode_title": merged_plan.get("episode_title"),
                 "last_segment": label,
@@ -997,16 +1042,20 @@ def render_cinema_video(
     if rework_set and len(pending) == total_segs and total_segs > 2:
         print("[REWORK NOTICE] Audio/timeline hash changed — scene cache invalidated; switching to full episode re-render.", flush=True)
     print(
-        f"[WEB ENGINE v9.1 · 4K 60fps 10-bit Turbo] total_frames={n_frames} ({total_sec:.1f}s @ {FPS}fps) | "
+        f"[WEB ENGINE v9.2 · 4K 60fps 10-bit Turbo] total_frames={n_frames} ({total_sec:.1f}s @ {FPS}fps) | "
         f"segments={total_segs} (cache_hits={total_segs - len(pending)}, to_render={len(pending)}) | "
         f"workers={workers} x264_threads={x264_threads} /data={disk_pct}%",
         flush=True,
     )
 
     if pending:
+        # LPT (Longest-Processing-Time-First) bin packing across workers to eliminate tail wait
         buckets: list[list[dict]] = [[] for _ in range(workers)]
-        for i, seg in enumerate(pending):
-            buckets[i % workers].append(seg)
+        loads = [0 for _ in range(workers)]
+        for seg in sorted(pending, key=lambda s: s["f_end"] - s["f_start"], reverse=True):
+            min_w = min(range(workers), key=lambda i: loads[i])
+            buckets[min_w].append(seg)
+            loads[min_w] += seg["f_end"] - seg["f_start"]
 
         with ThreadPoolExecutor(max_workers=workers) as ex:
             futs = [
@@ -1044,7 +1093,7 @@ def render_cinema_video(
         "-shortest", str(out_tmp),
     ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     os.replace(out_tmp, out_mp4)
-    print(f"[WEB ENGINE v9.1] Complete in {time.time()-t0:.1f}s -> {out_mp4}", flush=True)
+    print(f"[WEB ENGINE v9.2] Complete in {time.time()-t0:.1f}s -> {out_mp4}", flush=True)
 
     chapters = [("00:00", "开场")]
     for slot in timeline:

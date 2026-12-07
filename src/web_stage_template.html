@@ -19,7 +19,7 @@
     overflow: hidden; perspective: 1800px;
   }
   #bg-grid {
-    position: absolute; inset: -96px; opacity: 0.14; pointer-events: none;
+    position: absolute; inset: -96px; opacity: 0.14; pointer-events: none; contain: strict; isolation: isolate; transform: translateZ(0);
     background-image:
       linear-gradient(to right, rgba(255,255,255,0.065) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(255,255,255,0.065) 1px, transparent 1px);
@@ -36,7 +36,7 @@
   #progress-track { position: absolute; top: 0; left: 0; width: 1920px; height: 5px; background: rgba(255,255,255,0.08); z-index: 94; }
   #progress-fill { height: 5px; width: 0px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow: 0 0 14px rgba(225,29,72,0.8); }
   #bug {
-    position: absolute; top: 32px; left: 64px; z-index: 82;
+    position: absolute; top: 32px; left: 64px; z-index: 82; contain: layout style; isolation: isolate; transform: translateZ(0);
     display: flex; align-items: center; gap: 14px;
     font-size: 20px; font-weight: 700; letter-spacing: 2.5px; color: rgba(244,244,245,0.82);
     opacity: 0;
@@ -162,7 +162,9 @@ function photoBgUri(sc) {
   return keys.length ? bg[keys[0]] : photoUri(sc);
 }
 
+let _vfxFrameSkip = 0;
 function drawGlobalVFX(t, isSpeaking, lt) {
+  if ((_vfxFrameSkip++ & 1) === 1 && !isSpeaking) return;
   const cv = document.getElementById("vfx-canvas");
   const ctx = cv.getContext("2d");
   ctx.clearRect(0, 0, 1920, 1080);

@@ -142,7 +142,7 @@ def _measure_ebur128(media_path: Path) -> dict:
     """W3/W4: 采集精确的 EBU R128 集成响度 (LUFS) 与真峰值 (dBTP)。"""
     try:
         res = subprocess.run(
-            ["ffmpeg", "-hide_banner", "-nostats", "-i", str(media_path), "-af", "ebur128=peak=true", "-f", "null", "-"],
+            ["ffmpeg", "-hide_banner", "-i", str(media_path), "-af", "ebur128=peak=true", "-f", "null", "-"],
             capture_output=True, text=True, timeout=180,
         )
         stderr = res.stderr or ""

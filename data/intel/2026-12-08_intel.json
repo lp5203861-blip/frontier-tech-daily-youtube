@@ -1,0 +1,90 @@
+{
+  "date_cst": "2026-12-08",
+  "captured_at_utc": "2026-12-07T16:10:10.104309+00:00",
+  "market_quotes": [
+    {
+      "symbol": "NVDA",
+      "price": 132.34,
+      "prev_close": 152.55,
+      "change_pct": -13.25,
+      "currency": "USD"
+    },
+    {
+      "symbol": "SOXX",
+      "price": 131.62,
+      "prev_close": 137.91,
+      "change_pct": -4.56,
+      "currency": "USD"
+    },
+    {
+      "symbol": "TSM",
+      "price": 343.18,
+      "prev_close": 365.37,
+      "change_pct": -6.07,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AMD",
+      "price": 428.17,
+      "prev_close": 427.78,
+      "change_pct": 0.09,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AVGO",
+      "price": 309.62,
+      "prev_close": 324.3,
+      "change_pct": -4.53,
+      "currency": "USD"
+    },
+    {
+      "symbol": "^TNX",
+      "price": 5.03,
+      "prev_close": 5.05,
+      "change_pct": -0.55,
+      "currency": "USD"
+    }
+  ],
+  "github_trending_top10": [
+    {
+      "repo": "RinDig/icm-architect",
+      "url": "https://github.com/RinDig/icm-architect"
+    },
+    {
+      "repo": "Niko1221/Strata",
+      "url": "https://github.com/Niko1221/Strata"
+    },
+    {
+      "repo": "bitcoin/bitcoin",
+      "url": "https://github.com/bitcoin/bitcoin"
+    },
+    {
+      "repo": "thesysdev/openui",
+      "url": "https://github.com/thesysdev/openui"
+    },
+    {
+      "repo": "Infisical/infisical",
+      "url": "https://github.com/Infisical/infisical"
+    },
+    {
+      "repo": "jesdga95/basalt",
+      "url": "https://github.com/jesdga95/basalt"
+    },
+    {
+      "repo": "magnitudedev/magnitude",
+      "url": "https://github.com/magnitudedev/magnitude"
+    },
+    {
+      "repo": "unslothai/unsloth",
+      "url": "https://github.com/unslothai/unsloth"
+    },
+    {
+      "repo": "jundot/omlx",
+      "url": "https://github.com/jundot/omlx"
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "url": "https://github.com/lukasz-madon/awesome-remote-job"
+    }
+  ]
+}

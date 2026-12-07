@@ -27,13 +27,13 @@
   },
   "local_assets_mirror": {
     "assets_base": "/data/assets",
-    "new_bgm": 0,
+    "new_bgm": 1,
     "new_sfx": 0
   },
   "look_sheet": "2026-12-06_daily_look.png",
   "qa_preview_mp4": "2026-12-06_daily_qa_preview.mp4",
   "thumb_A_editorial": "2026-12-06_daily_thumb_A.jpg",
   "thumb_B_data_shock": "2026-12-06_daily_thumb_B.jpg",
-  "staged_at_utc": "2026-12-06T16:22:05.708132+00:00",
+  "staged_at_utc": "2026-12-07T07:12:45.730415+00:00",
   "next_action": "Final Output QA Inspector & Master Orchestrator inspect 4x3 look_sheet + 15s qa_preview_mp4 + sync_audit + ebur128; sign APPROVED_TO_PUBLISH.json in Drive and re-run with reuse_existing=true to publish."
 }

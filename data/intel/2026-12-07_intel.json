@@ -1,6 +1,6 @@
 {
   "date_cst": "2026-12-07",
-  "captured_at_utc": "2026-12-07T08:56:31.677957+00:00",
+  "captured_at_utc": "2026-12-07T09:12:13.826381+00:00",
   "market_quotes": [
     {
       "symbol": "NVDA",
@@ -28,21 +28,24 @@
       "price": 451.14,
       "prev_close": 424.54,
       "change_pct": 6.27,
-      "currency": "USD"
+      "currency": "USD",
+      "carried_from_date": "2026-12-07"
     },
     {
       "symbol": "AVGO",
       "price": 317.18,
       "prev_close": 312.34,
       "change_pct": 1.55,
-      "currency": "USD"
+      "currency": "USD",
+      "carried_from_date": "2026-12-07"
     },
     {
       "symbol": "^TNX",
       "price": 5.02,
       "prev_close": 4.92,
       "change_pct": 2.01,
-      "currency": "USD"
+      "currency": "USD",
+      "carried_from_date": "2026-12-07"
     }
   ],
   "github_trending_top10": [

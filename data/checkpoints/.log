@@ -6,7 +6,7 @@ Filesystem      Size  Used Avail Use% Mounted on
 tmpfs           3.9G     0  3.9G   0% /dev/shm
 /dev/vdb         20G   18G  1.8G  92% /data
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       1.8Gi       3.9Gi       142Mi       2.5Gi       6.0Gi
+Mem:           7.8Gi       1.8Gi       3.5Gi       142Mi       2.8Gi       6.0Gi
 Swap:          4.0Gi       1.1Gi       2.9Gi
 [LP-DISK] /data usage=92% (limit=75%)
 [LP-DISK] /data still >= 75%, pruning oldest cached scene dirs...
@@ -14,143 +14,47 @@ Filesystem      Size  Used Avail Use% Mounted on
 /dev/vdb         20G   18G  1.8G  92% /data
 [LP-GUARD] Pausing non-essential toolbox containers to free RAM/CPU for 4K60 10-bit render...
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       1.8Gi       3.9Gi       142Mi       2.5Gi       6.0Gi
+Mem:           7.8Gi       1.8Gi       3.5Gi       142Mi       2.8Gi       6.0Gi
 Swap:          4.0Gi       1.1Gi       2.9Gi
 [ASSETS] Local mirror ready at /data/assets (new_bgm=0, new_sfx=0)
-[INTEL] Saved daily snapshot -> /data/workspace/frontier-tech-daily-youtube/data/intel/2026-12-07_intel.json (6 tickers, 10 repos)
-[PACK] Downloaded 1 plan(s) and 5 real photo(s) for 2026-12-06.
-[TTS] Merging 2 native natural-voice audio segments.
+[PACK] Downloaded 1 plan(s) and 2 real photo(s) for 2026-12-07.
+[TTS] Merging 3 native natural-voice audio segments.
 [FFMPEG-SKILL] silence.py OK: {
   "status": "completed",
-  "output": "/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-06/voice_tight_48k.wav",
+  "output": "/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-07/voice_tight_48k.wav",
   "dry_run": false,
   "verified": true,
   "summary": {
-    "duration_s": 499.469,
+    "duration_s": 355.793,
     "acodec": "pcm_s
-[REUSE] Reusing already-rendered MP4 for QA/publish: /data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-06/daily_2026-12-06_cinema_HQ.mp4
-[FFMPEG-SKILL] check.py OK: {
-  "status": "completed",
-  "output": null,
-  "dry_run": false,
-  "verified": false,
-  "commands": 1,
-  "lossless": false,
-  "platform": "youtube",
-  "checks": [
-    {
-      "check": "duration",
-      "status": "PASS",
-      "value": "506.
-[FFMPEG-SKILL] look.py skipped due to error: Command '['python3', '/data/home/.claude/skills/ffmpeg-skill/scripts/look.py', '/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-06/daily_2026-12-06_cinema_HQ.mp4', '--tiles', '4x3', '-o', '/data/workspace/frontier-tech-daily-youtube/data/archive/2026-12-06_daily_look.png', '--overwrite', '--json-brief']' timed out after 300 seconds
-[QA PREVIEW] Generated 15s 1080p60 QA preview -> 2026-12-06_daily_qa_preview.mp4 (1.56 MB)
-[AUDIO QA] ebur128 failed: Command '['ffmpeg', '-hide_banner', '-i', '/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-06/daily_2026-12-06_cinema_HQ.mp4', '-af', 'ebur128=peak=true', '-f', 'null', '-']' timed out after 180 seconds
-[YOUTUBE] Upload progress: 1%
-[YOUTUBE] Upload progress: 2%
-[YOUTUBE] Upload progress: 3%
-[YOUTUBE] Upload progress: 4%
-[YOUTUBE] Upload progress: 5%
-[YOUTUBE] Upload progress: 6%
-[YOUTUBE] Upload progress: 7%
-[YOUTUBE] Upload progress: 8%
-[YOUTUBE] Upload progress: 9%
-[YOUTUBE] Upload progress: 10%
-[YOUTUBE] Upload progress: 11%
-[YOUTUBE] Upload progress: 12%
-[YOUTUBE] Upload progress: 13%
-[YOUTUBE] Upload progress: 14%
-[YOUTUBE] Upload progress: 15%
-[YOUTUBE] Upload progress: 16%
-[YOUTUBE] Upload progress: 17%
-[YOUTUBE] Upload progress: 18%
-[YOUTUBE] Upload progress: 19%
-[YOUTUBE] Upload progress: 20%
-[YOUTUBE] Upload progress: 21%
-[YOUTUBE] Upload progress: 22%
-[YOUTUBE] Upload progress: 23%
-[YOUTUBE] Upload progress: 24%
-[YOUTUBE] Upload progress: 25%
-[YOUTUBE] Upload progress: 26%
-[YOUTUBE] Upload progress: 27%
-[YOUTUBE] Upload progress: 28%
-[YOUTUBE] Upload progress: 29%
-[YOUTUBE] Upload progress: 30%
-[YOUTUBE] Upload progress: 31%
-[YOUTUBE] Upload progress: 32%
-[YOUTUBE] Upload progress: 33%
-[YOUTUBE] Upload progress: 34%
-[YOUTUBE] Upload progress: 35%
-[YOUTUBE] Upload progress: 36%
-[YOUTUBE] Upload progress: 37%
-[YOUTUBE] Upload progress: 38%
-[YOUTUBE] Upload progress: 39%
-[YOUTUBE] Upload progress: 40%
-[YOUTUBE] Upload progress: 41%
-[YOUTUBE] Upload progress: 42%
-[YOUTUBE] Upload progress: 43%
-[YOUTUBE] Upload progress: 44%
-[YOUTUBE] Upload progress: 45%
-[YOUTUBE] Upload progress: 46%
-[YOUTUBE] Upload progress: 47%
-[YOUTUBE] Upload progress: 48%
-[YOUTUBE] Upload progress: 49%
-[YOUTUBE] Upload progress: 50%
-[YOUTUBE] Upload progress: 51%
-[YOUTUBE] Upload progress: 52%
-[YOUTUBE] Upload progress: 53%
-[YOUTUBE] Upload progress: 54%
-[YOUTUBE] Upload progress: 56%
-[YOUTUBE] Upload progress: 57%
-[YOUTUBE] Upload progress: 58%
-[YOUTUBE] Upload progress: 59%
-[YOUTUBE] Upload progress: 60%
-[YOUTUBE] Upload progress: 61%
-[YOUTUBE] Upload progress: 62%
-[YOUTUBE] Upload progress: 63%
-[YOUTUBE] Upload progress: 64%
-[YOUTUBE] Upload progress: 65%
-[YOUTUBE] Upload progress: 66%
-[YOUTUBE] Upload progress: 67%
-[YOUTUBE] Upload progress: 68%
-[YOUTUBE] Upload progress: 69%
-[YOUTUBE] Upload progress: 70%
-[YOUTUBE] Upload progress: 71%
-[YOUTUBE] Upload progress: 72%
-[YOUTUBE] Upload progress: 73%
-[YOUTUBE] Upload progress: 74%
-[YOUTUBE] Upload progress: 75%
-[YOUTUBE] Upload progress: 76%
-[YOUTUBE] Upload progress: 77%
-[YOUTUBE] Upload progress: 78%
-[YOUTUBE] Upload progress: 79%
-[YOUTUBE] Upload progress: 80%
-[YOUTUBE] Upload progress: 81%
-[YOUTUBE] Upload progress: 82%
-[YOUTUBE] Upload progress: 83%
-[YOUTUBE] Upload progress: 84%
-[YOUTUBE] Upload progress: 85%
-[YOUTUBE] Upload progress: 86%
-[YOUTUBE] Upload progress: 87%
-[YOUTUBE] Upload progress: 88%
-[YOUTUBE] Upload progress: 89%
-[YOUTUBE] Upload progress: 90%
-[YOUTUBE] Upload progress: 91%
-[YOUTUBE] Upload progress: 92%
-[YOUTUBE] Upload progress: 93%
-[YOUTUBE] Upload progress: 94%
-[YOUTUBE] Upload progress: 95%
-[YOUTUBE] Upload progress: 96%
-[YOUTUBE] Upload progress: 97%
-[YOUTUBE] Upload progress: 98%
-[YOUTUBE] Upload progress: 99%
-[YOUTUBE] Uploaded successfully: https://youtu.be/ujJps1-s550 (privacy=private)
-[YOUTUBE] Custom thumbnail skipped (verify channel phone if 403): <HttpError 403 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=ujJps1-s550&alt=json&uploadType=media returned "The authenticated user doesn't have permissions to upload and set custom video thumbnails.". Details: "[{'message': "The authenticated user doesn't have permissions to upload and set custom video thumbnails.", 'domain': 'youtube.thumbnail', 'reason': 'forbidden', 'location': 'Authorization', 'locationType': 'header'}]">
-[YOUTUBE PLAYLIST] Auto-playlist skipped (re-authorize token with 'youtube' scope to enable): <HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50&alt=json returned "Request had insufficient authentication scopes.". Details: "[{'message': 'Insufficient Permission', 'domain': 'global', 'reason': 'insufficientPermissions'}]">
-[PACK DONE] Dual-approved & uploaded cinema HQ daily video to YouTube: https://youtu.be/ujJps1-s550
-[main a64383e] chore: v9.1 turbo cinema pack & intel
- 6 files changed, 21 insertions(+), 4 deletions(-)
- delete mode 100644 data/archive/.2026-12-06_daily_look.ffskill-503365.png
- rename data/archive/{.2026-12-06_daily_look.ffskill-319378.png => .2026-12-06_daily_look.ffskill-509542.png} (100%)
-To https://github.com/lp5203861-blip/frontier-tech-daily-youtube.git
-   855825d..a64383e  main -> main
+[BGM] Selected theme-matched BGM: 2026-12-06_01_The_Obsidian_Ledger_WallStreetTension.mp3
+[SUB] Loading faster-whisper model='small' (cpu/int8, threads=4, cache=/data/cache/huggingface)...
+[INTEL] Saved daily snapshot -> /data/workspace/frontier-tech-daily-youtube/data/intel/2026-12-07_intel.json (6 tickers, 10 repos)
+[SUB] faster-whisper aligned 150 real-time speech clauses (cached).
+[SYNC] Scene 02 (calendar_countdown) fallback @ 33.85s
+[SYNC] Scene 03 (bull_bear_scale) LOCKED @ 52.72s -> '你看 一边是11月非农就业暴冷'
+[SYNC] Scene 04 (breaking_ticker_card) LOCKED @ 89.50s -> '就在上周五 英伟达推迟提交季度10'
+[SYNC] Scene 05 (kline_chart) LOCKED @ 108.18s -> '美元这道鬼门关'
+[SYNC] Scene 06 (comparison_table) LOCKED @ 127.40s -> '彻底吵翻了'
+[SYNC] Scene 07 (versus_split) LOCKED @ 164.60s -> '第二 定制芯片正在从侧面分流'
+[SYNC] Scene 08 (metric_delta_arrow) LOCKED @ 185.34s -> '还有台积电和存储线的暗流'
+[SYNC] Scene 09 (squeeze_chain) LOCKED @ 262.56s -> '到底怎么一层层传导到科技股的估值'
+[SYNC] Scene 10 (ring_gauges) LOCKED @ 308.36s -> '但硬币的另一面也同样真实'
+[SYNC] Scene 11 (risk_checklist) fallback @ 316.36s
+[SYNC] Scene 12 (key_takeaway_trio) fallback @ 330.34s
+[BEAT] Scene 03 sub-cue punch LOCKED @ 64.66s -> '标的两倍'
+[BEAT] Scene 08 sub-cue punch LOCKED @ 200.62s -> '英伟达正在推定制内存底座NVHBM'
+[BEAT] Scene 12 sub-cue punch LOCKED @ 358.82s -> '我们下期再会'
+[RAM GUARD] MemAvailable=5.25 GiB < 5.5 GiB -> safely downgrading RENDER_WORKERS from 2 to 1
+[WEB ENGINE v9.2 · 4K 60fps 10-bit Turbo] total_frames=21792 (363.2s @ 60fps) | segments=14 (cache_hits=0, to_render=14) | workers=1 x264_threads=4 /data=92.1%
+[PROGRESS   7.1%] 1/14 scene_08 (RENDERED 1452.3s) | elapsed=27.0m eta=350.8m /data=70.1%
+[PROGRESS  14.3%] 2/14 scene_09 (RENDERED 856.4s) | elapsed=41.3m eta=247.5m /data=70.4%
+[PROGRESS  21.4%] 3/14 scene_06 (RENDERED 706.4s) | elapsed=53.0m eta=194.4m /data=70.6%
+[PROGRESS  28.6%] 4/14 scene_03 (RENDERED 702.7s) | elapsed=64.7m eta=161.9m /data=70.8%
+[PROGRESS  35.7%] 5/14 scene_01 (RENDERED 610.1s) | elapsed=74.9m eta=134.8m /data=70.9%
+[PROGRESS  42.9%] 6/14 scene_12 (RENDERED 590.5s) | elapsed=84.8m eta=113.0m /data=71.1%
+[PROGRESS  50.0%] 7/14 scene_07 (RENDERED 399.3s) | elapsed=91.4m eta=91.4m /data=71.2%
+[PROGRESS  57.1%] 8/14 scene_05 (RENDERED 413.0s) | elapsed=98.3m eta=73.7m /data=71.3%
+[PROGRESS  64.3%] 9/14 scene_02 (RENDERED 414.1s) | elapsed=105.2m eta=58.4m /data=71.4%
+Terminated
 [LP-GUARD] Restoring toolbox containers after render...

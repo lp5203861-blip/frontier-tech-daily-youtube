@@ -6,7 +6,7 @@ Filesystem      Size  Used Avail Use% Mounted on
 tmpfs           3.9G     0  3.9G   0% /dev/shm
 /dev/vdb         20G   15G  4.9G  75% /data
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       2.0Gi       3.6Gi       138Mi       2.5Gi       5.8Gi
+Mem:           7.8Gi       2.0Gi       3.5Gi       138Mi       2.7Gi       5.8Gi
 Swap:          4.0Gi       1.2Gi       2.8Gi
 [LP-DISK] /data usage=75% (limit=75%)
 [LP-DISK] /data still >= 75%, pruning oldest cached scene dirs...
@@ -14,9 +14,125 @@ Filesystem      Size  Used Avail Use% Mounted on
 /dev/vdb         20G   15G  4.9G  75% /data
 [LP-GUARD] Pausing non-essential toolbox containers to free RAM/CPU for 4K60 10-bit render...
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       2.0Gi       3.6Gi       138Mi       2.5Gi       5.8Gi
+Mem:           7.8Gi       2.0Gi       3.5Gi       138Mi       2.7Gi       5.8Gi
 Swap:          4.0Gi       1.2Gi       2.8Gi
 [ASSETS] Local mirror ready at /data/assets (new_bgm=0, new_sfx=0)
 [INTEL] Saved daily snapshot -> /data/workspace/frontier-tech-daily-youtube/data/intel/2026-12-07_intel.json (6 tickers, 10 repos)
-Terminated
+[PACK] Downloaded 1 plan(s) and 2 real photo(s) for 2026-12-07.
+[TTS] Merging 3 native natural-voice audio segments.
+[FFMPEG-SKILL] silence.py OK: {
+  "status": "completed",
+  "output": "/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-07/voice_tight_48k.wav",
+  "dry_run": false,
+  "verified": true,
+  "summary": {
+    "duration_s": 355.793,
+    "acodec": "pcm_s
+[BGM] Selected theme-matched BGM: 2026-12-06_01_The_Obsidian_Ledger_WallStreetTension.mp3
+[REUSE] Reusing already-rendered MP4 for QA/publish: /data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-07/daily_2026-12-07_cinema_HQ.mp4
+[FFMPEG-SKILL] check.py OK: {
+  "status": "completed",
+  "output": null,
+  "dry_run": false,
+  "verified": false,
+  "commands": 1,
+  "lossless": false,
+  "platform": "youtube",
+  "checks": [
+    {
+      "check": "duration",
+      "status": "PASS",
+      "value": "363.
+[FFMPEG-SKILL] look.py OK: {
+  "status": "completed",
+  "output": "/data/workspace/frontier-tech-daily-youtube/data/archive/2026-12-07_daily_look.png",
+  "dry_run": false,
+  "verified": true,
+  "summary": {
+    "width": 1290,
+    "height": 548,
+    "fps": 25.0,
+    "
+[QA PREVIEW] Generated 15s 1080p60 QA preview -> 2026-12-07_daily_qa_preview.mp4 (1.28 MB)
+/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-07/daily_2026-12-07_cinema_HQ.mp4: No such file or directory
+[AUDIO QA] ebur128 failed: Command '['ffmpeg', '-hide_banner', '-i', '/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-07/daily_2026-12-07_cinema_HQ.mp4', '-af', 'ebur128=peak=true', '-f', 'null', '-']' timed out after 180 seconds
+[YOUTUBE] Upload progress: 2%
+[YOUTUBE] Upload progress: 4%
+[YOUTUBE] Upload progress: 6%
+[YOUTUBE] Upload progress: 8%
+[YOUTUBE] Upload progress: 10%
+[YOUTUBE] Upload progress: 12%
+[YOUTUBE] Upload progress: 14%
+[YOUTUBE] Upload progress: 16%
+[YOUTUBE] Upload progress: 18%
+[YOUTUBE] Upload progress: 20%
+[YOUTUBE] Upload progress: 22%
+[YOUTUBE] Upload progress: 24%
+[YOUTUBE] Upload progress: 26%
+[YOUTUBE] Upload progress: 28%
+[YOUTUBE] Upload progress: 30%
+[YOUTUBE] Upload progress: 32%
+[YOUTUBE] Upload progress: 34%
+[YOUTUBE] Upload progress: 36%
+[YOUTUBE] Upload progress: 38%
+[YOUTUBE] Upload progress: 40%
+[YOUTUBE] Upload progress: 42%
+[YOUTUBE] Upload progress: 44%
+[YOUTUBE] Upload progress: 46%
+[YOUTUBE] Upload progress: 48%
+[YOUTUBE] Upload progress: 50%
+[YOUTUBE] Upload progress: 53%
+[YOUTUBE] Upload progress: 55%
+[YOUTUBE] Upload progress: 57%
+[YOUTUBE] Upload progress: 59%
+[YOUTUBE] Upload progress: 61%
+[YOUTUBE] Upload progress: 63%
+[YOUTUBE] Upload progress: 65%
+[YOUTUBE] Upload progress: 67%
+[YOUTUBE] Upload progress: 69%
+[YOUTUBE] Upload progress: 71%
+[YOUTUBE] Upload progress: 73%
+[YOUTUBE] Upload progress: 75%
+[YOUTUBE] Upload progress: 77%
+[YOUTUBE] Upload progress: 79%
+[YOUTUBE] Upload progress: 81%
+[YOUTUBE] Upload progress: 83%
+[YOUTUBE] Upload progress: 85%
+[YOUTUBE] Upload progress: 87%
+[YOUTUBE] Upload progress: 89%
+[YOUTUBE] Upload progress: 91%
+[YOUTUBE] Upload progress: 93%
+[YOUTUBE] Upload progress: 95%
+[YOUTUBE] Upload progress: 97%
+[YOUTUBE] Upload progress: 99%
+[YOUTUBE] Uploaded successfully: https://youtu.be/rX2ud7B_7-A (privacy=private)
+[YOUTUBE] Custom thumbnail skipped (verify channel phone if 403): <HttpError 403 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=rX2ud7B_7-A&alt=json&uploadType=media returned "The authenticated user doesn't have permissions to upload and set custom video thumbnails.". Details: "[{'message': "The authenticated user doesn't have permissions to upload and set custom video thumbnails.", 'domain': 'youtube.thumbnail', 'reason': 'forbidden', 'location': 'Authorization', 'locationType': 'header'}]">
+[YOUTUBE PLAYLIST] Auto-playlist skipped (re-authorize token with 'youtube' scope to enable): <HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50&alt=json returned "Request had insufficient authentication scopes.". Details: "[{'message': 'Insufficient Permission', 'domain': 'global', 'reason': 'insufficientPermissions'}]">
+[CLEANUP] Removed 1 build_tmp folder(s) older than 0 days.
+[PACK DONE] Dual-approved & uploaded cinema HQ daily video to YouTube: https://youtu.be/rX2ud7B_7-A
+Traceback (most recent call last):
+  File "/data/workspace/frontier-tech-daily-youtube/src/pack_from_drive.py", line 453, in <module>
+    main()
+    ~~~~^^
+  File "/data/workspace/frontier-tech-daily-youtube/src/pack_from_drive.py", line 439, in main
+    "duration_minutes": round(probe_dur(out_mp4) / 60, 1),
+                              ~~~~~~~~~^^^^^^^^^
+  File "/data/workspace/frontier-tech-daily-youtube/src/cinema_engine.py", line 172, in probe_dur
+    out = subprocess.check_output([
+          ~~~~~~~~~~~~~~~~~~~~~~~^^
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "-of", "default=noprint_wrappers=1:nokey=1", str(p),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ], text=True).strip()
+    ^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 472, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', '/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-07/daily_2026-12-07_cinema_HQ.mp4']' returned non-zero exit status 1.
 [LP-GUARD] Restoring toolbox containers after render...

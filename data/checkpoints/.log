@@ -4,88 +4,24 @@ Already up to date.
 [LP-TUNE] Checking /dev/shm & memory baseline...
 Filesystem      Size  Used Avail Use% Mounted on
 tmpfs           3.9G     0  3.9G   0% /dev/shm
-/dev/vdb         20G   14G  5.7G  71% /data
+/dev/vdb         20G   17G  3.3G  84% /data
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       1.8Gi       5.1Gi       182Mi       1.3Gi       6.0Gi
-Swap:          4.0Gi       1.0Gi       3.0Gi
-[LP-DISK] /data usage=71% (limit=75%)
+Mem:           7.8Gi       1.8Gi       4.5Gi       160Mi       1.9Gi       6.0Gi
+Swap:          4.0Gi       990Mi       3.0Gi
+[LP-DISK] /data usage=84% (limit=75%)
+[LP-DISK] /data still >= 75%, pruning oldest cached scene dirs...
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/vdb         20G   14G  5.7G  71% /data
+/dev/vdb         20G   17G  3.3G  84% /data
 [LP-GUARD] Pausing non-essential toolbox containers to free RAM/CPU for 4K60 10-bit render...
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       1.8Gi       5.1Gi       182Mi       1.3Gi       6.0Gi
-Swap:          4.0Gi       1.0Gi       3.0Gi
+Mem:           7.8Gi       1.8Gi       4.4Gi       160Mi       2.0Gi       6.0Gi
+Swap:          4.0Gi       990Mi       3.0Gi
 [ASSETS] Local mirror ready at /data/assets (new_bgm=0, new_sfx=0)
-[INTEL] Saved daily snapshot -> /data/workspace/frontier-tech-daily-youtube/data/intel/2026-12-06_intel.json (6 tickers, 10 repos)
-[PACK] Downloaded 1 plan(s) and 5 real photo(s) for 2026-12-06.
-[TTS] Merging 2 native natural-voice audio segments.
-[FFMPEG-SKILL] silence.py OK: {
-  "status": "completed",
-  "output": "/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-06/voice_tight_48k.wav",
-  "dry_run": false,
-  "verified": true,
-  "summary": {
-    "duration_s": 499.469,
-    "acodec": "pcm_s
-[SUB CACHE HIT] Reused 224 locked clauses from 363f7c77c04848ac_1f63282d.json
-[SYNC] Scene 02 (fan_cards_3d) LOCKED @ 19.50s -> '以及真正怕被卡住的三张底牌'
-[SYNC] Scene 03 (highlighter_doc) LOCKED @ 38.30s -> '真正的生死线'
-[SYNC] Scene 04 (silicon_callouts) LOCKED @ 44.44s -> '没错，今天第一条身拆'
-[SYNC] Scene 05 (ring_gauges) fallback @ 157.88s
-[SYNC] Scene 06 (share_bar) LOCKED @ 247.82s -> '加上博通领先的定制ASIC阵营'
-[SYNC] Scene 07 (pacific_map) fallback @ 255.82s
-[SYNC] Scene 08 (wafer_morph) fallback @ 273.15s
-[SYNC] Scene 09 (highlighter_doc) fallback @ 311.57s
-[SYNC] Scene 10 (versus_split) fallback @ 349.99s
-[SYNC] Scene 11 (ring_gauges) LOCKED @ 361.52s -> '更加挑剔的选择合作对象'
-[SYNC] Scene 12 (line_chart) LOCKED @ 413.78s -> '或者达SPV特殊目的实体'
-[SYNC] Scene 13 (squeeze_chain) LOCKED @ 435.18s -> '因为价格战腰斩一半'
-[BEAT] Scene 01 sub-cue punch LOCKED @ 4.20s -> '上一集我们拆完了英伟达暴跌近八个'
-[BEAT] Scene 02 sub-cue punch LOCKED @ 19.50s -> '以及真正怕被卡住的三张底牌'
-[BEAT] Scene 03 sub-cue punch LOCKED @ 42.86s -> '封装，还有内存'
-[BEAT] Scene 04 sub-cue punch LOCKED @ 46.48s -> '就是台积电的CoWoS 先进封装'
-[BEAT] Scene 13 sub-cue punch LOCKED @ 475.48s -> '风险温度计'
-[PROGRESS   6.7%] 1/15 intro (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
-[PROGRESS  13.3%] 2/15 scene_01 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
-[PROGRESS  20.0%] 3/15 scene_02 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
-[PROGRESS  26.7%] 4/15 scene_03 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
-[PROGRESS  33.3%] 5/15 scene_04 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
-[PROGRESS  40.0%] 6/15 scene_05 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
-[PROGRESS  46.7%] 7/15 scene_06 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
-[PROGRESS  53.3%] 8/15 scene_07 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
-[PROGRESS  60.0%] 9/15 scene_08 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
-[PROGRESS  66.7%] 10/15 scene_09 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
-[PROGRESS  73.3%] 11/15 scene_10 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
-[PROGRESS  80.0%] 12/15 scene_11 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=70.8%
-[WEB ENGINE v9.1 · 4K 60fps 10-bit Turbo] total_frames=30413 (506.9s @ 60fps) | segments=15 (cache_hits=12, to_render=3) | workers=2 x264_threads=2 /data=70.8%
-[PROGRESS  86.7%] 13/15 scene_12 (RENDERED 1104.4s) | elapsed=18.9m eta=37.8m /data=71.2%
-[PROGRESS  93.3%] 14/15 outro (RENDERED 227.6s) | elapsed=22.7m eta=11.3m /data=71.2%
-[PROGRESS 100.0%] 15/15 scene_13 (RENDERED 2378.1s) | elapsed=40.1m eta=0.0m /data=71.3%
-[WEB ENGINE v9.1] Complete in 2425.9s -> /data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-06/daily_2026-12-06_cinema_HQ.mp4
-[FFMPEG-SKILL] check.py OK: {
-  "status": "completed",
-  "output": null,
-  "dry_run": false,
-  "verified": false,
-  "commands": 1,
-  "lossless": false,
-  "platform": "youtube",
-  "checks": [
-    {
-      "check": "duration",
-      "status": "PASS",
-      "value": "506.
-[FFMPEG-SKILL] look.py skipped due to error: Command '['python3', '/data/home/.claude/skills/ffmpeg-skill/scripts/look.py', '/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-06/daily_2026-12-06_cinema_HQ.mp4', '--tiles', '4x3', '-o', '/data/workspace/frontier-tech-daily-youtube/data/archive/2026-12-06_daily_look.png', '--overwrite', '--json-brief']' timed out after 300 seconds
-[QA PREVIEW] Generated 15s 1080p60 QA preview -> 2026-12-06_daily_qa_preview.mp4 (1.36 MB)
-[AUDIO QA] ebur128 failed: Command '['ffmpeg', '-hide_banner', '-nostats', '-i', '/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-06/daily_2026-12-06_cinema_HQ.mp4', '-af', 'ebur128=peak=true', '-f', 'null', '-']' timed out after 180 seconds
-[QA GATE HOLD] Staged MP4 + 4x3 look sheet + 15s 1080p60 QA preview + sync/ebur128 audits. Upload blocked until APPROVED_TO_PUBLISH.json is signed.
-[main a93207b] chore: v9.1 turbo cinema pack & intel
- 7 files changed, 28 insertions(+), 3 deletions(-)
- create mode 100644 data/archive/.2026-12-06_daily_look.ffskill-319378.png
- create mode 100644 data/archive/.2026-12-06_daily_look.png.ffskill-lock
- create mode 100644 data/archive/2026-12-06_daily_qa_preview.mp4
- create mode 100644 data/archive/2026-12-06_daily_thumb_A.jpg
- create mode 100644 data/archive/2026-12-06_daily_thumb_B.jpg
+[GATE] Waiting for Master Orchestrator green-light (READY_TO_PACK.json not found in 2026-12-07). Exiting cleanly.
+[INTEL] Saved daily snapshot -> /data/workspace/frontier-tech-daily-youtube/data/intel/2026-12-07_intel.json (6 tickers, 10 repos)
+[main cde0775] chore: v9.1 turbo cinema pack & intel
+ 1 file changed, 90 insertions(+)
+ create mode 100644 data/intel/2026-12-07_intel.json
 To https://github.com/lp5203861-blip/frontier-tech-daily-youtube.git
-   b9bb815..a93207b  main -> main
+   c45498d..cde0775  main -> main
 [LP-GUARD] Restoring toolbox containers after render...

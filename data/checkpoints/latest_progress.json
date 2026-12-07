@@ -1,15 +1,15 @@
 {
   "engine": "v9.2_4k60_10bit_turbo",
   "track": "daily",
-  "episode_title": "158 美元生死线！FOMC 决议撞上博通财报，华尔街对英伟达吵出 120 美元分歧",
-  "last_segment": "scene_10",
-  "done_segments": 14,
-  "total_segments": 14,
-  "pct": 100.0,
-  "cached_hits": 10,
-  "rendered_segments": 4,
-  "elapsed_min": 47.3,
-  "eta_min": 0.0,
-  "disk_used_pct": 74.9,
-  "updated_at_utc": "2026-12-07T12:45:36Z"
+  "episode_title": "2 万亿 AI 基建狂飙还是债市悬崖？2027 半导体设备与存储长约收官总决算",
+  "last_segment": "scene_04",
+  "done_segments": 3,
+  "total_segments": 11,
+  "pct": 27.3,
+  "cached_hits": 0,
+  "rendered_segments": 3,
+  "elapsed_min": 70.8,
+  "eta_min": 188.9,
+  "disk_used_pct": 71.5,
+  "updated_at_utc": "2026-12-07T15:54:25Z"
 }

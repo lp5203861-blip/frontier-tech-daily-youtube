@@ -2,14 +2,14 @@
   "engine": "v9.2_4k60_10bit_turbo",
   "track": "daily",
   "episode_title": "2 万亿 AI 基建狂飙还是债市悬崖？2027 半导体设备与存储长约收官总决算",
-  "last_segment": "scene_04",
-  "done_segments": 3,
+  "last_segment": "outro",
+  "done_segments": 11,
   "total_segments": 11,
-  "pct": 27.3,
-  "cached_hits": 0,
-  "rendered_segments": 3,
-  "elapsed_min": 70.8,
-  "eta_min": 188.9,
-  "disk_used_pct": 71.5,
-  "updated_at_utc": "2026-12-07T15:54:25Z"
+  "pct": 100.0,
+  "cached_hits": 3,
+  "rendered_segments": 8,
+  "elapsed_min": 60.1,
+  "eta_min": 0.0,
+  "disk_used_pct": 72.9,
+  "updated_at_utc": "2026-12-07T17:10:27Z"
 }

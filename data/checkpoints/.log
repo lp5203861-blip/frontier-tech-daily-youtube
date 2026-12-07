@@ -4,19 +4,19 @@ Already up to date.
 [LP-TUNE] Checking /dev/shm & memory baseline...
 Filesystem      Size  Used Avail Use% Mounted on
 tmpfs           3.9G     0  3.9G   0% /dev/shm
-/dev/vdb         20G   18G  1.8G  92% /data
+/dev/vdb         20G   14G  5.6G  72% /data
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       1.8Gi       3.5Gi       142Mi       2.8Gi       6.0Gi
+Mem:           7.8Gi       2.1Gi       4.4Gi       141Mi       1.8Gi       5.7Gi
 Swap:          4.0Gi       1.1Gi       2.9Gi
-[LP-DISK] /data usage=92% (limit=75%)
-[LP-DISK] /data still >= 75%, pruning oldest cached scene dirs...
+[LP-DISK] /data usage=72% (limit=75%)
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/vdb         20G   18G  1.8G  92% /data
+/dev/vdb         20G   14G  5.6G  72% /data
 [LP-GUARD] Pausing non-essential toolbox containers to free RAM/CPU for 4K60 10-bit render...
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       1.8Gi       3.5Gi       142Mi       2.8Gi       6.0Gi
+Mem:           7.8Gi       2.1Gi       4.4Gi       141Mi       1.8Gi       5.7Gi
 Swap:          4.0Gi       1.1Gi       2.9Gi
 [ASSETS] Local mirror ready at /data/assets (new_bgm=0, new_sfx=0)
+[INTEL] Saved daily snapshot -> /data/workspace/frontier-tech-daily-youtube/data/intel/2026-12-07_intel.json (6 tickers, 10 repos)
 [PACK] Downloaded 1 plan(s) and 2 real photo(s) for 2026-12-07.
 [TTS] Merging 3 native natural-voice audio segments.
 [FFMPEG-SKILL] silence.py OK: {
@@ -28,9 +28,7 @@ Swap:          4.0Gi       1.1Gi       2.9Gi
     "duration_s": 355.793,
     "acodec": "pcm_s
 [BGM] Selected theme-matched BGM: 2026-12-06_01_The_Obsidian_Ledger_WallStreetTension.mp3
-[SUB] Loading faster-whisper model='small' (cpu/int8, threads=4, cache=/data/cache/huggingface)...
-[INTEL] Saved daily snapshot -> /data/workspace/frontier-tech-daily-youtube/data/intel/2026-12-07_intel.json (6 tickers, 10 repos)
-[SUB] faster-whisper aligned 150 real-time speech clauses (cached).
+[SUB CACHE HIT] Reused 150 locked clauses from v92_c37a5cb2c8e951ff_09e31af3.json
 [SYNC] Scene 02 (calendar_countdown) fallback @ 33.85s
 [SYNC] Scene 03 (bull_bear_scale) LOCKED @ 52.72s -> '你看 一边是11月非农就业暴冷'
 [SYNC] Scene 04 (breaking_ticker_card) LOCKED @ 89.50s -> '就在上周五 英伟达推迟提交季度10'
@@ -45,16 +43,55 @@ Swap:          4.0Gi       1.1Gi       2.9Gi
 [BEAT] Scene 03 sub-cue punch LOCKED @ 64.66s -> '标的两倍'
 [BEAT] Scene 08 sub-cue punch LOCKED @ 200.62s -> '英伟达正在推定制内存底座NVHBM'
 [BEAT] Scene 12 sub-cue punch LOCKED @ 358.82s -> '我们下期再会'
-[RAM GUARD] MemAvailable=5.25 GiB < 5.5 GiB -> safely downgrading RENDER_WORKERS from 2 to 1
-[WEB ENGINE v9.2 · 4K 60fps 10-bit Turbo] total_frames=21792 (363.2s @ 60fps) | segments=14 (cache_hits=0, to_render=14) | workers=1 x264_threads=4 /data=92.1%
-[PROGRESS   7.1%] 1/14 scene_08 (RENDERED 1452.3s) | elapsed=27.0m eta=350.8m /data=70.1%
-[PROGRESS  14.3%] 2/14 scene_09 (RENDERED 856.4s) | elapsed=41.3m eta=247.5m /data=70.4%
-[PROGRESS  21.4%] 3/14 scene_06 (RENDERED 706.4s) | elapsed=53.0m eta=194.4m /data=70.6%
-[PROGRESS  28.6%] 4/14 scene_03 (RENDERED 702.7s) | elapsed=64.7m eta=161.9m /data=70.8%
-[PROGRESS  35.7%] 5/14 scene_01 (RENDERED 610.1s) | elapsed=74.9m eta=134.8m /data=70.9%
-[PROGRESS  42.9%] 6/14 scene_12 (RENDERED 590.5s) | elapsed=84.8m eta=113.0m /data=71.1%
-[PROGRESS  50.0%] 7/14 scene_07 (RENDERED 399.3s) | elapsed=91.4m eta=91.4m /data=71.2%
-[PROGRESS  57.1%] 8/14 scene_05 (RENDERED 413.0s) | elapsed=98.3m eta=73.7m /data=71.3%
-[PROGRESS  64.3%] 9/14 scene_02 (RENDERED 414.1s) | elapsed=105.2m eta=58.4m /data=71.4%
-Terminated
+[PROGRESS   7.1%] 1/14 scene_01 (CACHE HIT) | elapsed=0.3m eta=0.0m /data=71.4%
+[PROGRESS  14.3%] 2/14 scene_02 (CACHE HIT) | elapsed=0.3m eta=0.0m /data=71.4%
+[PROGRESS  21.4%] 3/14 scene_03 (CACHE HIT) | elapsed=0.3m eta=0.0m /data=71.4%
+[PROGRESS  28.6%] 4/14 scene_05 (CACHE HIT) | elapsed=0.3m eta=0.0m /data=71.4%
+[PROGRESS  35.7%] 5/14 scene_06 (CACHE HIT) | elapsed=0.3m eta=0.0m /data=71.4%
+[PROGRESS  42.9%] 6/14 scene_07 (CACHE HIT) | elapsed=0.3m eta=0.0m /data=71.4%
+[PROGRESS  50.0%] 7/14 scene_08 (CACHE HIT) | elapsed=0.3m eta=0.0m /data=71.4%
+[PROGRESS  57.1%] 8/14 scene_09 (CACHE HIT) | elapsed=0.3m eta=0.0m /data=71.4%
+[PROGRESS  64.3%] 9/14 scene_12 (CACHE HIT) | elapsed=0.3m eta=0.0m /data=71.4%
+[WEB ENGINE v9.2 · 4K 60fps 10-bit Turbo] total_frames=21792 (363.2s @ 60fps) | segments=14 (cache_hits=9, to_render=5) | workers=2 x264_threads=2 /data=71.4%
+[PROGRESS  71.4%] 10/14 scene_11 (RENDERED 654.8s) | elapsed=11.3m eta=45.1m /data=72.1%
+[PROGRESS  78.6%] 11/14 scene_04 (RENDERED 684.4s) | elapsed=11.8m eta=17.6m /data=72.1%
+[PROGRESS  85.7%] 12/14 scene_10 (RENDERED 397.5s) | elapsed=17.9m eta=11.9m /data=72.2%
+[PROGRESS  92.9%] 13/14 intro (RENDERED 424.6s) | elapsed=18.8m eta=4.7m /data=72.2%
+[PROGRESS 100.0%] 14/14 outro (RENDERED 146.8s) | elapsed=20.3m eta=0.0m /data=72.2%
+[WEB ENGINE v9.2] Complete in 1237.3s -> /data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-07/daily_2026-12-07_cinema_HQ.mp4
+[FFMPEG-SKILL] check.py OK: {
+  "status": "completed",
+  "output": null,
+  "dry_run": false,
+  "verified": false,
+  "commands": 1,
+  "lossless": false,
+  "platform": "youtube",
+  "checks": [
+    {
+      "check": "duration",
+      "status": "PASS",
+      "value": "363.
+[FFMPEG-SKILL] look.py OK: {
+  "status": "completed",
+  "output": "/data/workspace/frontier-tech-daily-youtube/data/archive/2026-12-07_daily_look.png",
+  "dry_run": false,
+  "verified": true,
+  "summary": {
+    "width": 1290,
+    "height": 548,
+    "fps": 25.0,
+    "
+[QA PREVIEW] Generated 15s 1080p60 QA preview -> 2026-12-07_daily_qa_preview.mp4 (1.27 MB)
+[AUDIO QA] ebur128 failed: Command '['ffmpeg', '-hide_banner', '-i', '/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-07/daily_2026-12-07_cinema_HQ.mp4', '-af', 'ebur128=peak=true', '-f', 'null', '-']' timed out after 180 seconds
+[QA GATE HOLD] Staged MP4 + 4x3 look sheet + 15s 1080p60 QA preview + sync/ebur128 audits. Upload blocked until APPROVED_TO_PUBLISH.json is signed.
+[main 9fa0ad4] chore: v9.1 turbo cinema pack & intel
+ 6 files changed, 43 insertions(+), 7 deletions(-)
+ create mode 100644 data/archive/2026-12-07_daily_look.png
+ create mode 100644 data/archive/2026-12-07_daily_qa_preview.mp4
+ create mode 100644 data/archive/2026-12-07_daily_qa_staging.json
+ create mode 100644 data/archive/2026-12-07_daily_thumb_A.jpg
+ create mode 100644 data/archive/2026-12-07_daily_thumb_B.jpg
+To https://github.com/lp5203861-blip/frontier-tech-daily-youtube.git
+   db2466a..9fa0ad4  main -> main
 [LP-GUARD] Restoring toolbox containers after render...

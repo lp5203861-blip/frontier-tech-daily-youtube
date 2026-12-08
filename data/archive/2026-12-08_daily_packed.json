@@ -1,0 +1,31 @@
+{
+  "engine": "v9.1_4k60_10bit_turbo",
+  "track": "daily",
+  "date": "2026-12-08",
+  "parts_merged": 1,
+  "real_photos_used": 2,
+  "title": "2 万亿 AI 基建狂飙还是债市悬崖？2027 半导体设备与存储长约收官总决算",
+  "youtube_url": "https://youtu.be/L3LLNaeDCm8",
+  "duration_minutes": 6.1,
+  "ffmpeg_skill_check_ok": true,
+  "ffmpeg_skill_check_summary": "{\n  \"status\": \"completed\",\n  \"output\": null,\n  \"dry_run\": false,\n  \"verified\": false,\n  \"commands\": 1,\n  \"lossless\": false,\n  \"platform\": \"youtube\",\n  \"checks\": [\n    {\n      \"check\": \"duration\",\n      \"status\": \"PASS\",\n      \"value\": \"365.70s\",\n      \"expected\": \"<= 43200s\",\n      \"fix\": \"choose wh",
+  "ebur128": {
+    "integrated_lufs": null,
+    "true_peak_dbtp": null
+  },
+  "sync_audit": {
+    "subtitle_clauses": 194,
+    "scene_count": 9,
+    "locked_scenes": 9,
+    "fallback_scenes": 0,
+    "beats_locked": 3,
+    "subtitle_overlaps": 0,
+    "zero_overlap_ok": true,
+    "max_scene_cue_drift_ms": 0.0,
+    "avg_scene_cue_drift_ms": 0.0
+  },
+  "look_sheet": "2026-12-08_daily_look.png",
+  "qa_preview_mp4": "2026-12-08_daily_qa_preview.mp4",
+  "dual_qa_approved": true,
+  "completed_at_utc": "2026-12-08T14:33:22.624914+00:00"
+}

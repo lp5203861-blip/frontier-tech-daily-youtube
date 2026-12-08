@@ -1,90 +1,90 @@
 {
   "date_cst": "2026-12-08",
-  "captured_at_utc": "2026-12-07T16:10:10.104309+00:00",
+  "captured_at_utc": "2026-12-08T14:25:10.105960+00:00",
   "market_quotes": [
     {
       "symbol": "NVDA",
-      "price": 132.34,
+      "price": 130.87,
       "prev_close": 152.55,
-      "change_pct": -13.25,
+      "change_pct": -14.21,
       "currency": "USD"
     },
     {
       "symbol": "SOXX",
-      "price": 131.62,
+      "price": 131.86,
       "prev_close": 137.91,
-      "change_pct": -4.56,
+      "change_pct": -4.39,
       "currency": "USD"
     },
     {
       "symbol": "TSM",
-      "price": 343.18,
+      "price": 340.8,
       "prev_close": 365.37,
-      "change_pct": -6.07,
+      "change_pct": -6.72,
       "currency": "USD"
     },
     {
       "symbol": "AMD",
-      "price": 428.17,
+      "price": 428.69,
       "prev_close": 427.78,
-      "change_pct": 0.09,
+      "change_pct": 0.21,
       "currency": "USD"
     },
     {
       "symbol": "AVGO",
-      "price": 309.62,
+      "price": 310.22,
       "prev_close": 324.3,
-      "change_pct": -4.53,
+      "change_pct": -4.34,
       "currency": "USD"
     },
     {
       "symbol": "^TNX",
-      "price": 5.03,
-      "prev_close": 5.05,
-      "change_pct": -0.55,
+      "price": 4.99,
+      "prev_close": 5.08,
+      "change_pct": -1.65,
       "currency": "USD"
     }
   ],
   "github_trending_top10": [
     {
+      "repo": "ChromeDevTools/chrome-devtools-mcp",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp"
+    },
+    {
+      "repo": "helm/helm",
+      "url": "https://github.com/helm/helm"
+    },
+    {
       "repo": "RinDig/icm-architect",
       "url": "https://github.com/RinDig/icm-architect"
     },
     {
-      "repo": "Niko1221/Strata",
-      "url": "https://github.com/Niko1221/Strata"
+      "repo": "ruvnet/ruflo",
+      "url": "https://github.com/ruvnet/ruflo"
     },
     {
-      "repo": "bitcoin/bitcoin",
-      "url": "https://github.com/bitcoin/bitcoin"
+      "repo": "prettier/prettier",
+      "url": "https://github.com/prettier/prettier"
+    },
+    {
+      "repo": "fluxcd/flux2",
+      "url": "https://github.com/fluxcd/flux2"
+    },
+    {
+      "repo": "rohitg00/ai-engineering-from-scratch",
+      "url": "https://github.com/rohitg00/ai-engineering-from-scratch"
     },
     {
       "repo": "thesysdev/openui",
       "url": "https://github.com/thesysdev/openui"
     },
     {
-      "repo": "Infisical/infisical",
-      "url": "https://github.com/Infisical/infisical"
+      "repo": "elastic/elasticsearch",
+      "url": "https://github.com/elastic/elasticsearch"
     },
     {
-      "repo": "jesdga95/basalt",
-      "url": "https://github.com/jesdga95/basalt"
-    },
-    {
-      "repo": "magnitudedev/magnitude",
-      "url": "https://github.com/magnitudedev/magnitude"
-    },
-    {
-      "repo": "unslothai/unsloth",
-      "url": "https://github.com/unslothai/unsloth"
-    },
-    {
-      "repo": "jundot/omlx",
-      "url": "https://github.com/jundot/omlx"
-    },
-    {
-      "repo": "lukasz-madon/awesome-remote-job",
-      "url": "https://github.com/lukasz-madon/awesome-remote-job"
+      "repo": "nodejs/node",
+      "url": "https://github.com/nodejs/node"
     }
   ]
 }

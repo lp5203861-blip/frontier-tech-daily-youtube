@@ -4,18 +4,19 @@ Already up to date.
 [LP-TUNE] Checking /dev/shm & memory baseline...
 Filesystem      Size  Used Avail Use% Mounted on
 tmpfs           3.9G     0  3.9G   0% /dev/shm
-/dev/vdb         20G   14G  5.6G  72% /data
+/dev/vdb         20G   15G  4.9G  75% /data
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       2.2Gi       3.8Gi       144Mi       2.2Gi       5.6Gi
+Mem:           7.8Gi       2.1Gi       3.2Gi       180Mi       2.9Gi       5.6Gi
 Swap:          4.0Gi       1.2Gi       2.8Gi
-[LP-DISK] /data usage=72% (limit=75%)
+[LP-DISK] /data usage=75% (limit=75%)
+[LP-DISK] /data still >= 75%, pruning oldest cached scene dirs...
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/vdb         20G   14G  5.6G  72% /data
+/dev/vdb         20G   15G  4.9G  75% /data
 [LP-GUARD] Pausing non-essential toolbox containers to free RAM/CPU for 4K60 10-bit render...
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       2.2Gi       3.8Gi       144Mi       2.2Gi       5.6Gi
+Mem:           7.8Gi       2.2Gi       3.1Gi       180Mi       2.9Gi       5.6Gi
 Swap:          4.0Gi       1.2Gi       2.8Gi
-[ASSETS] Local mirror ready at /data/assets (new_bgm=0, new_sfx=0)
+[ASSETS] Local mirror ready at /data/assets (new_bgm=1, new_sfx=0)
 [INTEL] Saved daily snapshot -> /data/workspace/frontier-tech-daily-youtube/data/intel/2026-12-08_intel.json (6 tickers, 10 repos)
 [PACK] Downloaded 1 plan(s) and 2 real photo(s) for 2026-12-08.
 [TTS] Merging 4 native natural-voice audio segments.
@@ -28,32 +29,7 @@ Swap:          4.0Gi       1.2Gi       2.8Gi
     "duration_s": 358.298,
     "acodec": "pcm_s
 [BGM] Selected theme-matched BGM: 2026-12-06_01_The_Obsidian_Ledger_WallStreetTension.mp3
-[SUB CACHE HIT] Reused 194 locked clauses from v92_7df1a2ac0207b14c_843a950e.json
-[SYNC] Scene 02 (stacked_area) LOCKED @ 24.62s -> '对,最近高盛标普全球和 Trans'
-[SYNC] Scene 03 (metric_delta_arrow) LOCKED @ 61.38s -> '而是上游经援厂设备 WFE'
-[SYNC] Scene 04 (breaking_ticker_card) LOCKED @ 73.80s -> '标普全球紧接着破了一盆'
-[SYNC] Scene 05 (ring_gauges) LOCKED @ 123.88s -> '还在存储芯片和电力'
-[SYNC] Scene 06 (comparison_table) LOCKED @ 160.04s -> '所以你看美光和海利市'
-[SYNC] Scene 07 (squeeze_chain) LOCKED @ 260.93s -> '资本开支转化率'
-[SYNC] Scene 08 (key_takeaway_trio) LOCKED @ 321.49s -> '这三条线'
-[SYNC] Scene 09 (chapter_title_cinematic) LOCKED @ 330.15s -> '顺手把明天的周期三'
-[BEAT] Scene 04 sub-cue punch LOCKED @ 117.72s -> '三千亿美元的 AI 真实收入'
-[BEAT] Scene 07 sub-cue punch LOCKED @ 276.53s -> '年度经常性收入'
-[BEAT] Scene 09 sub-cue punch LOCKED @ 347.75s -> 'TinyML的真实项目落地'
-[PROGRESS   9.1%] 1/11 scene_04 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=71.6%
-[PROGRESS  18.2%] 2/11 scene_06 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=71.6%
-[PROGRESS  27.3%] 3/11 scene_07 (CACHE HIT) | elapsed=0.4m eta=0.0m /data=71.6%
-[RAM GUARD] MemAvailable=5.38 GiB < 5.5 GiB -> safely downgrading RENDER_WORKERS from 2 to 1
-[WEB ENGINE v9.2 · 4K 60fps 10-bit Turbo] total_frames=21942 (365.7s @ 60fps) | segments=11 (cache_hits=3, to_render=8) | workers=1 x264_threads=4 /data=71.6%
-[PROGRESS  36.4%] 4/11 scene_02 (RENDERED 783.7s) | elapsed=13.5m eta=94.3m /data=72.2%
-[PROGRESS  45.5%] 5/11 scene_05 (RENDERED 799.2s) | elapsed=26.8m eta=80.4m /data=72.4%
-[PROGRESS  54.5%] 6/11 scene_09 (RENDERED 722.0s) | elapsed=38.8m eta=64.7m /data=72.6%
-[PROGRESS  63.6%] 7/11 scene_01 (RENDERED 458.9s) | elapsed=46.5m eta=46.5m /data=72.7%
-[PROGRESS  72.7%] 8/11 scene_03 (RENDERED 287.4s) | elapsed=51.3m eta=30.8m /data=72.7%
-[PROGRESS  81.8%] 9/11 scene_08 (RENDERED 207.2s) | elapsed=54.7m eta=18.2m /data=72.8%
-[PROGRESS  90.9%] 10/11 intro (RENDERED 219.1s) | elapsed=58.4m eta=8.3m /data=72.9%
-[PROGRESS 100.0%] 11/11 outro (RENDERED 106.2s) | elapsed=60.1m eta=0.0m /data=72.9%
-[WEB ENGINE v9.2] Complete in 3623.2s -> /data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-08/daily_2026-12-08_cinema_HQ.mp4
+[REUSE] Reusing already-rendered MP4 for QA/publish: /data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-08/daily_2026-12-08_cinema_HQ.mp4
 [FFMPEG-SKILL] check.py OK: {
   "status": "completed",
   "output": null,
@@ -79,18 +55,67 @@ Swap:          4.0Gi       1.2Gi       2.8Gi
     "
 [QA PREVIEW] Generated 15s 1080p60 QA preview -> 2026-12-08_daily_qa_preview.mp4 (1.5 MB)
 [AUDIO QA] ebur128 failed: Command '['ffmpeg', '-hide_banner', '-i', '/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-08/daily_2026-12-08_cinema_HQ.mp4', '-af', 'ebur128=peak=true', '-f', 'null', '-']' timed out after 180 seconds
-[QA GATE HOLD] Staged MP4 + 4x3 look sheet + 15s 1080p60 QA preview + sync/ebur128 audits. Upload blocked until APPROVED_TO_PUBLISH.json is signed.
-[main 7b07eb6] chore: v9.1 turbo cinema pack & intel
- 6 files changed, 129 insertions(+)
- create mode 100644 data/archive/2026-12-08_daily_look.png
- create mode 100644 data/archive/2026-12-08_daily_qa_preview.mp4
- create mode 100644 data/archive/2026-12-08_daily_qa_staging.json
- create mode 100644 data/archive/2026-12-08_daily_thumb_A.jpg
- create mode 100644 data/archive/2026-12-08_daily_thumb_B.jpg
- create mode 100644 data/intel/2026-12-08_intel.json
+[YOUTUBE] Upload progress: 1%
+[YOUTUBE] Upload progress: 3%
+[YOUTUBE] Upload progress: 5%
+[YOUTUBE] Upload progress: 7%
+[YOUTUBE] Upload progress: 9%
+[YOUTUBE] Upload progress: 11%
+[YOUTUBE] Upload progress: 13%
+[YOUTUBE] Upload progress: 15%
+[YOUTUBE] Upload progress: 17%
+[YOUTUBE] Upload progress: 19%
+[YOUTUBE] Upload progress: 21%
+[YOUTUBE] Upload progress: 23%
+[YOUTUBE] Upload progress: 25%
+[YOUTUBE] Upload progress: 27%
+[YOUTUBE] Upload progress: 29%
+[YOUTUBE] Upload progress: 31%
+[YOUTUBE] Upload progress: 33%
+[YOUTUBE] Upload progress: 35%
+[YOUTUBE] Upload progress: 37%
+[YOUTUBE] Upload progress: 39%
+[YOUTUBE] Upload progress: 41%
+[YOUTUBE] Upload progress: 43%
+[YOUTUBE] Upload progress: 45%
+[YOUTUBE] Upload progress: 47%
+[YOUTUBE] Upload progress: 49%
+[YOUTUBE] Upload progress: 51%
+[YOUTUBE] Upload progress: 53%
+[YOUTUBE] Upload progress: 55%
+[YOUTUBE] Upload progress: 57%
+[YOUTUBE] Upload progress: 59%
+[YOUTUBE] Upload progress: 61%
+[YOUTUBE] Upload progress: 63%
+[YOUTUBE] Upload progress: 65%
+[YOUTUBE] Upload progress: 67%
+[YOUTUBE] Upload progress: 69%
+[YOUTUBE] Upload progress: 71%
+[YOUTUBE] Upload progress: 73%
+[YOUTUBE] Upload progress: 75%
+[YOUTUBE] Upload progress: 77%
+[YOUTUBE] Upload progress: 79%
+[YOUTUBE] Upload progress: 81%
+[YOUTUBE] Upload progress: 83%
+[YOUTUBE] Upload progress: 85%
+[YOUTUBE] Upload progress: 87%
+[YOUTUBE] Upload progress: 89%
+[YOUTUBE] Upload progress: 91%
+[YOUTUBE] Upload progress: 93%
+[YOUTUBE] Upload progress: 95%
+[YOUTUBE] Upload progress: 97%
+[YOUTUBE] Upload progress: 99%
+[YOUTUBE] Uploaded successfully: https://youtu.be/L3LLNaeDCm8 (privacy=private)
+[YOUTUBE] Custom thumbnail skipped (verify channel phone if 403): <HttpError 403 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=L3LLNaeDCm8&alt=json&uploadType=media returned "The authenticated user doesn't have permissions to upload and set custom video thumbnails.". Details: "[{'message': "The authenticated user doesn't have permissions to upload and set custom video thumbnails.", 'domain': 'youtube.thumbnail', 'reason': 'forbidden', 'location': 'Authorization', 'locationType': 'header'}]">
+[YOUTUBE PLAYLIST] Auto-playlist skipped (re-authorize token with 'youtube' scope to enable): <HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50&alt=json returned "Request had insufficient authentication scopes.". Details: "[{'message': 'Insufficient Permission', 'domain': 'global', 'reason': 'insufficientPermissions'}]">
+[CLEANUP] Removed 1 build_tmp folder(s) older than 0 days.
+[PACK DONE] Dual-approved & uploaded cinema HQ daily video to YouTube: https://youtu.be/L3LLNaeDCm8
+[main 39d6718] chore: v9.1 turbo cinema pack & intel
+ 3 files changed, 65 insertions(+), 34 deletions(-)
+ create mode 100644 data/archive/2026-12-08_daily_packed.json
 From https://github.com/lp5203861-blip/frontier-tech-daily-youtube
  * branch            main       -> FETCH_HEAD
 Current branch main is up to date.
 To https://github.com/lp5203861-blip/frontier-tech-daily-youtube.git
-   f230bf7..7b07eb6  main -> main
+   7cc510e..39d6718  main -> main
 [LP-GUARD] Restoring toolbox containers after render...

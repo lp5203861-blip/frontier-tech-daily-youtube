@@ -1,0 +1,90 @@
+{
+  "date_cst": "2026-12-09",
+  "captured_at_utc": "2026-12-09T01:09:31.161667+00:00",
+  "market_quotes": [
+    {
+      "symbol": "NVDA",
+      "price": 129.86,
+      "prev_close": 156.67,
+      "change_pct": -17.11,
+      "currency": "USD"
+    },
+    {
+      "symbol": "SOXX",
+      "price": 130.95,
+      "prev_close": 144.86,
+      "change_pct": -9.6,
+      "currency": "USD"
+    },
+    {
+      "symbol": "TSM",
+      "price": 337.64,
+      "prev_close": 378.32,
+      "change_pct": -10.75,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AMD",
+      "price": 418.96,
+      "prev_close": 463.7,
+      "change_pct": -9.65,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AVGO",
+      "price": 312.04,
+      "prev_close": 341.86,
+      "change_pct": -8.72,
+      "currency": "USD"
+    },
+    {
+      "symbol": "^TNX",
+      "price": 5.0,
+      "prev_close": 5.08,
+      "change_pct": -1.42,
+      "currency": "USD"
+    }
+  ],
+  "github_trending_top10": [
+    {
+      "repo": "ChromeDevTools/chrome-devtools-mcp",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp"
+    },
+    {
+      "repo": "helm/helm",
+      "url": "https://github.com/helm/helm"
+    },
+    {
+      "repo": "RinDig/icm-architect",
+      "url": "https://github.com/RinDig/icm-architect"
+    },
+    {
+      "repo": "ruvnet/ruflo",
+      "url": "https://github.com/ruvnet/ruflo"
+    },
+    {
+      "repo": "prettier/prettier",
+      "url": "https://github.com/prettier/prettier"
+    },
+    {
+      "repo": "fluxcd/flux2",
+      "url": "https://github.com/fluxcd/flux2"
+    },
+    {
+      "repo": "rohitg00/ai-engineering-from-scratch",
+      "url": "https://github.com/rohitg00/ai-engineering-from-scratch"
+    },
+    {
+      "repo": "thesysdev/openui",
+      "url": "https://github.com/thesysdev/openui"
+    },
+    {
+      "repo": "elastic/elasticsearch",
+      "url": "https://github.com/elastic/elasticsearch"
+    },
+    {
+      "repo": "nodejs/node",
+      "url": "https://github.com/nodejs/node"
+    }
+  ]
+}

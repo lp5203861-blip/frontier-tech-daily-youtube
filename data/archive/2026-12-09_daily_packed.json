@@ -1,0 +1,31 @@
+{
+  "engine": "v9.1_4k60_10bit_turbo",
+  "track": "daily",
+  "date": "2026-12-09",
+  "parts_merged": 1,
+  "real_photos_used": 2,
+  "title": "935 亿具身智能狂潮撞上洗牌期：STM32N6 与 Zephyr 时代嵌入式怎么学才不被淘汰",
+  "youtube_url": "https://youtu.be/MFk-aQ9fgwY",
+  "duration_minutes": 6.2,
+  "ffmpeg_skill_check_ok": true,
+  "ffmpeg_skill_check_summary": "{\n  \"status\": \"completed\",\n  \"output\": null,\n  \"dry_run\": false,\n  \"verified\": false,\n  \"commands\": 1,\n  \"lossless\": false,\n  \"platform\": \"youtube\",\n  \"checks\": [\n    {\n      \"check\": \"duration\",\n      \"status\": \"PASS\",\n      \"value\": \"371.55s\",\n      \"expected\": \"<= 43200s\",\n      \"fix\": \"choose wh",
+  "ebur128": {
+    "integrated_lufs": -14.7,
+    "true_peak_dbtp": -1.6
+  },
+  "sync_audit": {
+    "subtitle_clauses": 161,
+    "scene_count": 7,
+    "locked_scenes": 6,
+    "fallback_scenes": 1,
+    "beats_locked": 5,
+    "subtitle_overlaps": 0,
+    "zero_overlap_ok": true,
+    "max_scene_cue_drift_ms": 522.0,
+    "avg_scene_cue_drift_ms": 74.6
+  },
+  "look_sheet": "2026-12-09_daily_look.png",
+  "qa_preview_mp4": "2026-12-09_daily_qa_preview.mp4",
+  "dual_qa_approved": true,
+  "completed_at_utc": "2026-12-09T01:12:53.482062+00:00"
+}

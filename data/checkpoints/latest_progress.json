@@ -1,15 +1,15 @@
 {
   "engine": "v9.2_4k60_10bit_turbo",
   "track": "daily",
-  "episode_title": "2 万亿 AI 基建狂飙还是债市悬崖？2027 半导体设备与存储长约收官总决算",
-  "last_segment": "outro",
-  "done_segments": 11,
-  "total_segments": 11,
+  "episode_title": "935 亿具身智能狂潮撞上洗牌期：STM32N6 与 Zephyr 时代嵌入式怎么学才不被淘汰",
+  "last_segment": "scene_03",
+  "done_segments": 9,
+  "total_segments": 9,
   "pct": 100.0,
-  "cached_hits": 3,
-  "rendered_segments": 8,
-  "elapsed_min": 60.1,
+  "cached_hits": 0,
+  "rendered_segments": 9,
+  "elapsed_min": 47.9,
   "eta_min": 0.0,
-  "disk_used_pct": 72.9,
-  "updated_at_utc": "2026-12-07T17:10:27Z"
+  "disk_used_pct": 33.3,
+  "updated_at_utc": "2026-12-08T15:27:52Z"
 }

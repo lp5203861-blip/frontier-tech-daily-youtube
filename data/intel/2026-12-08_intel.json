@@ -1,47 +1,47 @@
 {
   "date_cst": "2026-12-08",
-  "captured_at_utc": "2026-12-08T14:25:10.105960+00:00",
+  "captured_at_utc": "2026-12-08T14:39:43.487333+00:00",
   "market_quotes": [
     {
       "symbol": "NVDA",
-      "price": 130.87,
-      "prev_close": 152.55,
-      "change_pct": -14.21,
+      "price": 132.27,
+      "prev_close": 156.67,
+      "change_pct": -15.57,
       "currency": "USD"
     },
     {
       "symbol": "SOXX",
-      "price": 131.86,
-      "prev_close": 137.91,
-      "change_pct": -4.39,
+      "price": 133.35,
+      "prev_close": 144.86,
+      "change_pct": -7.95,
       "currency": "USD"
     },
     {
       "symbol": "TSM",
-      "price": 340.8,
-      "prev_close": 365.37,
-      "change_pct": -6.72,
+      "price": 346.45,
+      "prev_close": 378.32,
+      "change_pct": -8.42,
       "currency": "USD"
     },
     {
       "symbol": "AMD",
-      "price": 428.69,
-      "prev_close": 427.78,
-      "change_pct": 0.21,
+      "price": 426.19,
+      "prev_close": 463.7,
+      "change_pct": -8.09,
       "currency": "USD"
     },
     {
       "symbol": "AVGO",
-      "price": 310.22,
-      "prev_close": 324.3,
-      "change_pct": -4.34,
+      "price": 314.81,
+      "prev_close": 341.86,
+      "change_pct": -7.91,
       "currency": "USD"
     },
     {
       "symbol": "^TNX",
       "price": 4.99,
       "prev_close": 5.08,
-      "change_pct": -1.65,
+      "change_pct": -1.71,
       "currency": "USD"
     }
   ],

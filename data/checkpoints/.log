@@ -4,22 +4,22 @@ Already up to date.
 [LP-TUNE] Checking /dev/shm & memory baseline...
 Filesystem      Size  Used Avail Use% Mounted on
 tmpfs           3.9G     0  3.9G   0% /dev/shm
-/dev/vdb         20G  7.2G   13G  37% /data
+/dev/vdb         20G  6.8G   13G  35% /data
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       454Mi       7.2Gi       3.7Mi       403Mi       7.3Gi
+Mem:           7.8Gi       457Mi       7.2Gi       3.7Mi       370Mi       7.3Gi
 Swap:          4.0Gi       280Ki       4.0Gi
-[LP-DISK] /data usage=37% (limit=75%)
+[LP-DISK] /data usage=35% (limit=75%)
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/vdb         20G  6.8G   13G  35% /data
 [LP-GUARD] Pausing non-essential toolbox containers to free RAM/CPU for 4K60 10-bit render...
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       473Mi       7.1Gi       3.7Mi       412Mi       7.3Gi
+Mem:           7.8Gi       471Mi       7.2Gi       3.7Mi       379Mi       7.3Gi
 Swap:          4.0Gi       280Ki       4.0Gi
 
 [notice] A new release of pip is available: 26.3 -> 26.3.1
 [notice] To update, run: /data/workspace/frontier-tech-daily-youtube/.venv/bin/python3 -m pip install --upgrade pip
+[ASSETS] Local mirror ready at /data/assets (new_bgm=0, new_sfx=0)
 [INTEL] Saved daily snapshot -> /data/workspace/frontier-tech-daily-youtube/data/intel/2026-12-20_intel.json (6 tickers, 10 repos)
-[ASSETS] Local mirror ready at /data/assets (new_bgm=12, new_sfx=0)
 
 ========== PACKING daily / 2026-12-10 ==========
 [PACK] Downloaded 1 plan(s) and 2 real photo(s) for 2026-12-10.
@@ -34,7 +34,7 @@ Swap:          4.0Gi       280Ki       4.0Gi
     "acodec": "pcm_s
 [BGM] Selected theme-matched BGM: 2026-12-06_02_Measured_Motion_IndustrialPrecision.mp3
 [REUSE] Reusing already-rendered MP4 for QA/publish: /data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-10/daily_2026-12-10_cinema_HQ.mp4
-[ARCHIVE PRUNE] Removed stale QA preview: 2026-12-06_daily_qa_preview.mp4
+[ARCHIVE PRUNE] Removed stale QA preview: 2026-12-07_daily_qa_preview.mp4
 [FFMPEG-SKILL] check.py OK: {
   "status": "completed",
   "output": null,
@@ -60,18 +60,77 @@ Swap:          4.0Gi       280Ki       4.0Gi
     "
 [QA PREVIEW] Generated 15s 1080p60 QA preview -> 2026-12-10_daily_qa_preview.mp4 (1.37 MB)
 [QA AUTO-PASS] Checkpoint 2 passed with 0 errors (auto_qa_pass) for 2026-12-10. Uploading directly to YouTube...
-Traceback (most recent call last):
-  File "/data/workspace/frontier-tech-daily-youtube/src/pack_from_drive.py", line 579, in <module>
-    main()
-    ~~~~^^
-  File "/data/workspace/frontier-tech-daily-youtube/src/pack_from_drive.py", line 575, in main
-    _pack_single_date(drive, root, root_folder, asset_sync_info, cache_root, track, date_tag)
-    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/workspace/frontier-tech-daily-youtube/src/pack_from_drive.py", line 511, in _pack_single_date
-    youtube_url = upload_to_youtube(out_mp4, merged_plan, chapters, thumb_path=thumb_jpg)
-  File "/data/workspace/frontier-tech-daily-youtube/src/upload_youtube.py", line 172, in upload_to_youtube
-    description = build_youtube_description(plan, chapters, theme_meta)
-  File "/data/workspace/frontier-tech-daily-youtube/src/upload_youtube.py", line 124, in build_youtube_description
-    lines.append(f"{i}. {t.get('headline')} ({t.get('source_name')})")
-                         ^^^^^
-AttributeError: 'str' object has no attribute 'get'
+[YOUTUBE] Upload progress: 1%
+[YOUTUBE] Upload progress: 3%
+[YOUTUBE] Upload progress: 4%
+[YOUTUBE] Upload progress: 6%
+[YOUTUBE] Upload progress: 8%
+[YOUTUBE] Upload progress: 9%
+[YOUTUBE] Upload progress: 11%
+[YOUTUBE] Upload progress: 13%
+[YOUTUBE] Upload progress: 14%
+[YOUTUBE] Upload progress: 16%
+[YOUTUBE] Upload progress: 18%
+[YOUTUBE] Upload progress: 19%
+[YOUTUBE] Upload progress: 21%
+[YOUTUBE] Upload progress: 23%
+[YOUTUBE] Upload progress: 24%
+[YOUTUBE] Upload progress: 26%
+[YOUTUBE] Upload progress: 28%
+[YOUTUBE] Upload progress: 29%
+[YOUTUBE] Upload progress: 31%
+[YOUTUBE] Upload progress: 33%
+[YOUTUBE] Upload progress: 34%
+[YOUTUBE] Upload progress: 36%
+[YOUTUBE] Upload progress: 38%
+[YOUTUBE] Upload progress: 39%
+[YOUTUBE] Upload progress: 41%
+[YOUTUBE] Upload progress: 43%
+[YOUTUBE] Upload progress: 44%
+[YOUTUBE] Upload progress: 46%
+[YOUTUBE] Upload progress: 47%
+[YOUTUBE] Upload progress: 49%
+[YOUTUBE] Upload progress: 51%
+[YOUTUBE] Upload progress: 52%
+[YOUTUBE] Upload progress: 54%
+[YOUTUBE] Upload progress: 56%
+[YOUTUBE] Upload progress: 57%
+[YOUTUBE] Upload progress: 59%
+[YOUTUBE] Upload progress: 61%
+[YOUTUBE] Upload progress: 62%
+[YOUTUBE] Upload progress: 64%
+[YOUTUBE] Upload progress: 66%
+[YOUTUBE] Upload progress: 67%
+[YOUTUBE] Upload progress: 69%
+[YOUTUBE] Upload progress: 71%
+[YOUTUBE] Upload progress: 72%
+[YOUTUBE] Upload progress: 74%
+[YOUTUBE] Upload progress: 76%
+[YOUTUBE] Upload progress: 77%
+[YOUTUBE] Upload progress: 79%
+[YOUTUBE] Upload progress: 81%
+[YOUTUBE] Upload progress: 82%
+[YOUTUBE] Upload progress: 84%
+[YOUTUBE] Upload progress: 86%
+[YOUTUBE] Upload progress: 87%
+[YOUTUBE] Upload progress: 89%
+[YOUTUBE] Upload progress: 90%
+[YOUTUBE] Upload progress: 92%
+[YOUTUBE] Upload progress: 94%
+[YOUTUBE] Upload progress: 95%
+[YOUTUBE] Upload progress: 97%
+[YOUTUBE] Upload progress: 99%
+[YOUTUBE] Uploaded successfully: https://youtu.be/_SGzhw1UbBw (privacy=private)
+[YOUTUBE] Custom thumbnail skipped (verify channel phone if 403): <HttpError 403 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=_SGzhw1UbBw&alt=json&uploadType=media returned "The authenticated user doesn't have permissions to upload and set custom video thumbnails.". Details: "[{'message': "The authenticated user doesn't have permissions to upload and set custom video thumbnails.", 'domain': 'youtube.thumbnail', 'reason': 'forbidden', 'location': 'Authorization', 'locationType': 'header'}]">
+[YOUTUBE PLAYLIST] Auto-playlist skipped (re-authorize token with 'youtube' scope to enable): <HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50&alt=json returned "Request had insufficient authentication scopes.". Details: "[{'message': 'Insufficient Permission', 'domain': 'global', 'reason': 'insufficientPermissions'}]">
+[CLEANUP] Removed 1 build_tmp folder(s) older than 0 days.
+[PACK DONE] auto_qa_pass & uploaded cinema HQ daily video (2026-12-10) to YouTube: https://youtu.be/_SGzhw1UbBw
+[main 71112e1] chore: v9.1 turbo cinema pack & intel
+ 3 files changed, 35 insertions(+), 1 deletion(-)
+ delete mode 100644 data/archive/2026-12-07_daily_qa_preview.mp4
+ create mode 100644 data/archive/2026-12-10_daily_packed.json
+From https://github.com/lp5203861-blip/frontier-tech-daily-youtube
+ * branch            main       -> FETCH_HEAD
+Current branch main is up to date.
+To https://github.com/lp5203861-blip/frontier-tech-daily-youtube.git
+   da73803..71112e1  main -> main

@@ -1,0 +1,34 @@
+{
+  "engine": "v9.1_4k60_10bit_turbo",
+  "track": "daily",
+  "date": "2026-12-19",
+  "parts_merged": 1,
+  "real_photos_used": 2,
+  "title": "开源鸿蒙破1400万台、ST拿下亚马逊光芯片大单：具身智能洗牌下的嵌入式突围",
+  "youtube_url": "https://youtu.be/2LugcBWW2M0",
+  "duration_minutes": 7.4,
+  "publish_mode": "auto_qa_pass",
+  "auto_qa_ok": true,
+  "auto_qa_errors": [],
+  "ffmpeg_skill_check_ok": true,
+  "ffmpeg_skill_check_summary": "{\"status\": \"completed\", \"platform\": \"youtube\", \"mode\": \"builtin_ffprobe\", \"checks\": [{\"check\": \"resolution\", \"status\": \"PASS\", \"value\": \"3840x2160\", \"expected\": \">=1920x1080\"}, {\"check\": \"audio_stream\", \"status\": \"PASS\", \"value\": \"aac\"}, {\"check\": \"duration\", \"status\": \"PASS\", \"value\": \"442.13s\", \"e",
+  "ebur128": {
+    "integrated_lufs": -14.4,
+    "true_peak_dbtp": -1.5
+  },
+  "sync_audit": {
+    "subtitle_clauses": 194,
+    "scene_count": 14,
+    "locked_scenes": 11,
+    "fallback_scenes": 3,
+    "beats_locked": 13,
+    "subtitle_overlaps": 0,
+    "zero_overlap_ok": true,
+    "max_scene_cue_drift_ms": 1752.0,
+    "avg_scene_cue_drift_ms": 189.1
+  },
+  "look_sheet": null,
+  "qa_preview_mp4": "2026-12-19_daily_qa_preview.mp4",
+  "dual_qa_approved": true,
+  "completed_at_utc": "2026-12-20T08:28:40.499523+00:00"
+}

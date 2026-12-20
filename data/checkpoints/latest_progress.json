@@ -1,15 +1,15 @@
 {
   "engine": "v9.2_4k60_10bit_turbo",
   "track": "daily",
-  "episode_title": "全球500万台工业机器人破纪录：英飞凌RISC-V与国产工控突围",
+  "episode_title": "地平线征程7P把延时砍到400微秒、欧盟CRA倒计时1年：车规芯片与固件安全生死线",
   "last_segment": "outro",
-  "done_segments": 10,
-  "total_segments": 10,
+  "done_segments": 16,
+  "total_segments": 16,
   "pct": 100.0,
   "cached_hits": 0,
-  "rendered_segments": 10,
-  "elapsed_min": 36.5,
+  "rendered_segments": 16,
+  "elapsed_min": 43.5,
   "eta_min": 0.0,
-  "disk_used_pct": 34.3,
-  "updated_at_utc": "2026-12-08T15:44:37Z"
+  "disk_used_pct": 35.5,
+  "updated_at_utc": "2026-12-20T03:11:54Z"
 }

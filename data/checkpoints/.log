@@ -4,16 +4,16 @@ Already up to date.
 [LP-TUNE] Checking /dev/shm & memory baseline...
 Filesystem      Size  Used Avail Use% Mounted on
 tmpfs           3.9G     0  3.9G   0% /dev/shm
-/dev/vdb         20G  6.8G   13G  35% /data
+/dev/vdb         20G  5.7G   14G  30% /data
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       457Mi       7.2Gi       3.7Mi       370Mi       7.3Gi
+Mem:           7.8Gi       461Mi       7.2Gi       3.7Mi       339Mi       7.3Gi
 Swap:          4.0Gi       280Ki       4.0Gi
-[LP-DISK] /data usage=35% (limit=75%)
+[LP-DISK] /data usage=30% (limit=75%)
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/vdb         20G  6.8G   13G  35% /data
+/dev/vdb         20G  5.7G   14G  30% /data
 [LP-GUARD] Pausing non-essential toolbox containers to free RAM/CPU for 4K60 10-bit render...
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       471Mi       7.2Gi       3.7Mi       379Mi       7.3Gi
+Mem:           7.8Gi       469Mi       7.2Gi       3.7Mi       340Mi       7.3Gi
 Swap:          4.0Gi       280Ki       4.0Gi
 
 [notice] A new release of pip is available: 26.3 -> 26.3.1
@@ -21,20 +21,60 @@ Swap:          4.0Gi       280Ki       4.0Gi
 [ASSETS] Local mirror ready at /data/assets (new_bgm=0, new_sfx=0)
 [INTEL] Saved daily snapshot -> /data/workspace/frontier-tech-daily-youtube/data/intel/2026-12-20_intel.json (6 tickers, 10 repos)
 
-========== PACKING daily / 2026-12-10 ==========
-[PACK] Downloaded 1 plan(s) and 2 real photo(s) for 2026-12-10.
+========== PACKING daily / 2026-12-20 ==========
+[PACK] Downloaded 1 plan(s) and 2 real photo(s) for 2026-12-20.
 [TTS] Merging 3 native natural-voice audio segments.
 [FFMPEG-SKILL] silence.py OK: {
   "status": "completed",
-  "output": "/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-10/voice_tight_48k.wav",
+  "output": "/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-20/voice_tight_48k.wav",
   "dry_run": false,
   "verified": true,
   "summary": {
-    "duration_s": 462.832,
-    "acodec": "pcm_s
+    "duration_s": 446.22,
+    "acodec": "pcm_s1
 [BGM] Selected theme-matched BGM: 2026-12-06_02_Measured_Motion_IndustrialPrecision.mp3
-[REUSE] Reusing already-rendered MP4 for QA/publish: /data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-10/daily_2026-12-10_cinema_HQ.mp4
-[ARCHIVE PRUNE] Removed stale QA preview: 2026-12-07_daily_qa_preview.mp4
+[SUB] Loading faster-whisper model='small' (cpu/int8, threads=4, cache=/data/cache/huggingface)...
+[SUB] faster-whisper aligned 191 real-time speech clauses (cached).
+[SYNC] Scene 02 (metric_delta_arrow) fallback @ 36.07s
+[SYNC] Scene 03 (breaking_ticker_card) LOCKED @ 62.30s -> '鱼凯在现场直接向行业算力注水开了火'
+[SYNC] Scene 04 (ring_gauges) fallback @ 99.82s
+[SYNC] Scene 05 (metric_delta_arrow) LOCKED @ 150.82s -> '中国欠入市产业最大的真缺口'
+[SYNC] Scene 06 (chapter_title_cinematic) fallback @ 163.56s
+[SYNC] Scene 07 (comparison_table) LOCKED @ 215.28s -> '小满EZX-MAN'
+[SYNC] Scene 08 (breaking_ticker_card) fallback @ 227.31s
+[SYNC] Scene 09 (versus_split) LOCKED @ 311.47s -> '不过就进不了欧洲海关的生死准入证'
+[SYNC] Scene 10 (squeeze_chain) LOCKED @ 345.99s -> 'OTA升级必须带数字签名'
+[SYNC] Scene 11 (ring_gauges) LOCKED @ 363.49s -> '把今天这三条大线合起来看'
+[SYNC] Scene 12 (comparison_table) LOCKED @ 386.11s -> '学RTOS分层架构'
+[SYNC] Scene 13 (metric_delta_arrow) LOCKED @ 402.71s -> '在收官前给咱们的前沿追踪账本'
+[SYNC] Scene 14 (key_takeaway_trio) LOCKED @ 430.11s -> '咱们第三周期'
+[BEAT] Scene 01 sub-cue punch LOCKED @ 23.36s -> '汽车芯片圈直接扔出一颗核弹'
+[BEAT] Scene 04 sub-cue punch LOCKED @ 120.98s -> '出口517.4万辆'
+[BEAT] Scene 05 sub-cue punch LOCKED @ 153.24s -> '竟然卡在了11.9%的国产车规芯片上'
+[BEAT] Scene 07 sub-cue punch LOCKED @ 216.58s -> '提出架构层和微控制器层的分层适配方法'
+[BEAT] Scene 08 sub-cue punch LOCKED @ 277.89s -> '哪怕是一个只靠低功耗蓝牙连手机'
+[BEAT] Scene 09 sub-cue punch LOCKED @ 337.03s -> 'JTAC SWD调试口'
+[BEAT] Scene 10 sub-cue punch LOCKED @ 352.87s -> '敏感数据在Flight里必须加密存储'
+[BEAT] Scene 12 sub-cue punch LOCKED @ 396.21s -> '把防回滚和安全启动写稳了'
+[BEAT] Scene 14 sub-cue punch LOCKED @ 439.03s -> '全球全圈层热门事件'
+[WEB ENGINE v9.2 · 4K 60fps 10-bit Turbo] total_frames=27218 (453.6s @ 60fps) | segments=16 (cache_hits=0, to_render=16) | workers=2 x264_threads=2 /data=30.4%
+[PROGRESS   6.2%] 1/16 scene_06 (RENDERED 542.8s) | elapsed=10.0m eta=149.8m /data=33.6%
+[PROGRESS  12.5%] 2/16 scene_08 (RENDERED 845.3s) | elapsed=15.0m eta=105.2m /data=33.9%
+[PROGRESS  18.8%] 3/16 scene_04 (RENDERED 600.2s) | elapsed=20.0m eta=86.6m /data=34.2%
+[PROGRESS  25.0%] 4/16 scene_03 (RENDERED 379.6s) | elapsed=21.4m eta=64.1m /data=34.3%
+[PROGRESS  31.2%] 5/16 scene_09 (RENDERED 332.1s) | elapsed=25.5m eta=56.2m /data=34.5%
+[PROGRESS  37.5%] 6/16 scene_01 (RENDERED 373.4s) | elapsed=27.6m eta=46.0m /data=34.6%
+[PROGRESS  43.8%] 7/16 scene_13 (RENDERED 292.8s) | elapsed=30.4m eta=39.1m /data=34.8%
+[PROGRESS  50.0%] 8/16 scene_02 (RENDERED 258.5s) | elapsed=31.9m eta=31.9m /data=34.9%
+[PROGRESS  56.2%] 9/16 scene_11 (RENDERED 272.6s) | elapsed=35.0m eta=27.2m /data=35.0%
+[PROGRESS  62.5%] 10/16 scene_14 (RENDERED 241.5s) | elapsed=35.9m eta=21.5m /data=35.1%
+[PROGRESS  68.8%] 11/16 scene_10 (RENDERED 206.1s) | elapsed=38.4m eta=17.4m /data=35.3%
+[PROGRESS  75.0%] 12/16 scene_12 (RENDERED 203.6s) | elapsed=39.3m eta=13.1m /data=35.3%
+[PROGRESS  81.2%] 13/16 scene_05 (RENDERED 155.6s) | elapsed=41.0m eta=9.5m /data=35.4%
+[PROGRESS  87.5%] 14/16 scene_07 (RENDERED 136.8s) | elapsed=41.6m eta=5.9m /data=35.4%
+[PROGRESS  93.8%] 15/16 intro (RENDERED 103.9s) | elapsed=42.7m eta=2.8m /data=35.5%
+[PROGRESS 100.0%] 16/16 outro (RENDERED 48.8s) | elapsed=43.5m eta=0.0m /data=35.5%
+[WEB ENGINE v9.2] Complete in 2622.8s -> /data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-20/daily_2026-12-20_cinema_HQ.mp4
 [FFMPEG-SKILL] check.py OK: {
   "status": "completed",
   "output": null,
@@ -47,10 +87,10 @@ Swap:          4.0Gi       280Ki       4.0Gi
     {
       "check": "duration",
       "status": "PASS",
-      "value": "470.
+      "value": "453.
 [FFMPEG-SKILL] look.py OK: {
   "status": "completed",
-  "output": "/data/workspace/frontier-tech-daily-youtube/data/archive/2026-12-10_daily_look.png",
+  "output": "/data/workspace/frontier-tech-daily-youtube/data/archive/2026-12-20_daily_look.png",
   "dry_run": false,
   "verified": true,
   "summary": {
@@ -58,8 +98,8 @@ Swap:          4.0Gi       280Ki       4.0Gi
     "height": 548,
     "fps": 25.0,
     "
-[QA PREVIEW] Generated 15s 1080p60 QA preview -> 2026-12-10_daily_qa_preview.mp4 (1.37 MB)
-[QA AUTO-PASS] Checkpoint 2 passed with 0 errors (auto_qa_pass) for 2026-12-10. Uploading directly to YouTube...
+[QA PREVIEW] Generated 15s 1080p60 QA preview -> 2026-12-20_daily_qa_preview.mp4 (1.51 MB)
+[QA AUTO-PASS] Checkpoint 2 passed with 0 errors (auto_qa_pass) for 2026-12-20. Uploading directly to YouTube...
 [YOUTUBE] Upload progress: 1%
 [YOUTUBE] Upload progress: 3%
 [YOUTUBE] Upload progress: 4%
@@ -70,43 +110,44 @@ Swap:          4.0Gi       280Ki       4.0Gi
 [YOUTUBE] Upload progress: 13%
 [YOUTUBE] Upload progress: 14%
 [YOUTUBE] Upload progress: 16%
-[YOUTUBE] Upload progress: 18%
+[YOUTUBE] Upload progress: 17%
 [YOUTUBE] Upload progress: 19%
 [YOUTUBE] Upload progress: 21%
-[YOUTUBE] Upload progress: 23%
+[YOUTUBE] Upload progress: 22%
 [YOUTUBE] Upload progress: 24%
 [YOUTUBE] Upload progress: 26%
-[YOUTUBE] Upload progress: 28%
+[YOUTUBE] Upload progress: 27%
 [YOUTUBE] Upload progress: 29%
-[YOUTUBE] Upload progress: 31%
-[YOUTUBE] Upload progress: 33%
+[YOUTUBE] Upload progress: 30%
+[YOUTUBE] Upload progress: 32%
 [YOUTUBE] Upload progress: 34%
-[YOUTUBE] Upload progress: 36%
-[YOUTUBE] Upload progress: 38%
+[YOUTUBE] Upload progress: 35%
+[YOUTUBE] Upload progress: 37%
 [YOUTUBE] Upload progress: 39%
-[YOUTUBE] Upload progress: 41%
+[YOUTUBE] Upload progress: 40%
+[YOUTUBE] Upload progress: 42%
 [YOUTUBE] Upload progress: 43%
-[YOUTUBE] Upload progress: 44%
-[YOUTUBE] Upload progress: 46%
+[YOUTUBE] Upload progress: 45%
 [YOUTUBE] Upload progress: 47%
-[YOUTUBE] Upload progress: 49%
-[YOUTUBE] Upload progress: 51%
+[YOUTUBE] Upload progress: 48%
+[YOUTUBE] Upload progress: 50%
 [YOUTUBE] Upload progress: 52%
-[YOUTUBE] Upload progress: 54%
+[YOUTUBE] Upload progress: 53%
+[YOUTUBE] Upload progress: 55%
 [YOUTUBE] Upload progress: 56%
-[YOUTUBE] Upload progress: 57%
-[YOUTUBE] Upload progress: 59%
+[YOUTUBE] Upload progress: 58%
+[YOUTUBE] Upload progress: 60%
 [YOUTUBE] Upload progress: 61%
-[YOUTUBE] Upload progress: 62%
-[YOUTUBE] Upload progress: 64%
+[YOUTUBE] Upload progress: 63%
+[YOUTUBE] Upload progress: 65%
 [YOUTUBE] Upload progress: 66%
-[YOUTUBE] Upload progress: 67%
+[YOUTUBE] Upload progress: 68%
 [YOUTUBE] Upload progress: 69%
 [YOUTUBE] Upload progress: 71%
-[YOUTUBE] Upload progress: 72%
+[YOUTUBE] Upload progress: 73%
 [YOUTUBE] Upload progress: 74%
 [YOUTUBE] Upload progress: 76%
-[YOUTUBE] Upload progress: 77%
+[YOUTUBE] Upload progress: 78%
 [YOUTUBE] Upload progress: 79%
 [YOUTUBE] Upload progress: 81%
 [YOUTUBE] Upload progress: 82%
@@ -114,23 +155,26 @@ Swap:          4.0Gi       280Ki       4.0Gi
 [YOUTUBE] Upload progress: 86%
 [YOUTUBE] Upload progress: 87%
 [YOUTUBE] Upload progress: 89%
-[YOUTUBE] Upload progress: 90%
+[YOUTUBE] Upload progress: 91%
 [YOUTUBE] Upload progress: 92%
 [YOUTUBE] Upload progress: 94%
-[YOUTUBE] Upload progress: 95%
+[YOUTUBE] Upload progress: 96%
 [YOUTUBE] Upload progress: 97%
 [YOUTUBE] Upload progress: 99%
-[YOUTUBE] Uploaded successfully: https://youtu.be/_SGzhw1UbBw (privacy=private)
-[YOUTUBE] Custom thumbnail skipped (verify channel phone if 403): <HttpError 403 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=_SGzhw1UbBw&alt=json&uploadType=media returned "The authenticated user doesn't have permissions to upload and set custom video thumbnails.". Details: "[{'message': "The authenticated user doesn't have permissions to upload and set custom video thumbnails.", 'domain': 'youtube.thumbnail', 'reason': 'forbidden', 'location': 'Authorization', 'locationType': 'header'}]">
+[YOUTUBE] Uploaded successfully: https://youtu.be/4-q51pXeGO4 (privacy=private)
+[YOUTUBE] Custom thumbnail skipped (verify channel phone if 403): <HttpError 403 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=4-q51pXeGO4&alt=json&uploadType=media returned "The authenticated user doesn't have permissions to upload and set custom video thumbnails.". Details: "[{'message': "The authenticated user doesn't have permissions to upload and set custom video thumbnails.", 'domain': 'youtube.thumbnail', 'reason': 'forbidden', 'location': 'Authorization', 'locationType': 'header'}]">
 [YOUTUBE PLAYLIST] Auto-playlist skipped (re-authorize token with 'youtube' scope to enable): <HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50&alt=json returned "Request had insufficient authentication scopes.". Details: "[{'message': 'Insufficient Permission', 'domain': 'global', 'reason': 'insufficientPermissions'}]">
 [CLEANUP] Removed 1 build_tmp folder(s) older than 0 days.
-[PACK DONE] auto_qa_pass & uploaded cinema HQ daily video (2026-12-10) to YouTube: https://youtu.be/_SGzhw1UbBw
-[main 71112e1] chore: v9.1 turbo cinema pack & intel
- 3 files changed, 35 insertions(+), 1 deletion(-)
- delete mode 100644 data/archive/2026-12-07_daily_qa_preview.mp4
- create mode 100644 data/archive/2026-12-10_daily_packed.json
+[PACK DONE] auto_qa_pass & uploaded cinema HQ daily video (2026-12-20) to YouTube: https://youtu.be/4-q51pXeGO4
+[main 1faa8d0] chore: v9.1 turbo cinema pack & intel
+ 6 files changed, 35 insertions(+), 1 deletion(-)
+ create mode 100644 data/archive/2026-12-20_daily_look.png
+ create mode 100644 data/archive/2026-12-20_daily_packed.json
+ create mode 100644 data/archive/2026-12-20_daily_qa_preview.mp4
+ create mode 100644 data/archive/2026-12-20_daily_thumb_A.jpg
+ create mode 100644 data/archive/2026-12-20_daily_thumb_B.jpg
 From https://github.com/lp5203861-blip/frontier-tech-daily-youtube
  * branch            main       -> FETCH_HEAD
 Current branch main is up to date.
 To https://github.com/lp5203861-blip/frontier-tech-daily-youtube.git
-   da73803..71112e1  main -> main
+   3fb1506..1faa8d0  main -> main

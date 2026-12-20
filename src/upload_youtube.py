@@ -121,13 +121,29 @@ def build_youtube_description(plan: dict, chapters: list[tuple[str, str]], theme
 
     lines += ["", "【本期议题、深度见解与信源直链】"]
     for i, t in enumerate(plan.get("topics", []), 1):
-        lines.append(f"{i}. {t.get('headline')} ({t.get('source_name')})")
+        if isinstance(t, str):
+            lines.append(f"{i}. {t}")
+            lines.append("")
+            continue
+        if not isinstance(t, dict):
+            continue
+        headline = t.get("headline") or t.get("title") or ""
+        src_name = t.get("source_name") or ""
+        lines.append(f"{i}. {headline} ({src_name})" if src_name else f"{i}. {headline}")
         if t.get("source_url"):
             lines.append(f"   原文：{t['source_url']}")
         if t.get("insights"):
-            lines.append(f"   见解：{t['insights'][0].get('title')} - {t['insights'][0].get('body')}")
+            ins = t["insights"][0]
+            if isinstance(ins, dict):
+                lines.append(f"   见解：{ins.get('title', '')} - {ins.get('body', '')}")
+            else:
+                lines.append(f"   见解：{ins}")
         if t.get("advice"):
-            lines.append(f"   建议：{t['advice'][0].get('title')} - {t['advice'][0].get('body')}")
+            adv = t["advice"][0]
+            if isinstance(adv, dict):
+                lines.append(f"   建议：{adv.get('title', '')} - {adv.get('body', '')}")
+            else:
+                lines.append(f"   建议：{adv}")
         lines.append("")
 
     return _sanitize_yt_text("\n".join(lines))[:4900]

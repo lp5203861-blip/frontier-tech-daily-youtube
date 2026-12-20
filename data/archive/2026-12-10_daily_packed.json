@@ -1,0 +1,34 @@
+{
+  "engine": "v9.1_4k60_10bit_turbo",
+  "track": "daily",
+  "date": "2026-12-10",
+  "parts_merged": 1,
+  "real_photos_used": 2,
+  "title": "全球500万台工业机器人破纪录：英飞凌RISC-V与国产工控突围",
+  "youtube_url": "https://youtu.be/_SGzhw1UbBw",
+  "duration_minutes": 7.8,
+  "publish_mode": "auto_qa_pass",
+  "auto_qa_ok": true,
+  "auto_qa_errors": [],
+  "ffmpeg_skill_check_ok": true,
+  "ffmpeg_skill_check_summary": "{\n  \"status\": \"completed\",\n  \"output\": null,\n  \"dry_run\": false,\n  \"verified\": false,\n  \"commands\": 1,\n  \"lossless\": false,\n  \"platform\": \"youtube\",\n  \"checks\": [\n    {\n      \"check\": \"duration\",\n      \"status\": \"PASS\",\n      \"value\": \"470.23s\",\n      \"expected\": \"<= 43200s\",\n      \"fix\": \"choose wh",
+  "ebur128": {
+    "integrated_lufs": -14.1,
+    "true_peak_dbtp": -1.4
+  },
+  "sync_audit": {
+    "subtitle_clauses": 197,
+    "scene_count": 8,
+    "locked_scenes": 7,
+    "fallback_scenes": 1,
+    "beats_locked": 3,
+    "subtitle_overlaps": 0,
+    "zero_overlap_ok": true,
+    "max_scene_cue_drift_ms": 1206.0,
+    "avg_scene_cue_drift_ms": 150.8
+  },
+  "look_sheet": "2026-12-10_daily_look.png",
+  "qa_preview_mp4": "2026-12-10_daily_qa_preview.mp4",
+  "dual_qa_approved": true,
+  "completed_at_utc": "2026-12-20T02:26:26.060190+00:00"
+}

@@ -51,7 +51,7 @@ jobs:
       - name: Install FFmpeg, Noto CJK fonts, WeasyPrint libs & verify Chrome
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf2.0-0 libcairo2 libffi-dev shared-mime-info
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf-2.0-0 libcairo2 libffi-dev shared-mime-info
           if ! command -v google-chrome >/dev/null 2>&1 && ! command -v chromium >/dev/null 2>&1 && ! command -v chromium-browser >/dev/null 2>&1; then
             sudo apt-get install -y -qq chromium-browser || sudo apt-get install -y -qq chromium
           fi

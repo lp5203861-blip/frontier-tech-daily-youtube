@@ -278,6 +278,46 @@ def _cleanup_old_build_cache(build_tmp_root: Path, keep_days: int = 3):
         print(f"[CLEANUP] Removed {removed} build_tmp folder(s) older than {keep_days} days.")
 
 
+def _run_youtube_compliance_check(out_mp4: Path) -> tuple[bool, str]:
+    """优先调用 ffmpeg-skill/check.py；在 GitHub Actions 等无本地 skill 环境自动降级为内置 ffprobe YouTube 合规校验。"""
+    if (FFMPEG_SKILL_DIR / "check.py").exists():
+        return _run_ffmpeg_skill("check.py", [str(out_mp4), "--platform", "youtube", "--json-brief"])
+    try:
+        res = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_format", "-show_streams", "-of", "json", str(out_mp4)],
+            capture_output=True, text=True, timeout=60, check=True,
+        )
+        info = json.loads(res.stdout)
+        streams = info.get("streams") or []
+        v_streams = [s for s in streams if s.get("codec_type") == "video"]
+        a_streams = [s for s in streams if s.get("codec_type") == "audio"]
+        dur = float((info.get("format") or {}).get("duration") or 0.0)
+        checks = []
+        ok = True
+        if not v_streams:
+            checks.append({"check": "video_stream", "status": "FAIL", "value": "missing"})
+            ok = False
+        else:
+            w = int(v_streams[0].get("width") or 0)
+            h = int(v_streams[0].get("height") or 0)
+            st = "PASS" if (w >= 1920 and h >= 1080) else "FAIL"
+            if st == "FAIL": ok = False
+            checks.append({"check": "resolution", "status": st, "value": f"{w}x{h}", "expected": ">=1920x1080"})
+        if not a_streams:
+            checks.append({"check": "audio_stream", "status": "FAIL", "value": "missing"})
+            ok = False
+        else:
+            checks.append({"check": "audio_stream", "status": "PASS", "value": a_streams[0].get("codec_name")})
+        dur_st = "PASS" if (30.0 < dur <= 43200.0) else "FAIL"
+        if dur_st == "FAIL": ok = False
+        checks.append({"check": "duration", "status": dur_st, "value": f"{dur:.2f}s", "expected": "30s..43200s"})
+        summary = json.dumps({"status": "completed", "platform": "youtube", "mode": "builtin_ffprobe", "checks": checks}, ensure_ascii=False)
+        print(f"[QA BUILTIN-FFPROBE] ok={ok} checks={len(checks)} dur={dur:.1f}s")
+        return ok, summary
+    except Exception as e:
+        return False, json.dumps({"status": "error", "error": str(e)})
+
+
 def _evaluate_auto_qa(
     out_mp4: Path,
     check_ok: bool,
@@ -445,7 +485,7 @@ def _pack_single_date(
     data_dir = root / "data" / "archive"
     data_dir.mkdir(parents=True, exist_ok=True)
     _prune_old_archive_previews(data_dir, keep_latest=3, keep_days=7)
-    check_ok, check_summary = _run_ffmpeg_skill("check.py", [str(out_mp4), "--platform", "youtube", "--json-brief"])
+    check_ok, check_summary = _run_youtube_compliance_check(out_mp4)
     look_png = data_dir / f"{date_tag}_{track}_look.png"
     _run_ffmpeg_skill("look.py", [str(out_mp4), "--tiles", "4x3", "-o", str(look_png), "--overwrite", "--json-brief"])
     preview_mp4 = data_dir / f"{date_tag}_{track}_qa_preview.mp4"

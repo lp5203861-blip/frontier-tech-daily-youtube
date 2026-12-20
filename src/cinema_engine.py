@@ -674,7 +674,10 @@ class _MiniCDP:
 
 
 def _launch_worker_chromium(chrome_bin: str, port: int, nice_pfx: list[str]) -> tuple[subprocess.Popen, _MiniCDP]:
-    """L2 + L5: 启动确定性离线瘦身 Chromium（单渲染进程、无后台网络/扩展/同步干扰）。"""
+    """L2 + L5: 启动确定性离线瘦身 Chromium（独立 user-data-dir 兼容 Chrome 136+，单渲染进程、无后台网络干扰）。"""
+    import tempfile
+    user_data_dir = tempfile.mkdtemp(prefix=f"chrome_cdp_{port}_")
+    stderr_log = Path(user_data_dir) / "stderr.log"
     cmd = nice_pfx + [
         chrome_bin,
         "--headless=new",
@@ -691,13 +694,16 @@ def _launch_worker_chromium(chrome_bin: str, port: int, nice_pfx: list[str]) -> 
         "--no-first-run",
         "--renderer-process-limit=1",
         "--hide-scrollbars",
+        f"--user-data-dir={user_data_dir}",
+        "--remote-debugging-address=127.0.0.1",
         f"--window-size={W},{H}",
         f"--remote-debugging-port={port}",
         "about:blank",
     ]
-    chrome = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    stderr_fh = open(stderr_log, "wb")
+    chrome = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=stderr_fh)
     ws_url = None
-    for _ in range(50):
+    for _ in range(75):
         try:
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/json", timeout=2) as r:
                 tabs = json.loads(r.read().decode())
@@ -711,7 +717,13 @@ def _launch_worker_chromium(chrome_bin: str, port: int, nice_pfx: list[str]) -> 
             time.sleep(0.2)
     if not ws_url:
         chrome.kill()
-        raise RuntimeError(f"Failed to connect to Chromium CDP on port {port}")
+        stderr_fh.close()
+        err_tail = ""
+        try:
+            err_tail = stderr_log.read_text(encoding="utf-8", errors="ignore")[-500:].strip()
+        except Exception:
+            pass
+        raise RuntimeError(f"Failed to connect to Chromium CDP on port {port}: {err_tail}")
     return chrome, _MiniCDP(ws_url)
 
 

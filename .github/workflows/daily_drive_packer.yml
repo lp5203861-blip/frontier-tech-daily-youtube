@@ -197,7 +197,7 @@ jobs:
                   "bash scripts/lp_sys_tune.sh resume-toolbox 2>/dev/null || true\n"
                   "cp /tmp/pack_job.log \"data/checkpoints/${TS}_wip.log\" 2>/dev/null || true\n"
                   "cp /data/cache/progress.json \"data/checkpoints/latest_progress.json\" 2>/dev/null || true\n"
-                  f"echo '{{\"reason\": \"{reason}\", \"saved_at_utc\": \"'\"$TS\"'\", \"wip_preserved_on_data\": true}}' > \"data/checkpoints/${{TS}}_checkpoint.json\"\n"
+                  'echo \'{"reason": "' + reason + '", "saved_at_utc": "\'"$TS"\'", "wip_preserved_on_data": true}\' > "data/checkpoints/${TS}_checkpoint.json"\n'
                   "sync\n"
                   "git add data/\n"
                   "(git diff --staged --quiet || git commit -m 'chore: graceful WIP checkpoint before suspend')\n"

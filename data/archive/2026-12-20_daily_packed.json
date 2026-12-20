@@ -1,0 +1,34 @@
+{
+  "engine": "v9.1_4k60_10bit_turbo",
+  "track": "daily",
+  "date": "2026-12-20",
+  "parts_merged": 1,
+  "real_photos_used": 2,
+  "title": "地平线征程7P把延时砍到400微秒、欧盟CRA倒计时1年：车规芯片与固件安全生死线",
+  "youtube_url": "https://youtu.be/4-q51pXeGO4",
+  "duration_minutes": 7.6,
+  "publish_mode": "auto_qa_pass",
+  "auto_qa_ok": true,
+  "auto_qa_errors": [],
+  "ffmpeg_skill_check_ok": true,
+  "ffmpeg_skill_check_summary": "{\n  \"status\": \"completed\",\n  \"output\": null,\n  \"dry_run\": false,\n  \"verified\": false,\n  \"commands\": 1,\n  \"lossless\": false,\n  \"platform\": \"youtube\",\n  \"checks\": [\n    {\n      \"check\": \"duration\",\n      \"status\": \"PASS\",\n      \"value\": \"453.62s\",\n      \"expected\": \"<= 43200s\",\n      \"fix\": \"choose wh",
+  "ebur128": {
+    "integrated_lufs": -14.2,
+    "true_peak_dbtp": -1.6
+  },
+  "sync_audit": {
+    "subtitle_clauses": 191,
+    "scene_count": 14,
+    "locked_scenes": 10,
+    "fallback_scenes": 4,
+    "beats_locked": 9,
+    "subtitle_overlaps": 0,
+    "zero_overlap_ok": true,
+    "max_scene_cue_drift_ms": 801.0,
+    "avg_scene_cue_drift_ms": 96.0
+  },
+  "look_sheet": "2026-12-20_daily_look.png",
+  "qa_preview_mp4": "2026-12-20_daily_qa_preview.mp4",
+  "dual_qa_approved": true,
+  "completed_at_utc": "2026-12-20T03:15:22.404328+00:00"
+}

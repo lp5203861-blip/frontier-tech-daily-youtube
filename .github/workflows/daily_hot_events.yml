@@ -1,8 +1,8 @@
 name: 05 全圈层热门事件每日快报 (YouTube 4K HQ)
 
 on:
-  schedule:
-    - cron: '0 7 * * *'
+  # schedule:  # 已停用旧定时（统一由 daily_drive_packer.yml 托管）
+  #   - cron: '0 7 * * *'
   workflow_dispatch:
     inputs:
       target_minutes:

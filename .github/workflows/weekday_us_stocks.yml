@@ -1,8 +1,8 @@
 name: 02 美股指数与英伟达每日观察 (YouTube 4K HQ)
 
 on:
-  schedule:
-    - cron: '30 21 * * 1-5'
+  # schedule:  # 已停用旧定时（统一由 daily_drive_packer.yml 托管）
+  #   - cron: '30 21 * * 1-5'
   workflow_dispatch:
     inputs:
       target_minutes:

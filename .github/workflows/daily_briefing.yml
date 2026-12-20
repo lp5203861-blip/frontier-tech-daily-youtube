@@ -1,8 +1,8 @@
 name: 01 前沿科技与 GitHub 主日报 (YouTube 4K HQ)
 
 on:
-  schedule:
-    - cron: '30 20 * * *'
+  # schedule:  # 已停用旧定时（统一由 daily_drive_packer.yml 托管）
+  #   - cron: '30 20 * * *'
   workflow_dispatch:
     inputs:
       target_minutes:

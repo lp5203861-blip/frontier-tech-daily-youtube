@@ -1,8 +1,8 @@
 name: 04 每周深度反省与 Top 10 周记 (YouTube 4K HQ)
 
 on:
-  schedule:
-    - cron: '0 10 * * 5'
+  # schedule:  # 已停用旧定时（统一由 daily_drive_packer.yml 托管）
+  #   - cron: '0 10 * * 5'
   workflow_dispatch:
     inputs:
       target_minutes:

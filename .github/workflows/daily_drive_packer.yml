@@ -1,7 +1,9 @@
 name: 07 云电脑自动唤醒打包 (v9.1 Turbo · 4K60 10-bit · 容器避让 · 增量返工 · 进度心跳)
 
 on:
-  # 零空醒单轨制：全部关闭固定 cron，统一由大管家签发 READY_TO_PACK.json 后按需触发 workflow_dispatch
+  # 每日 08:00 CST (00:00 UTC) 自动扫描 Drive daily-video-inbox 中已有 READY_TO_PACK.json 且未发布的日期目录
+  schedule:
+    - cron: '0 0 * * *'
   workflow_dispatch:
     inputs:
       pack_track:
@@ -32,7 +34,7 @@ on:
           - '11'
           - '313'
       pack_date:
-        description: '可选指定 Drive 日期子目录（如 2026-12-06），留空默认当天 CST'
+        description: '可选指定 Drive 日期子目录（如 2026-12-06），留空自动扫描所有已就绪未发布日期目录'
         required: false
         default: ''
         type: string

@@ -278,28 +278,106 @@ def _cleanup_old_build_cache(build_tmp_root: Path, keep_days: int = 3):
         print(f"[CLEANUP] Removed {removed} build_tmp folder(s) older than {keep_days} days.")
 
 
-def main():
-    root = Path(__file__).resolve().parent.parent
-    track = os.environ.get("PACK_TRACK", "daily").strip()
-    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d")
-    date_tag = (os.environ.get("PACK_DATE") or "").strip() or today
+def _evaluate_auto_qa(
+    out_mp4: Path,
+    check_ok: bool,
+    check_summary: str,
+    ebur_stats: dict,
+    sync_audit: dict,
+) -> tuple[bool, list[str]]:
+    """Checkpoint 2 自动机检：0 错误返回 (True, [])；存在任何异常则拦截并返回错误列表。"""
+    errors: list[str] = []
+    if not out_mp4.exists() or out_mp4.stat().st_size <= 1_000_000:
+        errors.append("output_mp4_missing_or_too_small")
+    else:
+        dur_s = probe_dur(out_mp4)
+        if dur_s <= 30.0:
+            errors.append(f"output_duration_too_short:{dur_s:.1f}s")
 
+    if not check_ok:
+        errors.append("ffmpeg_skill_check_failed")
+
+    if check_summary:
+        try:
+            parsed = json.loads(check_summary)
+            for item in parsed.get("checks") or []:
+                st = str(item.get("status") or "").upper()
+                if st in ("FAIL", "ERROR"):
+                    errors.append(f"check_{item.get('check', 'unknown')}:{st}")
+        except Exception:
+            pass
+
+    if sync_audit and sync_audit.get("zero_overlap_ok") is False:
+        errors.append(f"subtitle_overlaps:{sync_audit.get('subtitle_overlaps')}")
+
+    lufs = (ebur_stats or {}).get("integrated_lufs")
+    peak = (ebur_stats or {}).get("true_peak_dbtp")
+    if isinstance(lufs, (int, float)) and (lufs < -24.0 or lufs > -10.0):
+        errors.append(f"loudness_out_of_range:{lufs}LUFS")
+    if isinstance(peak, (int, float)) and peak > 0.0:
+        errors.append(f"true_peak_clipping:{peak}dBTP")
+
+    return (len(errors) == 0), errors
+
+
+def _is_already_published(data_dir: Path, date_tag: str, track: str) -> bool:
+    packed_path = data_dir / f"{date_tag}_{track}_packed.json"
+    if not packed_path.exists():
+        return False
+    try:
+        rec = json.loads(packed_path.read_text(encoding="utf-8"))
+        return bool(rec.get("youtube_url"))
+    except Exception:
+        return True
+
+
+def _list_pending_ready_dates(drive, root_folder: str, data_dir: Path, track: str) -> list[str]:
+    """扫描 Drive daily-video-inbox 下已有 READY_TO_PACK.json 且尚未发布的日期目录。"""
+    force_pack = os.environ.get("FORCE_PACK", "").lower() == "true"
+    subfolders = drive.files().list(
+        q=f"'{root_folder}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false",
+        fields="files(id, name)",
+        orderBy="name",
+        pageSize=100,
+    ).execute().get("files", [])
+
+    pattern = re.compile(r"^(\d{4}-\d{2}-\d{2})$") if track == "daily" else re.compile(
+        rf"^{re.escape(track)}-(\d{{4}}-\d{{2}}-\d{{2}})$"
+    )
+    pending: list[str] = []
+    for folder in subfolders:
+        m = pattern.match(folder["name"])
+        if not m:
+            continue
+        date_tag = m.group(1)
+        if _is_already_published(data_dir, date_tag, track):
+            continue
+        if not force_pack:
+            ready_res = drive.files().list(
+                q=f"'{folder['id']}' in parents and name='READY_TO_PACK.json' and trashed=false",
+                fields="files(id)",
+                pageSize=1,
+            ).execute()
+            if not ready_res.get("files"):
+                continue
+        pending.append(date_tag)
+    return sorted(set(pending))
+
+
+def _pack_single_date(
+    drive,
+    root: Path,
+    root_folder: str,
+    asset_sync_info: dict,
+    cache_root: Path,
+    track: str,
+    date_tag: str,
+) -> bool:
+    """执行单个日期目录的渲染、Checkpoint 2 机检与自动发布。返回 True 表示完成或安全跳过，False 表示被异常拦截。"""
     work_dir = root / "build_tmp" / f"pack_{track}_{date_tag}"
     inbox_dir = work_dir / "inbox"
     inbox_dir.mkdir(parents=True, exist_ok=True)
     out_mp4 = work_dir / f"{track}_{date_tag}_cinema_HQ.mp4"
-
-    # W6: 启动前先巡检 /data 75% 红线
-    cache_root = Path("/data/cache") if Path("/data").exists() else (work_dir / "_local_cache")
-    enforce_disk_guard(cache_root, max_pct=75.0, keep_days=3)
-
-    drive = _get_drive_service()
-    asset_sync_info = _sync_local_assets(drive, root)
-
-    root_folder = _find_folder(drive, "daily-video-inbox")
-    if not root_folder:
-        print("[INFO] Google Drive folder 'daily-video-inbox' not found yet. Exiting cleanly.")
-        return
 
     sub_name = f"{date_tag}" if track == "daily" else f"{track}-{date_tag}"
     target_folder = _find_folder(drive, sub_name, parent_id=root_folder) or root_folder
@@ -314,12 +392,12 @@ def main():
     has_greenlight = any(f["name"] == "READY_TO_PACK.json" for f in files)
     if not has_greenlight and os.environ.get("FORCE_PACK", "").lower() != "true":
         print(f"[GATE] Waiting for Master Orchestrator green-light (READY_TO_PACK.json not found in {sub_name}). Exiting cleanly.")
-        return
+        return True
 
     plan_files = [f for f in files if f["name"].endswith("_plan.json")]
     if not plan_files:
         print(f"[INFO] No queued *_plan.json found for {track} ({date_tag}). Nothing to pack.")
-        return
+        return True
 
     downloaded_plans = []
     real_photos = []
@@ -363,7 +441,7 @@ def main():
     else:
         chapters = render_cinema_video(merged_plan, voice_wav, real_photos, bgm_mp3, out_mp4, work_dir, track=track, shot_videos=shot_videos)
 
-    # 卡口 2：终审自检官全套采样 — 12/12 合规 + 4x3 12格图 + W3 15秒动效切片 + EBU R128 + 声画同步偏差表
+    # 卡口 2：终审自检官全套机检采样 — 12/12 合规 + 4x3 12格图 + W3 15秒动效切片 + EBU R128 + 声画同步偏差表
     data_dir = root / "data" / "archive"
     data_dir.mkdir(parents=True, exist_ok=True)
     _prune_old_archive_previews(data_dir, keep_latest=3, keep_days=7)
@@ -391,12 +469,16 @@ def main():
             pass
     thumb_jpg = thumb_b if thumb_variant == "B" else thumb_a
 
-    # 卡口 3：终审自检官 + 大管家双签发布门禁（APPROVED_TO_PUBLISH.json），未签发绝不上传！
-    has_publish_signoff = any(f["name"] == "APPROVED_TO_PUBLISH.json" for f in files) or os.environ.get("FORCE_PUBLISH", "").lower() == "true"
-    if not has_publish_signoff:
+    # 卡口 2 自动发布放行：机检 0 错误直接自动上传 YouTube，不再卡手动 APPROVED_TO_PUBLISH.json；若机检异常仍拦截！
+    auto_qa_ok, qa_errors = _evaluate_auto_qa(out_mp4, check_ok, check_summary, ebur_stats, sync_audit)
+    has_manual_signoff = (signoff_file is not None) or os.environ.get("FORCE_PUBLISH", "").lower() == "true"
+    require_manual = os.environ.get("REQUIRE_MANUAL_APPROVAL", "").lower() == "true"
+    can_publish = has_manual_signoff or (auto_qa_ok and not require_manual)
+
+    if not can_publish:
         staging_record = {
             "engine": "v9.1_4k60_10bit_turbo",
-            "status": "AWAITING_INSPECTOR_AND_BUTLER_APPROVAL",
+            "status": "QA_GATE_BLOCKED_ANOMALY" if not auto_qa_ok else "AWAITING_INSPECTOR_AND_BUTLER_APPROVAL",
             "track": track,
             "date": date_tag,
             "parts_merged": len(downloaded_plans),
@@ -404,6 +486,8 @@ def main():
             "title": merged_plan.get("episode_title"),
             "staged_mp4": str(out_mp4),
             "duration_minutes": round(probe_dur(out_mp4) / 60, 1),
+            "auto_qa_ok": auto_qa_ok,
+            "auto_qa_errors": qa_errors,
             "ffmpeg_skill_check_ok": check_ok,
             "ffmpeg_skill_check_summary": check_summary[:500],
             "ebur128": ebur_stats,
@@ -414,11 +498,14 @@ def main():
             "thumb_A_editorial": thumb_a.name if thumb_a.exists() else None,
             "thumb_B_data_shock": thumb_b.name if thumb_b.exists() else None,
             "staged_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            "next_action": "Final Output QA Inspector & Master Orchestrator inspect 4x3 look_sheet + 15s qa_preview_mp4 + sync_audit + ebur128; sign APPROVED_TO_PUBLISH.json in Drive and re-run with reuse_existing=true to publish.",
+            "next_action": "Automated QA detected anomaly; inspect auto_qa_errors, 4x3 look_sheet, and 15s qa_preview_mp4, fix or sign APPROVED_TO_PUBLISH.json in Drive and re-run with reuse_existing=true.",
         }
         atomic_write_json(data_dir / f"{date_tag}_{track}_qa_staging.json", staging_record)
-        print("[QA GATE HOLD] Staged MP4 + 4x3 look sheet + 15s 1080p60 QA preview + sync/ebur128 audits. Upload blocked until APPROVED_TO_PUBLISH.json is signed.")
-        return
+        print(f"[QA GATE HOLD] Upload blocked for {sub_name}: auto_qa_ok={auto_qa_ok}, errors={qa_errors}")
+        return False
+
+    publish_mode = "manual_signoff" if has_manual_signoff else "auto_qa_pass"
+    print(f"[QA AUTO-PASS] Checkpoint 2 passed with 0 errors ({publish_mode}) for {sub_name}. Uploading directly to YouTube...")
 
     dur_min = round(probe_dur(out_mp4) / 60, 1)
     youtube_url = upload_to_youtube(out_mp4, merged_plan, chapters, thumb_path=thumb_jpg)
@@ -427,7 +514,7 @@ def main():
     shutil.rmtree(cache_root / "scenes", ignore_errors=True)
     (cache_root / "scenes").mkdir(parents=True, exist_ok=True)
     enforce_disk_guard(cache_root, max_pct=70.0, keep_days=1)
-    print(f"[PACK DONE] Dual-approved & uploaded cinema HQ {track} video to YouTube: {youtube_url}")
+    print(f"[PACK DONE] {publish_mode} & uploaded cinema HQ {track} video ({date_tag}) to YouTube: {youtube_url}")
 
     record = {
         "engine": "v9.1_4k60_10bit_turbo",
@@ -438,6 +525,9 @@ def main():
         "title": merged_plan.get("episode_title"),
         "youtube_url": youtube_url,
         "duration_minutes": dur_min,
+        "publish_mode": publish_mode,
+        "auto_qa_ok": auto_qa_ok,
+        "auto_qa_errors": qa_errors,
         "ffmpeg_skill_check_ok": check_ok,
         "ffmpeg_skill_check_summary": check_summary[:300],
         "ebur128": ebur_stats,
@@ -448,6 +538,41 @@ def main():
         "completed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }
     atomic_write_json(data_dir / f"{date_tag}_{track}_packed.json", record)
+    return True
+
+
+def main():
+    root = Path(__file__).resolve().parent.parent
+    track = os.environ.get("PACK_TRACK", "daily").strip()
+    explicit_date = (os.environ.get("PACK_DATE") or "").strip()
+
+    # W6: 启动前先巡检 /data 75% 红线
+    cache_root = Path("/data/cache") if Path("/data").exists() else (root / "build_tmp" / "_local_cache")
+    enforce_disk_guard(cache_root, max_pct=75.0, keep_days=3)
+
+    drive = _get_drive_service()
+    asset_sync_info = _sync_local_assets(drive, root)
+
+    root_folder = _find_folder(drive, "daily-video-inbox")
+    if not root_folder:
+        print("[INFO] Google Drive folder 'daily-video-inbox' not found yet. Exiting cleanly.")
+        return
+
+    data_dir = root / "data" / "archive"
+    data_dir.mkdir(parents=True, exist_ok=True)
+
+    if explicit_date:
+        target_dates = [explicit_date]
+    else:
+        target_dates = _list_pending_ready_dates(drive, root_folder, data_dir, track)
+        if not target_dates:
+            print(f"[AUTO-SCAN] No unpublished folders with READY_TO_PACK.json found in daily-video-inbox (track={track}). Exiting cleanly.")
+            return
+        print(f"[AUTO-SCAN] Found {len(target_dates)} ready unpublished date(s) for track={track}: {', '.join(target_dates)}")
+
+    for date_tag in target_dates:
+        print(f"\n========== PACKING {track} / {date_tag} ==========")
+        _pack_single_date(drive, root, root_folder, asset_sync_info, cache_root, track, date_tag)
 
 
 if __name__ == "__main__":

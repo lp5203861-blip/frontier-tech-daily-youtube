@@ -1,8 +1,8 @@
 name: 03 国家趋势与行业风向周记 (YouTube 4K HQ)
 
 on:
-  schedule:
-    - cron: '0 20 * * 0'
+  # schedule:  # 已停用旧定时（统一由 daily_drive_packer.yml 托管）
+  #   - cron: '0 20 * * 0'
   workflow_dispatch:
     inputs:
       target_minutes:

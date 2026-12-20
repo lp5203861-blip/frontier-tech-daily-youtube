@@ -4,31 +4,37 @@ Already up to date.
 [LP-TUNE] Checking /dev/shm & memory baseline...
 Filesystem      Size  Used Avail Use% Mounted on
 tmpfs           3.9G     0  3.9G   0% /dev/shm
-/dev/vdb         20G  7.0G   13G  36% /data
+/dev/vdb         20G  7.2G   13G  37% /data
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       465Mi       7.3Gi       2.8Mi       301Mi       7.3Gi
-Swap:          4.0Gi       144Ki       4.0Gi
-[LP-DISK] /data usage=36% (limit=75%)
+Mem:           7.8Gi       454Mi       7.2Gi       3.7Mi       403Mi       7.3Gi
+Swap:          4.0Gi       280Ki       4.0Gi
+[LP-DISK] /data usage=37% (limit=75%)
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/vdb         20G  7.0G   13G  36% /data
+/dev/vdb         20G  6.8G   13G  35% /data
 [LP-GUARD] Pausing non-essential toolbox containers to free RAM/CPU for 4K60 10-bit render...
                total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       471Mi       7.2Gi       2.8Mi       313Mi       7.3Gi
-Swap:          4.0Gi       144Ki       4.0Gi
-[INTEL] Saved daily snapshot -> /data/workspace/frontier-tech-daily-youtube/data/intel/2026-12-09_intel.json (6 tickers, 10 repos)
-[ASSETS] Local mirror ready at /data/assets (new_bgm=0, new_sfx=0)
-[PACK] Downloaded 1 plan(s) and 2 real photo(s) for 2026-12-09.
-[TTS] Merging 5 native natural-voice audio segments.
+Mem:           7.8Gi       473Mi       7.1Gi       3.7Mi       412Mi       7.3Gi
+Swap:          4.0Gi       280Ki       4.0Gi
+
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: /data/workspace/frontier-tech-daily-youtube/.venv/bin/python3 -m pip install --upgrade pip
+[INTEL] Saved daily snapshot -> /data/workspace/frontier-tech-daily-youtube/data/intel/2026-12-20_intel.json (6 tickers, 10 repos)
+[ASSETS] Local mirror ready at /data/assets (new_bgm=12, new_sfx=0)
+
+========== PACKING daily / 2026-12-10 ==========
+[PACK] Downloaded 1 plan(s) and 2 real photo(s) for 2026-12-10.
+[TTS] Merging 3 native natural-voice audio segments.
 [FFMPEG-SKILL] silence.py OK: {
   "status": "completed",
-  "output": "/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-09/voice_tight_48k.wav",
+  "output": "/data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-10/voice_tight_48k.wav",
   "dry_run": false,
   "verified": true,
   "summary": {
-    "duration_s": 364.147,
+    "duration_s": 462.832,
     "acodec": "pcm_s
 [BGM] Selected theme-matched BGM: 2026-12-06_02_Measured_Motion_IndustrialPrecision.mp3
-[REUSE] Reusing already-rendered MP4 for QA/publish: /data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-09/daily_2026-12-09_cinema_HQ.mp4
+[REUSE] Reusing already-rendered MP4 for QA/publish: /data/workspace/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-10/daily_2026-12-10_cinema_HQ.mp4
+[ARCHIVE PRUNE] Removed stale QA preview: 2026-12-06_daily_qa_preview.mp4
 [FFMPEG-SKILL] check.py OK: {
   "status": "completed",
   "output": null,
@@ -41,10 +47,10 @@ Swap:          4.0Gi       144Ki       4.0Gi
     {
       "check": "duration",
       "status": "PASS",
-      "value": "371.
+      "value": "470.
 [FFMPEG-SKILL] look.py OK: {
   "status": "completed",
-  "output": "/data/workspace/frontier-tech-daily-youtube/data/archive/2026-12-09_daily_look.png",
+  "output": "/data/workspace/frontier-tech-daily-youtube/data/archive/2026-12-10_daily_look.png",
   "dry_run": false,
   "verified": true,
   "summary": {
@@ -52,70 +58,20 @@ Swap:          4.0Gi       144Ki       4.0Gi
     "height": 548,
     "fps": 25.0,
     "
-[QA PREVIEW] Generated 15s 1080p60 QA preview -> 2026-12-09_daily_qa_preview.mp4 (1.43 MB)
-[YOUTUBE] Upload progress: 1%
-[YOUTUBE] Upload progress: 3%
-[YOUTUBE] Upload progress: 5%
-[YOUTUBE] Upload progress: 7%
-[YOUTUBE] Upload progress: 9%
-[YOUTUBE] Upload progress: 11%
-[YOUTUBE] Upload progress: 13%
-[YOUTUBE] Upload progress: 15%
-[YOUTUBE] Upload progress: 17%
-[YOUTUBE] Upload progress: 18%
-[YOUTUBE] Upload progress: 20%
-[YOUTUBE] Upload progress: 22%
-[YOUTUBE] Upload progress: 24%
-[YOUTUBE] Upload progress: 26%
-[YOUTUBE] Upload progress: 28%
-[YOUTUBE] Upload progress: 30%
-[YOUTUBE] Upload progress: 32%
-[YOUTUBE] Upload progress: 34%
-[YOUTUBE] Upload progress: 35%
-[YOUTUBE] Upload progress: 37%
-[YOUTUBE] Upload progress: 39%
-[YOUTUBE] Upload progress: 41%
-[YOUTUBE] Upload progress: 43%
-[YOUTUBE] Upload progress: 45%
-[YOUTUBE] Upload progress: 47%
-[YOUTUBE] Upload progress: 49%
-[YOUTUBE] Upload progress: 51%
-[YOUTUBE] Upload progress: 52%
-[YOUTUBE] Upload progress: 54%
-[YOUTUBE] Upload progress: 56%
-[YOUTUBE] Upload progress: 58%
-[YOUTUBE] Upload progress: 60%
-[YOUTUBE] Upload progress: 62%
-[YOUTUBE] Upload progress: 64%
-[YOUTUBE] Upload progress: 66%
-[YOUTUBE] Upload progress: 68%
-[YOUTUBE] Upload progress: 70%
-[YOUTUBE] Upload progress: 71%
-[YOUTUBE] Upload progress: 73%
-[YOUTUBE] Upload progress: 75%
-[YOUTUBE] Upload progress: 77%
-[YOUTUBE] Upload progress: 79%
-[YOUTUBE] Upload progress: 81%
-[YOUTUBE] Upload progress: 83%
-[YOUTUBE] Upload progress: 85%
-[YOUTUBE] Upload progress: 87%
-[YOUTUBE] Upload progress: 88%
-[YOUTUBE] Upload progress: 90%
-[YOUTUBE] Upload progress: 92%
-[YOUTUBE] Upload progress: 94%
-[YOUTUBE] Upload progress: 96%
-[YOUTUBE] Upload progress: 98%
-[YOUTUBE] Uploaded successfully: https://youtu.be/MFk-aQ9fgwY (privacy=private)
-[YOUTUBE] Custom thumbnail skipped (verify channel phone if 403): <HttpError 403 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=MFk-aQ9fgwY&alt=json&uploadType=media returned "The authenticated user doesn't have permissions to upload and set custom video thumbnails.". Details: "[{'message': "The authenticated user doesn't have permissions to upload and set custom video thumbnails.", 'domain': 'youtube.thumbnail', 'reason': 'forbidden', 'location': 'Authorization', 'locationType': 'header'}]">
-[YOUTUBE PLAYLIST] Auto-playlist skipped (re-authorize token with 'youtube' scope to enable): <HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50&alt=json returned "Request had insufficient authentication scopes.". Details: "[{'message': 'Insufficient Permission', 'domain': 'global', 'reason': 'insufficientPermissions'}]">
-[CLEANUP] Removed 1 build_tmp folder(s) older than 0 days.
-[PACK DONE] Dual-approved & uploaded cinema HQ daily video to YouTube: https://youtu.be/MFk-aQ9fgwY
-[main 48bd5c8] chore: v9.1 turbo cinema pack & intel
- 3 files changed, 121 insertions(+)
- create mode 100644 data/archive/2026-12-09_daily_packed.json
- create mode 100644 data/intel/2026-12-09_intel.json
-From https://github.com/lp5203861-blip/frontier-tech-daily-youtube
- * branch            main       -> FETCH_HEAD
-Current branch main is up to date.
-To https://github.com/lp5203861-blip/frontier-tech-daily-youtube.git
-   2d9e7f0..48bd5c8  main -> main
+[QA PREVIEW] Generated 15s 1080p60 QA preview -> 2026-12-10_daily_qa_preview.mp4 (1.37 MB)
+[QA AUTO-PASS] Checkpoint 2 passed with 0 errors (auto_qa_pass) for 2026-12-10. Uploading directly to YouTube...
+Traceback (most recent call last):
+  File "/data/workspace/frontier-tech-daily-youtube/src/pack_from_drive.py", line 579, in <module>
+    main()
+    ~~~~^^
+  File "/data/workspace/frontier-tech-daily-youtube/src/pack_from_drive.py", line 575, in main
+    _pack_single_date(drive, root, root_folder, asset_sync_info, cache_root, track, date_tag)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/workspace/frontier-tech-daily-youtube/src/pack_from_drive.py", line 511, in _pack_single_date
+    youtube_url = upload_to_youtube(out_mp4, merged_plan, chapters, thumb_path=thumb_jpg)
+  File "/data/workspace/frontier-tech-daily-youtube/src/upload_youtube.py", line 172, in upload_to_youtube
+    description = build_youtube_description(plan, chapters, theme_meta)
+  File "/data/workspace/frontier-tech-daily-youtube/src/upload_youtube.py", line 124, in build_youtube_description
+    lines.append(f"{i}. {t.get('headline')} ({t.get('source_name')})")
+                         ^^^^^
+AttributeError: 'str' object has no attribute 'get'

@@ -1,4 +1,4 @@
-name: 07 GitHub Actions 全自动渲染打包 (v9.2 Turbo · 4K60 10-bit · 零云电脑依赖)
+name: 07 全自动渲染打包 (GitHub Actions 4C16G 替补 11 号机 + InstaBox lp/313 保留)
 
 on:
   # 每日 08:00 CST (00:00 UTC) 自动扫描 Drive daily-video-inbox 中已有 READY_TO_PACK.json 且未发布的日期目录
@@ -16,6 +16,23 @@ on:
           - drama
           - anime
           - flagship
+      target_node:
+        description: '执行节点（github-actions 替代原 11 号机，零封号风险；或保留指定 lp / 313）'
+        required: false
+        default: 'github-actions'
+        type: choice
+        options:
+          - github-actions
+          - lp
+          - '313'
+      reuse_existing:
+        description: '仅 InstaBox 节点生效：若本地已渲染好当日成片，是否直接复用补传 YouTube'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
       pack_date:
         description: '可选指定 Drive 日期子目录（如 2026-12-19），留空自动扫描所有已就绪未发布日期目录'
         required: false
@@ -31,11 +48,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: daily-drive-packer-${{ github.event.inputs.pack_date || 'auto' }}
+  group: daily-drive-packer-${{ github.event.inputs.target_node || 'github-actions' }}-${{ github.event.inputs.pack_date || 'auto' }}
   cancel-in-progress: false
 
 jobs:
-  render-and-publish:
+  render-on-github-actions:
+    if: ${{ (github.event.inputs.target_node || 'github-actions') == 'github-actions' }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -89,3 +107,204 @@ jobs:
               sleep 5
             done
           fi
+
+  wake-and-pack-instabox:
+    if: ${{ github.event.inputs.target_node == 'lp' || github.event.inputs.target_node == '313' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Wake InstaBox -> v9.2 Turbo Pack -> 470m Graceful WIP Suspend -> Suspend
+        env:
+          INSTABOX_API_KEY: ${{ github.event.inputs.target_node == '313' && secrets.INSTABOX_API_KEY_NODE3 || secrets.INSTABOX_API_KEY }}
+          INSTABOX_MACHINE_NAME: ${{ github.event.inputs.target_node }}
+          PACK_DATE: ${{ github.event.inputs.pack_date || '' }}
+          PACK_TRACK: ${{ github.event.inputs.pack_track || 'daily' }}
+          REUSE_EXISTING_MP4: ${{ github.event.inputs.reuse_existing || 'false' }}
+          REWORK_SCENES: ${{ github.event.inputs.rework_scenes || '' }}
+          RENDER_WORKERS: '2'
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY_STATUS: ${{ vars.YT_PRIVACY_STATUS || 'private' }}
+        run: |
+          python3 - << 'PY'
+          import os, sys, json, time, uuid, base64, datetime, urllib.request, urllib.error
+          API_KEY = os.environ["INSTABOX_API_KEY"]
+          BASE = "https://api.instabox.sh"
+          UA = "FrontierTechDailyPacker/9.2"
+          SAFETY_MARGIN_MIN = 10
+          WIP_COOLDOWN_SEC = 300
+          MAX_RELAY_ROUNDS = 3
+
+          def api_req(method, path, body=None, mutating=False, retries=3):
+              headers = {"X-API-Key": API_KEY, "User-Agent": UA, "Accept": "application/json"}
+              data = json.dumps(body).encode("utf-8") if body is not None else None
+              if data is not None: headers["Content-Type"] = "application/json"
+              idem_key = str(uuid.uuid4()) if mutating else None
+              for attempt in range(1, retries + 1):
+                  if idem_key: headers["Idempotency-Key"] = idem_key
+                  req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
+                  try:
+                      with urllib.request.urlopen(req, timeout=90) as r:
+                          raw = r.read().decode("utf-8")
+                          return r.status, json.loads(raw) if raw.strip() else {}
+                  except urllib.error.HTTPError as e:
+                      if e.code >= 500 and attempt < retries:
+                          time.sleep(5 * attempt)
+                          continue
+                      raise
+                  except (urllib.error.URLError, TimeoutError, OSError):
+                      if attempt < retries:
+                          time.sleep(5 * attempt)
+                          continue
+                      raise
+
+          def near_max_run_limit(machine_info: dict) -> tuple[bool, float]:
+              max_min = int(machine_info.get("maxRunMinutes") or 480)
+              started = machine_info.get("runStartedAt")
+              if not started:
+                  return False, 0.0
+              dt = datetime.datetime.fromisoformat(started.replace("Z", "+00:00"))
+              elapsed_min = (datetime.datetime.now(datetime.timezone.utc) - dt).total_seconds() / 60.0
+              return elapsed_min >= (max_min - SAFETY_MARGIN_MIN), elapsed_min
+
+          def wake_and_wait(mid: str):
+              _, info = api_req("GET", f"/v1/machines/{mid}")
+              m = info.get("machine", info)
+              if m.get("state") != "running" or not (m.get("runtime") or {}).get("ready"):
+                  if m.get("state") == "suspended":
+                      api_req("POST", f"/v1/machines/{mid}/resume", body={}, mutating=True)
+                  for _ in range(60):
+                      time.sleep(2)
+                      _, info = api_req("GET", f"/v1/machines/{mid}")
+                      m = info.get("machine", info)
+                      if m.get("state") == "running" and (m.get("runtime") or {}).get("ready"):
+                          return
+
+          def graceful_wrapup_on_node(mid: str, reason: str):
+              wrap_cmd = (
+                  "set +e\n"
+                  "cd /data/workspace/frontier-tech-daily-youtube\n"
+                  "mkdir -p data/checkpoints\n"
+                  "TS=$(date -u +%Y%m%d_%H%M%SZ)\n"
+                  "pkill -TERM -f 'pack_from_drive.py' 2>/dev/null || true\n"
+                  "pkill -TERM -f 'ffmpeg' 2>/dev/null || true\n"
+                  "sleep 8\n"
+                  "bash scripts/lp_sys_tune.sh resume-toolbox 2>/dev/null || true\n"
+                  "cp /tmp/pack_job.log \"data/checkpoints/${TS}_wip.log\" 2>/dev/null || true\n"
+                  "cp /data/cache/progress.json \"data/checkpoints/latest_progress.json\" 2>/dev/null || true\n"
+                  f"echo '{{\"reason\": \"{reason}\", \"saved_at_utc\": \"'\"$TS\"'\", \"wip_preserved_on_data\": true}}' > \"data/checkpoints/${{TS}}_checkpoint.json\"\n"
+                  "sync\n"
+                  "git add data/\n"
+                  "(git diff --staged --quiet || git commit -m 'chore: graceful WIP checkpoint before suspend')\n"
+                  "for _i in 1 2 3; do git pull --rebase --autostash origin main && git push origin main && break; sleep 5; done || true\n"
+                  "rm -f /tmp/run_pack.sh\n"
+                  "echo GRACEFUL_WRAPUP_OK\n"
+              )
+              try:
+                  _, wr = api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": wrap_cmd}, mutating=True)
+                  print("[WRAPUP]", wr.get("stdout", "").strip())
+              except Exception as e:
+                  print("[WARN] Wrapup step error:", e, file=sys.stderr)
+
+          t0 = time.time()
+          _, resp = api_req("GET", "/v1/machines")
+          machines = resp if isinstance(resp, list) else resp.get("machines", resp.get("data", []))
+          target = next((m for m in machines if m.get("name") == os.environ.get("INSTABOX_MACHINE_NAME", "lp")), machines[0])
+          mid = target["id"]
+
+          resume_wip = False
+          for round_idx in range(1, MAX_RELAY_ROUNDS + 1):
+              hit_guard = False
+              rc = None
+              try:
+                  print(f"[RELAY] Round {round_idx}/{MAX_RELAY_ROUNDS} (node={os.environ.get('INSTABOX_MACHINE_NAME')}, track={os.environ.get('PACK_TRACK')}, resume_wip={resume_wip})")
+                  wake_and_wait(mid)
+
+                  envs = {k: os.environ.get(k, "") for k in [
+                      "PACK_TRACK", "PACK_DATE", "REUSE_EXISTING_MP4", "REWORK_SCENES", "RENDER_WORKERS",
+                      "YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN", "YT_PRIVACY_STATUS",
+                  ]}
+                  envs["RESUME_WIP"] = "true" if resume_wip else "false"
+                  runner_script = (
+                      "#!/usr/bin/env bash\n"
+                      "set -eo pipefail\n"
+                      "rm -f /tmp/pack_done.rc /tmp/pack_job.log\n"
+                      "exec > /tmp/pack_job.log 2>&1\n"
+                      "cleanup() { rc=$?; bash /data/workspace/frontier-tech-daily-youtube/scripts/lp_sys_tune.sh resume-toolbox 2>/dev/null || true; echo $rc > /tmp/pack_done.rc; }\n"
+                      "trap cleanup EXIT\n"
+                      "cd /data/workspace/frontier-tech-daily-youtube\n"
+                      "git rebase --abort 2>/dev/null || true\n"
+                      "git merge --abort 2>/dev/null || true\n"
+                      "git fetch origin main\n"
+                      "git checkout -B main origin/main\n"
+                      "bash scripts/lp_sys_tune.sh tune || true\n"
+                      "bash scripts/lp_sys_tune.sh disk-guard 75 || true\n"
+                      "bash scripts/lp_sys_tune.sh pause-toolbox || true\n"
+                      "if [ ! -x .venv/bin/python ]; then python3 -m venv .venv; fi\n"
+                      ".venv/bin/pip install -q -r requirements.txt\n"
+                      + "\n".join(f"export {k}={json.dumps(v)}" for k, v in envs.items()) + "\n"
+                      "(ionice -c 3 .venv/bin/python src/fetch_daily_intel.py || true) &\n"
+                      ".venv/bin/python src/pack_from_drive.py\n"
+                      "wait || true\n"
+                      "sync\n"
+                      "git add data/\n"
+                      "(git diff --staged --quiet || git commit -m 'chore: v9.2 turbo cinema pack & intel')\n"
+                      "for _i in 1 2 3; do git pull --rebase --autostash origin main && git push origin main && break; sleep 5; done\n"
+                  )
+                  b64_sh = base64.b64encode(runner_script.encode("utf-8")).decode("ascii")
+                  launch_cmd = (
+                      f"echo '{b64_sh}' | base64 -d > /tmp/run_pack.sh && chmod +x /tmp/run_pack.sh && "
+                      "nohup bash /tmp/run_pack.sh >/dev/null 2>&1 &"
+                  )
+                  api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": launch_cmd}, mutating=True)
+                  print(f"[INSTABOX] v9.2 Turbo job launched ({time.time()-t0:.1f}s).")
+
+                  for step in range(1080):
+                      time.sleep(10)
+                      if step % 6 == 0:
+                          _, minfo = api_req("GET", f"/v1/machines/{mid}")
+                          m_now = minfo.get("machine", minfo)
+                          hit_guard, el_min = near_max_run_limit(m_now)
+                          if hit_guard:
+                              print(f"[SAFETY GUARD] Elapsed {el_min:.1f}m >= 470m. Wrapping up WIP cleanly!")
+                              break
+
+                      _, chk = api_req("POST", f"/v1/machines/{mid}/exec", body={
+                          "cmd": "if [ -f /tmp/pack_done.rc ]; then echo DONE:$(cat /tmp/pack_done.rc); else echo RUNNING; fi; "
+                                 "if [ -f /data/cache/progress.json ]; then tr -d '\\n' < /data/cache/progress.json; echo ''; fi; "
+                                 "tail -n 3 /tmp/pack_job.log 2>/dev/null || true"
+                      }, mutating=True)
+                      out = chk.get("stdout", "").strip()
+                      first_line = out.splitlines()[0] if out else ""
+                      if step % 3 == 0 or first_line.startswith("DONE:"):
+                          print(f"[{int(time.time()-t0)}s] {out}", flush=True)
+                      if first_line.startswith("DONE:"):
+                          rc = int(first_line.split(":", 1)[1].strip())
+                          break
+
+                  _, full_log = api_req("POST", f"/v1/machines/{mid}/exec", body={"cmd": "tail -n 60 /tmp/pack_job.log 2>/dev/null || true"}, mutating=True)
+                  print("=== FINAL REMOTE LOG ===\n" + full_log.get("stdout", ""))
+              finally:
+                  reason = "470m_safety_guard_wip" if hit_guard else "job_finished_or_exit"
+                  graceful_wrapup_on_node(mid, reason)
+                  try:
+                      api_req("POST", f"/v1/machines/{mid}/suspend", body={}, mutating=True)
+                      print("[INSTABOX] Suspended cleanly after graceful WIP wrap-up.")
+                  except Exception as e:
+                      print("[WARN] Suspend:", e, file=sys.stderr)
+
+              if hit_guard and round_idx < MAX_RELAY_ROUNDS:
+                  time.sleep(WIP_COOLDOWN_SEC)
+                  resume_wip = True
+                  continue
+
+              if rc != 0:
+                  raise RuntimeError(f"Remote pack job failed with rc={rc}")
+              print(f"[SUCCESS] Total end-to-end duration: {time.time()-t0:.1f}s")
+              break
+          PY

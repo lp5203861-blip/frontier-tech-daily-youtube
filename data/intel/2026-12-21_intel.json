@@ -1,0 +1,90 @@
+{
+  "date_cst": "2026-12-21",
+  "captured_at_utc": "2026-12-21T01:00:58.102936+00:00",
+  "market_quotes": [
+    {
+      "symbol": "NVDA",
+      "price": 141.22,
+      "prev_close": 127.53,
+      "change_pct": 10.73,
+      "currency": "USD"
+    },
+    {
+      "symbol": "SOXX",
+      "price": 148.74,
+      "prev_close": 133.75,
+      "change_pct": 11.21,
+      "currency": "USD"
+    },
+    {
+      "symbol": "TSM",
+      "price": 355.06,
+      "prev_close": 330.97,
+      "change_pct": 7.28,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AMD",
+      "price": 512.84,
+      "prev_close": 420.28,
+      "change_pct": 22.02,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AVGO",
+      "price": 391.05,
+      "prev_close": 350.8,
+      "change_pct": 11.47,
+      "currency": "USD"
+    },
+    {
+      "symbol": "^TNX",
+      "price": 4.98,
+      "prev_close": 4.86,
+      "change_pct": 2.47,
+      "currency": "USD"
+    }
+  ],
+  "github_trending_top10": [
+    {
+      "repo": "google/GNM",
+      "url": "https://github.com/google/GNM"
+    },
+    {
+      "repo": "HiveForensics-AI/knolo-core",
+      "url": "https://github.com/HiveForensics-AI/knolo-core"
+    },
+    {
+      "repo": "Leonxlnx/cinetic",
+      "url": "https://github.com/Leonxlnx/cinetic"
+    },
+    {
+      "repo": "ag-ui-protocol/ag-ui",
+      "url": "https://github.com/ag-ui-protocol/ag-ui"
+    },
+    {
+      "repo": "1jehuang/jcode",
+      "url": "https://github.com/1jehuang/jcode"
+    },
+    {
+      "repo": "antirez/ds4",
+      "url": "https://github.com/antirez/ds4"
+    },
+    {
+      "repo": "sickn33/agentic-awesome-skills",
+      "url": "https://github.com/sickn33/agentic-awesome-skills"
+    },
+    {
+      "repo": "google-research/harness2",
+      "url": "https://github.com/google-research/harness2"
+    },
+    {
+      "repo": "SnailSploit/Claude-Red",
+      "url": "https://github.com/SnailSploit/Claude-Red"
+    },
+    {
+      "repo": "fastrepl/anarlog",
+      "url": "https://github.com/fastrepl/anarlog"
+    }
+  ]
+}

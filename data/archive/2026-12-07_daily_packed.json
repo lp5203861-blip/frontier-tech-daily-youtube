@@ -1,0 +1,34 @@
+{
+  "engine": "v9.1_4k60_10bit_turbo",
+  "track": "daily",
+  "date": "2026-12-07",
+  "parts_merged": 1,
+  "real_photos_used": 2,
+  "title": "158 美元生死线！FOMC 决议撞上博通财报，华尔街对英伟达吵出 120 美元分歧",
+  "youtube_url": "https://youtu.be/KcAVIBToDjM",
+  "duration_minutes": 6.2,
+  "publish_mode": "manual_signoff",
+  "auto_qa_ok": true,
+  "auto_qa_errors": [],
+  "ffmpeg_skill_check_ok": true,
+  "ffmpeg_skill_check_summary": "{\"status\": \"completed\", \"platform\": \"youtube\", \"mode\": \"builtin_ffprobe\", \"checks\": [{\"check\": \"resolution\", \"status\": \"PASS\", \"value\": \"3840x2160\", \"expected\": \">=1920x1080\"}, {\"check\": \"audio_stream\", \"status\": \"PASS\", \"value\": \"aac\"}, {\"check\": \"duration\", \"status\": \"PASS\", \"value\": \"374.43s\", \"e",
+  "ebur128": {
+    "integrated_lufs": -14.6,
+    "true_peak_dbtp": -1.3
+  },
+  "sync_audit": {
+    "subtitle_clauses": 172,
+    "scene_count": 12,
+    "locked_scenes": 9,
+    "fallback_scenes": 3,
+    "beats_locked": 5,
+    "subtitle_overlaps": 0,
+    "zero_overlap_ok": true,
+    "max_scene_cue_drift_ms": 200.0,
+    "avg_scene_cue_drift_ms": 48.3
+  },
+  "look_sheet": "2026-12-07_daily_look.png",
+  "qa_preview_mp4": "2026-12-07_daily_qa_preview.mp4",
+  "dual_qa_approved": true,
+  "completed_at_utc": "2026-12-21T02:13:23.143389+00:00"
+}

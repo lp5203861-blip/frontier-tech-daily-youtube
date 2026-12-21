@@ -1,0 +1,34 @@
+{
+  "engine": "v9.1_4k60_10bit_turbo",
+  "track": "daily",
+  "date": "2026-12-21",
+  "parts_merged": 1,
+  "real_photos_used": 3,
+  "title": "复联毁灭日9.75亿破纪录、Anthropic踢走CoreWeave入纳指、星舰16飞明晨挑战双回收",
+  "youtube_url": "https://youtu.be/9FBhe0a6akI",
+  "duration_minutes": 8.2,
+  "publish_mode": "auto_qa_pass",
+  "auto_qa_ok": true,
+  "auto_qa_errors": [],
+  "ffmpeg_skill_check_ok": true,
+  "ffmpeg_skill_check_summary": "{\"status\": \"completed\", \"platform\": \"youtube\", \"mode\": \"builtin_ffprobe\", \"checks\": [{\"check\": \"resolution\", \"status\": \"PASS\", \"value\": \"3840x2160\", \"expected\": \">=1920x1080\"}, {\"check\": \"audio_stream\", \"status\": \"PASS\", \"value\": \"aac\"}, {\"check\": \"duration\", \"status\": \"PASS\", \"value\": \"489.89s\", \"e",
+  "ebur128": {
+    "integrated_lufs": -14.3,
+    "true_peak_dbtp": -1.5
+  },
+  "sync_audit": {
+    "subtitle_clauses": 259,
+    "scene_count": 15,
+    "locked_scenes": 8,
+    "fallback_scenes": 7,
+    "beats_locked": 12,
+    "subtitle_overlaps": 0,
+    "zero_overlap_ok": true,
+    "max_scene_cue_drift_ms": 894.0,
+    "avg_scene_cue_drift_ms": 311.1
+  },
+  "look_sheet": null,
+  "qa_preview_mp4": "2026-12-21_daily_qa_preview.mp4",
+  "dual_qa_approved": true,
+  "completed_at_utc": "2026-12-21T03:48:21.506348+00:00"
+}

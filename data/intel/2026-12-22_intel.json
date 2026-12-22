@@ -1,6 +1,6 @@
 {
   "date_cst": "2026-12-22",
-  "captured_at_utc": "2026-12-22T01:29:06.776295+00:00",
+  "captured_at_utc": "2026-12-22T13:57:57.932914+00:00",
   "market_quotes": [
     {
       "symbol": "NVDA",
@@ -39,36 +39,36 @@
     },
     {
       "symbol": "^TNX",
-      "price": 5.01,
-      "prev_close": 4.84,
-      "change_pct": 3.53,
+      "price": 5.02,
+      "prev_close": 4.89,
+      "change_pct": 2.64,
       "currency": "USD"
     }
   ],
   "github_trending_top10": [
     {
-      "repo": "sickn33/agentic-awesome-skills",
-      "url": "https://github.com/sickn33/agentic-awesome-skills"
-    },
-    {
-      "repo": "Leonxlnx/cinetic",
-      "url": "https://github.com/Leonxlnx/cinetic"
+      "repo": "NVIDIA/NOCA",
+      "url": "https://github.com/NVIDIA/NOCA"
     },
     {
       "repo": "google/GNM",
       "url": "https://github.com/google/GNM"
     },
     {
-      "repo": "openhackai/OpenHack",
-      "url": "https://github.com/openhackai/OpenHack"
+      "repo": "deepseek-ai/3FS",
+      "url": "https://github.com/deepseek-ai/3FS"
     },
     {
-      "repo": "debpalash/VoiceStudio",
-      "url": "https://github.com/debpalash/VoiceStudio"
+      "repo": "kalil0321/reverse-api-engineer",
+      "url": "https://github.com/kalil0321/reverse-api-engineer"
     },
     {
-      "repo": "fastrepl/anarlog",
-      "url": "https://github.com/fastrepl/anarlog"
+      "repo": "google/skills",
+      "url": "https://github.com/google/skills"
+    },
+    {
+      "repo": "sickn33/agentic-awesome-skills",
+      "url": "https://github.com/sickn33/agentic-awesome-skills"
     },
     {
       "repo": "HKUDS/Vibe-Trading",
@@ -79,12 +79,12 @@
       "url": "https://github.com/NVIDIA/garak"
     },
     {
-      "repo": "scenario-labs/skills",
-      "url": "https://github.com/scenario-labs/skills"
+      "repo": "google-research/harness2",
+      "url": "https://github.com/google-research/harness2"
     },
     {
-      "repo": "affaan-m/ECC",
-      "url": "https://github.com/affaan-m/ECC"
+      "repo": "alibaba/open-code-review",
+      "url": "https://github.com/alibaba/open-code-review"
     }
   ]
 }

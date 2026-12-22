@@ -703,7 +703,7 @@ def _launch_worker_chromium(chrome_bin: str, port: int, nice_pfx: list[str]) -> 
     stderr_fh = open(stderr_log, "wb")
     chrome = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=stderr_fh)
     ws_url = None
-    for _ in range(75):
+    for _ in range(225):
         try:
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/json", timeout=2) as r:
                 tabs = json.loads(r.read().decode())

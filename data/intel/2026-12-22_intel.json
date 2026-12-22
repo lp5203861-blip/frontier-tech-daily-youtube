@@ -1,0 +1,90 @@
+{
+  "date_cst": "2026-12-22",
+  "captured_at_utc": "2026-12-22T01:29:06.776295+00:00",
+  "market_quotes": [
+    {
+      "symbol": "NVDA",
+      "price": 141.44,
+      "prev_close": 123.62,
+      "change_pct": 14.42,
+      "currency": "USD"
+    },
+    {
+      "symbol": "SOXX",
+      "price": 147.52,
+      "prev_close": 129.36,
+      "change_pct": 14.04,
+      "currency": "USD"
+    },
+    {
+      "symbol": "TSM",
+      "price": 358.04,
+      "prev_close": 323.2,
+      "change_pct": 10.78,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AMD",
+      "price": 504.94,
+      "prev_close": 408.5,
+      "change_pct": 23.61,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AVGO",
+      "price": 399.79,
+      "prev_close": 348.12,
+      "change_pct": 14.84,
+      "currency": "USD"
+    },
+    {
+      "symbol": "^TNX",
+      "price": 5.01,
+      "prev_close": 4.84,
+      "change_pct": 3.53,
+      "currency": "USD"
+    }
+  ],
+  "github_trending_top10": [
+    {
+      "repo": "sickn33/agentic-awesome-skills",
+      "url": "https://github.com/sickn33/agentic-awesome-skills"
+    },
+    {
+      "repo": "Leonxlnx/cinetic",
+      "url": "https://github.com/Leonxlnx/cinetic"
+    },
+    {
+      "repo": "google/GNM",
+      "url": "https://github.com/google/GNM"
+    },
+    {
+      "repo": "openhackai/OpenHack",
+      "url": "https://github.com/openhackai/OpenHack"
+    },
+    {
+      "repo": "debpalash/VoiceStudio",
+      "url": "https://github.com/debpalash/VoiceStudio"
+    },
+    {
+      "repo": "fastrepl/anarlog",
+      "url": "https://github.com/fastrepl/anarlog"
+    },
+    {
+      "repo": "HKUDS/Vibe-Trading",
+      "url": "https://github.com/HKUDS/Vibe-Trading"
+    },
+    {
+      "repo": "NVIDIA/garak",
+      "url": "https://github.com/NVIDIA/garak"
+    },
+    {
+      "repo": "scenario-labs/skills",
+      "url": "https://github.com/scenario-labs/skills"
+    },
+    {
+      "repo": "affaan-m/ECC",
+      "url": "https://github.com/affaan-m/ECC"
+    }
+  ]
+}

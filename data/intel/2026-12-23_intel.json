@@ -1,0 +1,90 @@
+{
+  "date_cst": "2026-12-23",
+  "captured_at_utc": "2026-12-23T00:42:59.056878+00:00",
+  "market_quotes": [
+    {
+      "symbol": "NVDA",
+      "price": 134.93,
+      "prev_close": 119.22,
+      "change_pct": 13.18,
+      "currency": "USD"
+    },
+    {
+      "symbol": "SOXX",
+      "price": 140.61,
+      "prev_close": 128.4,
+      "change_pct": 9.51,
+      "currency": "USD"
+    },
+    {
+      "symbol": "TSM",
+      "price": 347.09,
+      "prev_close": 317.41,
+      "change_pct": 9.35,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AMD",
+      "price": 475.64,
+      "prev_close": 415.79,
+      "change_pct": 14.39,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AVGO",
+      "price": 388.94,
+      "prev_close": 349.95,
+      "change_pct": 11.14,
+      "currency": "USD"
+    },
+    {
+      "symbol": "^TNX",
+      "price": 5.01,
+      "prev_close": 4.89,
+      "change_pct": 2.37,
+      "currency": "USD"
+    }
+  ],
+  "github_trending_top10": [
+    {
+      "repo": "NVIDIA/NOCA",
+      "url": "https://github.com/NVIDIA/NOCA"
+    },
+    {
+      "repo": "google/GNM",
+      "url": "https://github.com/google/GNM"
+    },
+    {
+      "repo": "deepseek-ai/3FS",
+      "url": "https://github.com/deepseek-ai/3FS"
+    },
+    {
+      "repo": "kalil0321/reverse-api-engineer",
+      "url": "https://github.com/kalil0321/reverse-api-engineer"
+    },
+    {
+      "repo": "google/skills",
+      "url": "https://github.com/google/skills"
+    },
+    {
+      "repo": "HKUDS/Vibe-Trading",
+      "url": "https://github.com/HKUDS/Vibe-Trading"
+    },
+    {
+      "repo": "NVIDIA/garak",
+      "url": "https://github.com/NVIDIA/garak"
+    },
+    {
+      "repo": "google-research/harness2",
+      "url": "https://github.com/google-research/harness2"
+    },
+    {
+      "repo": "alibaba/open-code-review",
+      "url": "https://github.com/alibaba/open-code-review"
+    },
+    {
+      "repo": "openhackai/OpenHack",
+      "url": "https://github.com/openhackai/OpenHack"
+    }
+  ]
+}

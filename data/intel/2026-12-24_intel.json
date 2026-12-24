@@ -1,0 +1,90 @@
+{
+  "date_cst": "2026-12-24",
+  "captured_at_utc": "2026-12-24T00:42:13.272783+00:00",
+  "market_quotes": [
+    {
+      "symbol": "NVDA",
+      "price": 140.81,
+      "prev_close": 123.28,
+      "change_pct": 14.22,
+      "currency": "USD"
+    },
+    {
+      "symbol": "SOXX",
+      "price": 143.13,
+      "prev_close": 136.84,
+      "change_pct": 4.6,
+      "currency": "USD"
+    },
+    {
+      "symbol": "TSM",
+      "price": 349.85,
+      "prev_close": 333.4,
+      "change_pct": 4.93,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AMD",
+      "price": 487.62,
+      "prev_close": 454.45,
+      "change_pct": 7.3,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AVGO",
+      "price": 399.65,
+      "prev_close": 360.68,
+      "change_pct": 10.8,
+      "currency": "USD"
+    },
+    {
+      "symbol": "^TNX",
+      "price": 5.03,
+      "prev_close": 4.97,
+      "change_pct": 1.15,
+      "currency": "USD"
+    }
+  ],
+  "github_trending_top10": [
+    {
+      "repo": "mlflow/mlflow",
+      "url": "https://github.com/mlflow/mlflow"
+    },
+    {
+      "repo": "pydantic/pydantic",
+      "url": "https://github.com/pydantic/pydantic"
+    },
+    {
+      "repo": "apache/kafka",
+      "url": "https://github.com/apache/kafka"
+    },
+    {
+      "repo": "solidjs/solid",
+      "url": "https://github.com/solidjs/solid"
+    },
+    {
+      "repo": "sveltejs/svelte",
+      "url": "https://github.com/sveltejs/svelte"
+    },
+    {
+      "repo": "golang/go",
+      "url": "https://github.com/golang/go"
+    },
+    {
+      "repo": "dmlc/xgboost",
+      "url": "https://github.com/dmlc/xgboost"
+    },
+    {
+      "repo": "vllm-project/vllm",
+      "url": "https://github.com/vllm-project/vllm"
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "url": "https://github.com/n8n-io/n8n"
+    },
+    {
+      "repo": "electron/electron",
+      "url": "https://github.com/electron/electron"
+    }
+  ]
+}

@@ -374,9 +374,9 @@ def _archive_mp4_to_drive(drive, out_mp4: Path, date_tag: str, theme_code: str, 
         print("[DRIVE ARCHIVE] needs_drive_write_scope: YT_REFRESH_TOKEN lacks Google Drive write scope.", flush=True)
         return "needs_drive_write_scope", ("DVideo" if theme_code in ("01", "04") else "AI-Video-Final-Archive"), None
     try:
-        safe_slug = re.sub(r"[^0-9A-Za-z\u4e00-\u9fff_-]+", "_", (title_str or "episode")).strip("_")[:36]
-        date_only = date_tag[:10]
-        upload_name = f"{date_only}_{theme_code}_{safe_slug}_4K60.mp4"
+        clean_title = re.sub(r'[\\/:*?"<>|\r\n]+', " ", (title_str or "")).strip()
+        clean_title = re.sub(r"\s+", " ", clean_title)[:80].strip(" .")
+        upload_name = f"{clean_title or date_tag}.mp4"
         if theme_code in ("01", "04"):
             target_id = _find_folder(drive, "DVideo")
             target_label = "DVideo"

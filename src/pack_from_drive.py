@@ -19,7 +19,7 @@ from pathlib import Path
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
-from googleapiclient.http import MediaIoBaseDownload
+from googleapiclient.http import MediaFileUpload, MediaIoBaseDownload
 
 from cinema_engine import (
     atomic_write_json,
@@ -54,19 +54,38 @@ def _run_ffmpeg_skill(script_name: str, args: list[str]) -> tuple[bool, str]:
 
 
 def _get_drive_service():
-    creds = Credentials(
-        token=None,
-        refresh_token=os.environ["YT_REFRESH_TOKEN"],
-        token_uri="https://oauth2.googleapis.com/token",
-        client_id=os.environ["YT_CLIENT_ID"],
-        client_secret=os.environ["YT_CLIENT_SECRET"],
-        scopes=[
-            "https://www.googleapis.com/auth/youtube.upload",
-            "https://www.googleapis.com/auth/drive.readonly",
-        ],
-    )
-    creds.refresh(Request())
-    return build("drive", "v3", credentials=creds)
+    has_write = True
+    try:
+        creds = Credentials(
+            token=None,
+            refresh_token=os.environ["YT_REFRESH_TOKEN"],
+            token_uri="https://oauth2.googleapis.com/token",
+            client_id=os.environ["YT_CLIENT_ID"],
+            client_secret=os.environ["YT_CLIENT_SECRET"],
+            scopes=[
+                "https://www.googleapis.com/auth/youtube.upload",
+                "https://www.googleapis.com/auth/drive",
+            ],
+        )
+        creds.refresh(Request())
+    except Exception as e:
+        print(f"[DRIVE] Full drive write scope unavailable ({e}); falling back to drive.readonly.")
+        has_write = False
+        creds = Credentials(
+            token=None,
+            refresh_token=os.environ["YT_REFRESH_TOKEN"],
+            token_uri="https://oauth2.googleapis.com/token",
+            client_id=os.environ["YT_CLIENT_ID"],
+            client_secret=os.environ["YT_CLIENT_SECRET"],
+            scopes=[
+                "https://www.googleapis.com/auth/youtube.upload",
+                "https://www.googleapis.com/auth/drive.readonly",
+            ],
+        )
+        creds.refresh(Request())
+    svc = build("drive", "v3", credentials=creds)
+    setattr(svc, "_has_write_scope", has_write)
+    return svc
 
 
 def _find_folder(drive, name: str, parent_id: str | None = None) -> str | None:
@@ -318,21 +337,99 @@ def _run_youtube_compliance_check(out_mp4: Path) -> tuple[bool, str]:
         return False, json.dumps({"status": "error", "error": str(e)})
 
 
+def _generate_builtin_look_sheet(out_mp4: Path, look_png: Path) -> bool:
+    """内置 FFmpeg 4x3 (12格) 检视图兜底，避免 GitHub Actions 无本地 ffmpeg-skill 时 look_sheet 为空。"""
+    try:
+        dur = max(probe_dur(out_mp4), 12.0)
+        fps_expr = f"12/{dur:.3f}"
+        tmp_png = look_png.with_suffix(".tmp.png")
+        subprocess.run([
+            "ffmpeg", "-y", "-i", str(out_mp4),
+            "-vf", f"fps={fps_expr},scale=480:270:force_original_aspect_ratio=decrease,pad=480:270:(ow-iw)/2:(oh-ih)/2,tile=4x3",
+            "-frames:v", "1", str(tmp_png),
+        ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
+        if tmp_png.exists() and tmp_png.stat().st_size > 10_000:
+            os.replace(tmp_png, look_png)
+            print(f"[LOOK SHEET] Builtin FFmpeg 4x3 look_sheet generated -> {look_png.name}", flush=True)
+            return True
+    except Exception as e:
+        print(f"[LOOK SHEET] Builtin FFmpeg fallback failed: {e}", flush=True)
+    return False
+
+
+def _detect_theme_code(date_tag: str, ready_meta: dict, merged_plan: dict) -> str:
+    m = re.search(r"_(0[1-4])$", date_tag or "")
+    if m:
+        return m.group(1)
+    theme = str((ready_meta or {}).get("theme") or (merged_plan or {}).get("theme") or "")
+    for code in ("01", "02", "03", "04"):
+        if theme.startswith(code) or f"_{code}" in theme:
+            return code
+    return "01"
+
+
+def _archive_mp4_to_drive(drive, out_mp4: Path, date_tag: str, theme_code: str, title_str: str) -> tuple[str, str, str | None]:
+    """严格分流归档：01/04 平铺直入 DVideo 根目录（绝不建子目录）；02/03 仅入 AI-Video-Final-Archive 对应子目录。"""
+    if not getattr(drive, "_has_write_scope", False):
+        print("[DRIVE ARCHIVE] needs_drive_write_scope: YT_REFRESH_TOKEN lacks Google Drive write scope.", flush=True)
+        return "needs_drive_write_scope", ("DVideo" if theme_code in ("01", "04") else "AI-Video-Final-Archive"), None
+    try:
+        safe_slug = re.sub(r"[^0-9A-Za-z\u4e00-\u9fff_-]+", "_", (title_str or "episode")).strip("_")[:36]
+        date_only = date_tag[:10]
+        upload_name = f"{date_only}_{theme_code}_{safe_slug}_4K60.mp4"
+        if theme_code in ("01", "04"):
+            target_id = _find_folder(drive, "DVideo")
+            target_label = "DVideo"
+            if not target_id:
+                return "error:DVideo_folder_not_found", target_label, None
+        else:
+            archive_root = _find_folder(drive, "AI-Video-Final-Archive")
+            sub_map = {
+                "02": "02_美股与英伟达NVDA",
+                "03": "03_国家趋势与嵌入式转型",
+            }
+            sub_name = sub_map.get(theme_code, "02_美股与英伟达NVDA")
+            target_label = f"AI-Video-Final-Archive/{sub_name}"
+            if not archive_root:
+                return "error:AI-Video-Final-Archive_not_found", target_label, None
+            target_id = _find_folder(drive, sub_name, parent_id=archive_root) or archive_root
+
+        media = MediaFileUpload(str(out_mp4), mimetype="video/mp4", resumable=True, chunksize=10 * 1024 * 1024)
+        created = drive.files().create(
+            body={"name": upload_name, "parents": [target_id]},
+            media_body=media,
+            fields="id, name",
+        ).execute()
+        fid = created.get("id")
+        print(f"[DRIVE ARCHIVE] Uploaded {upload_name} -> {target_label} (id={fid})", flush=True)
+        return "uploaded", target_label, fid
+    except Exception as e:
+        msg = str(e)
+        if "insufficientPermissions" in msg or "403" in msg or "invalid_scope" in msg:
+            print(f"[DRIVE ARCHIVE] needs_drive_write_scope: {msg[:200]}", flush=True)
+            return "needs_drive_write_scope", ("DVideo" if theme_code in ("01", "04") else "AI-Video-Final-Archive"), None
+        print(f"[DRIVE ARCHIVE] Upload error: {msg[:200]}", flush=True)
+        return f"error:{msg[:120]}", ("DVideo" if theme_code in ("01", "04") else "AI-Video-Final-Archive"), None
+
+
 def _evaluate_auto_qa(
     out_mp4: Path,
     check_ok: bool,
     check_summary: str,
     ebur_stats: dict,
     sync_audit: dict,
+    track: str = "daily",
+    look_png: Path | None = None,
 ) -> tuple[bool, list[str]]:
-    """Checkpoint 2 自动机检：0 错误返回 (True, [])；存在任何异常则拦截并返回错误列表。"""
+    """Checkpoint 2 严格自动机检（零假绿）：0 错误返回 (True, [])；存在任何硬质量不达标即拦截。"""
     errors: list[str] = []
     if not out_mp4.exists() or out_mp4.stat().st_size <= 1_000_000:
         errors.append("output_mp4_missing_or_too_small")
     else:
         dur_s = probe_dur(out_mp4)
-        if dur_s <= 30.0:
-            errors.append(f"output_duration_too_short:{dur_s:.1f}s")
+        min_dur = 360.0 if track in ("daily", "flagship") else 30.0
+        if dur_s < min_dur:
+            errors.append(f"output_duration_too_short:{dur_s:.1f}s<{min_dur:.0f}s")
 
     if not check_ok:
         errors.append("ffmpeg_skill_check_failed")
@@ -347,15 +444,30 @@ def _evaluate_auto_qa(
         except Exception:
             pass
 
-    if sync_audit and sync_audit.get("zero_overlap_ok") is False:
-        errors.append(f"subtitle_overlaps:{sync_audit.get('subtitle_overlaps')}")
+    if sync_audit:
+        if sync_audit.get("zero_overlap_ok") is False:
+            errors.append(f"subtitle_overlaps:{sync_audit.get('subtitle_overlaps')}")
+        sc = int(sync_audit.get("scene_count") or 0)
+        fb = int(sync_audit.get("fallback_scenes") or 0)
+        fb_limit = max(3, int(sc * 0.25)) if sc else 3
+        if fb > fb_limit:
+            errors.append(f"fallback_scenes_exceeded:{fb}>{fb_limit}")
+        drift = sync_audit.get("max_scene_cue_drift_ms")
+        if isinstance(drift, (int, float)) and drift > 650.0:
+            errors.append(f"max_scene_cue_drift_ms_exceeded:{drift:.1f}>650")
 
     lufs = (ebur_stats or {}).get("integrated_lufs")
     peak = (ebur_stats or {}).get("true_peak_dbtp")
-    if isinstance(lufs, (int, float)) and (lufs < -24.0 or lufs > -10.0):
-        errors.append(f"loudness_out_of_range:{lufs}LUFS")
-    if isinstance(peak, (int, float)) and peak > 0.0:
-        errors.append(f"true_peak_clipping:{peak}dBTP")
+    if lufs is None or peak is None:
+        errors.append("ebur128_missing")
+    else:
+        if isinstance(lufs, (int, float)) and (lufs < -24.0 or lufs > -10.0):
+            errors.append(f"loudness_out_of_range:{lufs}LUFS")
+        if isinstance(peak, (int, float)) and peak > 0.0:
+            errors.append(f"true_peak_clipping:{peak}dBTP")
+
+    if look_png is not None and (not look_png.exists() or look_png.stat().st_size < 5_000):
+        errors.append("look_sheet_missing")
 
     return (len(errors) == 0), errors
 
@@ -381,15 +493,23 @@ def _list_pending_ready_dates(drive, root_folder: str, data_dir: Path, track: st
         pageSize=100,
     ).execute().get("files", [])
 
-    pattern = re.compile(r"^(\d{4}-\d{2}-\d{2})$") if track == "daily" else re.compile(
+    pattern = re.compile(r"^(\d{4}-\d{2}-\d{2}(?:_0[1-4])?)$") if track == "daily" else re.compile(
         rf"^{re.escape(track)}-(\d{{4}}-\d{{2}}-\d{{2}})$"
     )
+    theme_filter = (os.environ.get("PACK_THEME_FILTER") or "").strip()
     pending: list[str] = []
     for folder in subfolders:
         m = pattern.match(folder["name"])
         if not m:
             continue
         date_tag = m.group(1)
+        if theme_filter and track == "daily":
+            if theme_filter in ("01", "02", "03", "04"):
+                if not date_tag.endswith(f"_{theme_filter}"):
+                    continue
+            elif theme_filter == "other":
+                if date_tag.endswith("_01") or date_tag.endswith("_04"):
+                    continue
         if _is_already_published(data_dir, date_tag, track):
             continue
         if not force_pack:
@@ -488,6 +608,8 @@ def _pack_single_date(
     check_ok, check_summary = _run_youtube_compliance_check(out_mp4)
     look_png = data_dir / f"{date_tag}_{track}_look.png"
     _run_ffmpeg_skill("look.py", [str(out_mp4), "--tiles", "4x3", "-o", str(look_png), "--overwrite", "--json-brief"])
+    if not look_png.exists() or look_png.stat().st_size < 5_000:
+        _generate_builtin_look_sheet(out_mp4, look_png)
     preview_mp4 = data_dir / f"{date_tag}_{track}_qa_preview.mp4"
     preview_ok = _generate_qa_preview_clip(out_mp4, preview_mp4, work_dir)
     ebur_stats = _measure_ebur128(out_mp4)
@@ -510,7 +632,7 @@ def _pack_single_date(
     thumb_jpg = thumb_b if thumb_variant == "B" else thumb_a
 
     # 卡口 2 自动发布放行：机检 0 错误直接自动上传 YouTube，不再卡手动 APPROVED_TO_PUBLISH.json；若机检异常仍拦截！
-    auto_qa_ok, qa_errors = _evaluate_auto_qa(out_mp4, check_ok, check_summary, ebur_stats, sync_audit)
+    auto_qa_ok, qa_errors = _evaluate_auto_qa(out_mp4, check_ok, check_summary, ebur_stats, sync_audit, track=track, look_png=look_png)
     has_manual_signoff = (signoff_file is not None) or os.environ.get("FORCE_PUBLISH", "").lower() == "true"
     require_manual = os.environ.get("REQUIRE_MANUAL_APPROVAL", "").lower() == "true"
     can_publish = has_manual_signoff or (auto_qa_ok and not require_manual)
@@ -574,6 +696,10 @@ def _pack_single_date(
         "sync_audit": sync_audit,
         "look_sheet": look_png.name if look_png.exists() else None,
         "qa_preview_mp4": preview_mp4.name if preview_ok and preview_mp4.exists() else None,
+        "theme_code": theme_code,
+        "drive_archive_status": drive_archive_status,
+        "drive_archive_target": drive_archive_target,
+        "drive_archive_file_id": drive_archive_file_id,
         "dual_qa_approved": True,
         "completed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }

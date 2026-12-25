@@ -1,0 +1,34 @@
+{
+  "engine": "v9.1_4k60_10bit_turbo",
+  "track": "daily",
+  "date": "2026-12-25",
+  "parts_merged": 1,
+  "real_photos_used": 3,
+  "title": "Anthropic扫出8.5万开源漏洞被迫限流、Mistral 1美元IMO满分撕裂开源格局与1月API退役潮",
+  "youtube_url": "https://youtu.be/uAHVllvCHgw",
+  "duration_minutes": 9.3,
+  "publish_mode": "auto_qa_pass",
+  "auto_qa_ok": true,
+  "auto_qa_errors": [],
+  "ffmpeg_skill_check_ok": true,
+  "ffmpeg_skill_check_summary": "{\"status\": \"completed\", \"platform\": \"youtube\", \"mode\": \"builtin_ffprobe\", \"checks\": [{\"check\": \"resolution\", \"status\": \"PASS\", \"value\": \"3840x2160\", \"expected\": \">=1920x1080\"}, {\"check\": \"audio_stream\", \"status\": \"PASS\", \"value\": \"aac\"}, {\"check\": \"duration\", \"status\": \"PASS\", \"value\": \"556.28s\", \"e",
+  "ebur128": {
+    "integrated_lufs": -13.9,
+    "true_peak_dbtp": -1.4
+  },
+  "sync_audit": {
+    "subtitle_clauses": 264,
+    "scene_count": 15,
+    "locked_scenes": 8,
+    "fallback_scenes": 7,
+    "beats_locked": 5,
+    "subtitle_overlaps": 0,
+    "zero_overlap_ok": true,
+    "max_scene_cue_drift_ms": 1100.0,
+    "avg_scene_cue_drift_ms": 202.7
+  },
+  "look_sheet": null,
+  "qa_preview_mp4": "2026-12-25_daily_qa_preview.mp4",
+  "dual_qa_approved": true,
+  "completed_at_utc": "2026-12-25T01:58:32.966757+00:00"
+}

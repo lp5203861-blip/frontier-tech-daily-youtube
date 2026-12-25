@@ -3,7 +3,7 @@ name: 07 全自动渲染打包 (GitHub Actions 4C16G 替补 11 号机 + InstaBox
 on:
   # 每日 08:00 CST (00:00 UTC) 自动扫描 Drive daily-video-inbox 中已有 READY_TO_PACK.json 且未发布的日期目录
   schedule:
-    - cron: '53 17 * * *'
+    - cron: '38 18 * * *'
   workflow_dispatch:
     inputs:
       pack_track:

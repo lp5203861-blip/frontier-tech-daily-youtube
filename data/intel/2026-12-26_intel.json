@@ -1,0 +1,90 @@
+{
+  "date_cst": "2026-12-26",
+  "captured_at_utc": "2026-12-25T18:23:09.728995+00:00",
+  "market_quotes": [
+    {
+      "symbol": "NVDA",
+      "price": 141.83,
+      "prev_close": 137.77,
+      "change_pct": 2.95,
+      "currency": "USD"
+    },
+    {
+      "symbol": "SOXX",
+      "price": 141.76,
+      "prev_close": 148.78,
+      "change_pct": -4.72,
+      "currency": "USD"
+    },
+    {
+      "symbol": "TSM",
+      "price": 348.11,
+      "prev_close": 357.07,
+      "change_pct": -2.51,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AMD",
+      "price": 481.1,
+      "prev_close": 507.18,
+      "change_pct": -5.14,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AVGO",
+      "price": 398.38,
+      "prev_close": 389.05,
+      "change_pct": 2.4,
+      "currency": "USD"
+    },
+    {
+      "symbol": "^TNX",
+      "price": 5.03,
+      "prev_close": 4.98,
+      "change_pct": 0.98,
+      "currency": "USD"
+    }
+  ],
+  "github_trending_top10": [
+    {
+      "repo": "ccch1mneyyy/dsh-Go",
+      "url": "https://github.com/ccch1mneyyy/dsh-Go"
+    },
+    {
+      "repo": "google-gemini/demolab",
+      "url": "https://github.com/google-gemini/demolab"
+    },
+    {
+      "repo": "alibaba/open-code-review",
+      "url": "https://github.com/alibaba/open-code-review"
+    },
+    {
+      "repo": "mlflow/mlflow",
+      "url": "https://github.com/mlflow/mlflow"
+    },
+    {
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
+    },
+    {
+      "repo": "kalil0321/reverse-api-engineer",
+      "url": "https://github.com/kalil0321/reverse-api-engineer"
+    },
+    {
+      "repo": "Gamer92000/echo-dot-assist",
+      "url": "https://github.com/Gamer92000/echo-dot-assist"
+    },
+    {
+      "repo": "ccch1mneyyy/dsh-TUI",
+      "url": "https://github.com/ccch1mneyyy/dsh-TUI"
+    },
+    {
+      "repo": "pydantic/monty",
+      "url": "https://github.com/pydantic/monty"
+    },
+    {
+      "repo": "armanlife/arman-vpn-client",
+      "url": "https://github.com/armanlife/arman-vpn-client"
+    }
+  ]
+}

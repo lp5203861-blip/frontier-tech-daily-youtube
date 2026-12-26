@@ -1,6 +1,6 @@
 {
   "date_cst": "2026-12-26",
-  "captured_at_utc": "2026-12-25T18:23:09.728995+00:00",
+  "captured_at_utc": "2026-12-26T13:39:55.024363+00:00",
   "market_quotes": [
     {
       "symbol": "NVDA",
@@ -47,44 +47,44 @@
   ],
   "github_trending_top10": [
     {
-      "repo": "ccch1mneyyy/dsh-Go",
-      "url": "https://github.com/ccch1mneyyy/dsh-Go"
+      "repo": "Thysrael/Horizon",
+      "url": "https://github.com/Thysrael/Horizon"
     },
     {
-      "repo": "google-gemini/demolab",
-      "url": "https://github.com/google-gemini/demolab"
-    },
-    {
-      "repo": "alibaba/open-code-review",
-      "url": "https://github.com/alibaba/open-code-review"
-    },
-    {
-      "repo": "mlflow/mlflow",
-      "url": "https://github.com/mlflow/mlflow"
+      "repo": "0x0funky/agent-sprite-forge",
+      "url": "https://github.com/0x0funky/agent-sprite-forge"
     },
     {
       "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
       "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
     },
     {
+      "repo": "google/or-tools",
+      "url": "https://github.com/google/or-tools"
+    },
+    {
       "repo": "kalil0321/reverse-api-engineer",
       "url": "https://github.com/kalil0321/reverse-api-engineer"
     },
     {
-      "repo": "Gamer92000/echo-dot-assist",
-      "url": "https://github.com/Gamer92000/echo-dot-assist"
+      "repo": "anthropics/claude-code-action",
+      "url": "https://github.com/anthropics/claude-code-action"
     },
     {
-      "repo": "ccch1mneyyy/dsh-TUI",
-      "url": "https://github.com/ccch1mneyyy/dsh-TUI"
+      "repo": "thesysdev/openui",
+      "url": "https://github.com/thesysdev/openui"
     },
     {
-      "repo": "pydantic/monty",
-      "url": "https://github.com/pydantic/monty"
+      "repo": "alibaba/open-code-review",
+      "url": "https://github.com/alibaba/open-code-review"
     },
     {
-      "repo": "armanlife/arman-vpn-client",
-      "url": "https://github.com/armanlife/arman-vpn-client"
+      "repo": "google-gemini/demolab",
+      "url": "https://github.com/google-gemini/demolab"
+    },
+    {
+      "repo": "future-agi/future-agi",
+      "url": "https://github.com/future-agi/future-agi"
     }
   ]
 }

@@ -1,0 +1,90 @@
+{
+  "date_cst": "2026-12-28",
+  "captured_at_utc": "2026-12-27T19:19:36.311514+00:00",
+  "market_quotes": [
+    {
+      "symbol": "NVDA",
+      "price": 141.83,
+      "prev_close": 137.77,
+      "change_pct": 2.95,
+      "currency": "USD"
+    },
+    {
+      "symbol": "SOXX",
+      "price": 141.76,
+      "prev_close": 148.78,
+      "change_pct": -4.72,
+      "currency": "USD"
+    },
+    {
+      "symbol": "TSM",
+      "price": 348.11,
+      "prev_close": 357.07,
+      "change_pct": -2.51,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AMD",
+      "price": 481.1,
+      "prev_close": 507.18,
+      "change_pct": -5.14,
+      "currency": "USD"
+    },
+    {
+      "symbol": "AVGO",
+      "price": 398.38,
+      "prev_close": 389.05,
+      "change_pct": 2.4,
+      "currency": "USD"
+    },
+    {
+      "symbol": "^TNX",
+      "price": 5.03,
+      "prev_close": 4.98,
+      "change_pct": 0.98,
+      "currency": "USD"
+    }
+  ],
+  "github_trending_top10": [
+    {
+      "repo": "Thysrael/Horizon",
+      "url": "https://github.com/Thysrael/Horizon"
+    },
+    {
+      "repo": "0x0funky/agent-sprite-forge",
+      "url": "https://github.com/0x0funky/agent-sprite-forge"
+    },
+    {
+      "repo": "Panniantong/Agent-Reach",
+      "url": "https://github.com/Panniantong/Agent-Reach"
+    },
+    {
+      "repo": "sergebulaev/linkedin-skills",
+      "url": "https://github.com/sergebulaev/linkedin-skills"
+    },
+    {
+      "repo": "google/or-tools",
+      "url": "https://github.com/google/or-tools"
+    },
+    {
+      "repo": "opendatalab/MinerU",
+      "url": "https://github.com/opendatalab/MinerU"
+    },
+    {
+      "repo": "google-gemini/demolab",
+      "url": "https://github.com/google-gemini/demolab"
+    },
+    {
+      "repo": "openai/whisper",
+      "url": "https://github.com/openai/whisper"
+    },
+    {
+      "repo": "yushui2022/Moltskin-Browser",
+      "url": "https://github.com/yushui2022/Moltskin-Browser"
+    },
+    {
+      "repo": "HeyPuter/everything",
+      "url": "https://github.com/HeyPuter/everything"
+    }
+  ]
+}

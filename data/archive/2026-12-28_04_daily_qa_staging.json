@@ -1,0 +1,43 @@
+{
+  "engine": "v9.1_4k60_10bit_turbo",
+  "status": "QA_GATE_BLOCKED_ANOMALY",
+  "track": "daily",
+  "date": "2026-12-28_04",
+  "parts_merged": 1,
+  "real_photos_used": 2,
+  "title": "NASA阿尔忒弥斯三号今日转场与马斯克28亿美元SpaceX股权普惠计划",
+  "staged_mp4": "/home/runner/work/frontier-tech-daily-youtube/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-28_04/daily_2026-12-28_04_cinema_HQ.mp4",
+  "duration_minutes": 7.2,
+  "auto_qa_ok": false,
+  "auto_qa_errors": [
+    "max_scene_cue_drift_ms_exceeded:1182.0>650"
+  ],
+  "ffmpeg_skill_check_ok": true,
+  "ffmpeg_skill_check_summary": "{\"status\": \"completed\", \"platform\": \"youtube\", \"mode\": \"builtin_ffprobe\", \"checks\": [{\"check\": \"resolution\", \"status\": \"PASS\", \"value\": \"3840x2160\", \"expected\": \">=1920x1080\"}, {\"check\": \"audio_stream\", \"status\": \"PASS\", \"value\": \"aac\"}, {\"check\": \"duration\", \"status\": \"PASS\", \"value\": \"434.63s\", \"expected\": \"30s..43200s\"}]}",
+  "ebur128": {
+    "integrated_lufs": -14.2,
+    "true_peak_dbtp": -1.5
+  },
+  "sync_audit": {
+    "subtitle_clauses": 178,
+    "scene_count": 15,
+    "locked_scenes": 13,
+    "fallback_scenes": 2,
+    "beats_locked": 9,
+    "subtitle_overlaps": 0,
+    "zero_overlap_ok": true,
+    "max_scene_cue_drift_ms": 1182.0,
+    "avg_scene_cue_drift_ms": 152.1
+  },
+  "local_assets_mirror": {
+    "assets_base": "/home/runner/work/frontier-tech-daily-youtube/frontier-tech-daily-youtube/build_tmp/local_assets",
+    "new_bgm": 25,
+    "new_sfx": 6
+  },
+  "look_sheet": "2026-12-28_04_daily_look.png",
+  "qa_preview_mp4": "2026-12-28_04_daily_qa_preview.mp4",
+  "thumb_A_editorial": "2026-12-28_04_daily_thumb_A.jpg",
+  "thumb_B_data_shock": "2026-12-28_04_daily_thumb_B.jpg",
+  "staged_at_utc": "2026-12-28T15:44:29.685763+00:00",
+  "next_action": "Automated QA detected anomaly; inspect auto_qa_errors, 4x3 look_sheet, and 15s qa_preview_mp4, fix or sign APPROVED_TO_PUBLISH.json in Drive and re-run with reuse_existing=true."
+}

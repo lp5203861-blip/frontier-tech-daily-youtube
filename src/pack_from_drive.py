@@ -671,6 +671,10 @@ def _pack_single_date(
 
     dur_min = round(probe_dur(out_mp4) / 60, 1)
     youtube_url = upload_to_youtube(out_mp4, merged_plan, chapters, thumb_path=thumb_jpg)
+    theme_code = _detect_theme_code(date_tag, {}, merged_plan)
+    drive_archive_status, drive_archive_target, drive_archive_file_id = _archive_mp4_to_drive(
+        drive, out_mp4, date_tag, theme_code, str(merged_plan.get("episode_title") or date_tag)
+    )
     _cleanup_old_build_cache(root / "build_tmp", keep_days=0)
     shutil.rmtree(work_dir, ignore_errors=True)
     shutil.rmtree(cache_root / "scenes", ignore_errors=True)

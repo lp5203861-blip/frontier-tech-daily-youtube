@@ -1,0 +1,38 @@
+{
+  "engine": "v9.1_4k60_10bit_turbo",
+  "track": "daily",
+  "date": "2026-12-30_04",
+  "parts_merged": 1,
+  "real_photos_used": 2,
+  "title": "Anthropic桌面隐藏扫描门、四州诉讼与蚂蚁60亿押注人形机器人",
+  "youtube_url": "https://youtu.be/g4_UHiPGJK4",
+  "duration_minutes": 6.4,
+  "publish_mode": "auto_qa_pass",
+  "auto_qa_ok": true,
+  "auto_qa_errors": [],
+  "ffmpeg_skill_check_ok": true,
+  "ffmpeg_skill_check_summary": "{\"status\": \"completed\", \"platform\": \"youtube\", \"mode\": \"builtin_ffprobe\", \"checks\": [{\"check\": \"resolution\", \"status\": \"PASS\", \"value\": \"3840x2160\", \"expected\": \">=1920x1080\"}, {\"check\": \"audio_stream\", \"status\": \"PASS\", \"value\": \"aac\"}, {\"check\": \"duration\", \"status\": \"PASS\", \"value\": \"385.53s\", \"e",
+  "ebur128": {
+    "integrated_lufs": -13.9,
+    "true_peak_dbtp": -1.0
+  },
+  "sync_audit": {
+    "subtitle_clauses": 181,
+    "scene_count": 14,
+    "locked_scenes": 14,
+    "fallback_scenes": 0,
+    "beats_locked": 12,
+    "subtitle_overlaps": 0,
+    "zero_overlap_ok": true,
+    "max_scene_cue_drift_ms": 0.0,
+    "avg_scene_cue_drift_ms": 0.0
+  },
+  "look_sheet": "2026-12-30_04_daily_look.png",
+  "qa_preview_mp4": "2026-12-30_04_daily_qa_preview.mp4",
+  "theme_code": "04",
+  "drive_archive_status": "needs_drive_write_scope",
+  "drive_archive_target": "DVideo",
+  "drive_archive_file_id": null,
+  "dual_qa_approved": true,
+  "completed_at_utc": "2026-12-29T20:46:37.081529+00:00"
+}

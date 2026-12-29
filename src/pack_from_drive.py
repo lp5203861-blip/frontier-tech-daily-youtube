@@ -161,7 +161,7 @@ def _measure_ebur128(media_path: Path) -> dict:
     """W3/W4: 采集精确的 EBU R128 集成响度 (LUFS) 与真峰值 (dBTP)。"""
     try:
         res = subprocess.run(
-            ["ffmpeg", "-hide_banner", "-i", str(media_path), "-af", "ebur128=peak=true", "-f", "null", "-"],
+            ["ffmpeg", "-hide_banner", "-vn", "-i", str(media_path), "-af", "ebur128=peak=true", "-f", "null", "-"],
             capture_output=True, text=True, timeout=180,
         )
         stderr = res.stderr or ""
@@ -512,6 +512,8 @@ def _list_pending_ready_dates(drive, root_folder: str, data_dir: Path, track: st
                     continue
         if _is_already_published(data_dir, date_tag, track):
             continue
+        if not force_pack and (data_dir / f"{date_tag}_{track}_qa_staging.json").exists():
+            continue
         if not force_pack:
             ready_res = drive.files().list(
                 q=f"'{folder['id']}' in parents and name='READY_TO_PACK.json' and trashed=false",
@@ -521,7 +523,9 @@ def _list_pending_ready_dates(drive, root_folder: str, data_dir: Path, track: st
             if not ready_res.get("files"):
                 continue
         pending.append(date_tag)
-    return sorted(set(pending))
+    ordered = sorted(set(pending), reverse=True)
+    max_per_run = int(os.environ.get("MAX_EPISODES_PER_RUN", "1") or "1")
+    return ordered[:max_per_run] if max_per_run > 0 else ordered
 
 
 def _pack_single_date(

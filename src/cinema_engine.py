@@ -385,10 +385,36 @@ def _align_scenes_to_speech(scenes: list[dict], subs: list[list], vo_dur: float)
                 locked_cnt += 1
                 print(f"[SYNC] Scene {idx+1:02d} ({sc.get('visual_type')}) LOCKED @ {st:.2f}s -> '{txt}'", flush=True)
                 break
+        if found_t is None and cues:
+            sub_cues = []
+            for c in cues:
+                c_clean = c.strip()
+                if len(c_clean) >= 3:
+                    for k in range(0, len(c_clean) - 1):
+                        sub_cues.append(c_clean[k:k+2])
+            if sub_cues:
+                for s_i in range(cursor, len(subs)):
+                    st, _ed, txt = subs[s_i]
+                    if st < min_t:
+                        continue
+                    if st > max_t:
+                        break
+                    low = txt.lower()
+                    if any(sc_tok in low for sc_tok in sub_cues):
+                        found_t = st
+                        cursor = s_i + 1
+                        locked_cnt += 1
+                        print(f"[SYNC] Scene {idx+1:02d} ({sc.get('visual_type')}) FUZZY-LOCKED @ {st:.2f}s -> '{txt}'", flush=True)
+                        break
         if found_t is None:
-            found_t = max(starts[-1] + 8.0, expected_t)
+            target_t = max(starts[-1] + 8.0, expected_t)
+            cands = [s[0] for s in subs if starts[-1] + 5.0 <= s[0] <= body_end - 6.0]
+            if cands:
+                found_t = min(cands, key=lambda t: abs(t - target_t))
+            else:
+                found_t = target_t
             fallback_cnt += 1
-            print(f"[SYNC] Scene {idx+1:02d} ({sc.get('visual_type')}) fallback @ {found_t:.2f}s", flush=True)
+            print(f"[SYNC] Scene {idx+1:02d} ({sc.get('visual_type')}) fallback-snapped @ {found_t:.2f}s", flush=True)
         starts.append(round(found_t, 3))
 
     timeline = []
@@ -578,7 +604,7 @@ def mix_cinema_audio(vo_wav: Path, bgm_mp3: Path, total_sec: float, cut_times: l
         "[1:a]volume=0.40[bgm_lvl];"
         "[bgm_lvl][vo_sc]sidechaincompress=threshold=0.025:ratio=6:attack=18:release=300:makeup=1[bgm_duck];"
         "[vo_main][bgm_duck][2:a]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0,"
-        "alimiter=limit=0.78:level=disabled[out]"
+        "alimiter=limit=0.74:attack=3:release=50:level=disabled,loudnorm=I=-14:TP=-1.5:LRA=9[out]"
     )
     subprocess.run([
         "ffmpeg", "-y", "-i", str(vo_padded), "-i", str(bgm_wav), "-i", str(sfx_wav),

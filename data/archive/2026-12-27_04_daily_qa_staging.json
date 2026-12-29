@@ -1,0 +1,44 @@
+{
+  "engine": "v9.1_4k60_10bit_turbo",
+  "status": "QA_GATE_BLOCKED_ANOMALY",
+  "track": "daily",
+  "date": "2026-12-27_04",
+  "parts_merged": 1,
+  "real_photos_used": 2,
+  "title": "心脏无法再生谜底揭开、银行封杀AI代登密码与16位安全专家出走",
+  "staged_mp4": "/home/runner/work/frontier-tech-daily-youtube/frontier-tech-daily-youtube/build_tmp/pack_daily_2026-12-27_04/daily_2026-12-27_04_cinema_HQ.mp4",
+  "duration_minutes": 7.6,
+  "auto_qa_ok": false,
+  "auto_qa_errors": [
+    "fallback_scenes_exceeded:4>3",
+    "max_scene_cue_drift_ms_exceeded:938.0>650"
+  ],
+  "ffmpeg_skill_check_ok": true,
+  "ffmpeg_skill_check_summary": "{\"status\": \"completed\", \"platform\": \"youtube\", \"mode\": \"builtin_ffprobe\", \"checks\": [{\"check\": \"resolution\", \"status\": \"PASS\", \"value\": \"3840x2160\", \"expected\": \">=1920x1080\"}, {\"check\": \"audio_stream\", \"status\": \"PASS\", \"value\": \"aac\"}, {\"check\": \"duration\", \"status\": \"PASS\", \"value\": \"454.87s\", \"expected\": \"30s..43200s\"}]}",
+  "ebur128": {
+    "integrated_lufs": -14.3,
+    "true_peak_dbtp": -1.4
+  },
+  "sync_audit": {
+    "subtitle_clauses": 184,
+    "scene_count": 14,
+    "locked_scenes": 10,
+    "fallback_scenes": 4,
+    "beats_locked": 8,
+    "subtitle_overlaps": 0,
+    "zero_overlap_ok": true,
+    "max_scene_cue_drift_ms": 938.0,
+    "avg_scene_cue_drift_ms": 221.6
+  },
+  "local_assets_mirror": {
+    "assets_base": "/home/runner/work/frontier-tech-daily-youtube/frontier-tech-daily-youtube/build_tmp/local_assets",
+    "new_bgm": 25,
+    "new_sfx": 6
+  },
+  "look_sheet": "2026-12-27_04_daily_look.png",
+  "qa_preview_mp4": "2026-12-27_04_daily_qa_preview.mp4",
+  "thumb_A_editorial": "2026-12-27_04_daily_thumb_A.jpg",
+  "thumb_B_data_shock": "2026-12-27_04_daily_thumb_B.jpg",
+  "staged_at_utc": "2026-12-28T23:01:03.063430+00:00",
+  "next_action": "Automated QA detected anomaly; inspect auto_qa_errors, 4x3 look_sheet, and 15s qa_preview_mp4, fix or sign APPROVED_TO_PUBLISH.json in Drive and re-run with reuse_existing=true."
+}

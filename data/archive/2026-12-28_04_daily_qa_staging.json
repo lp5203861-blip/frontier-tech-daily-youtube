@@ -10,7 +10,7 @@
   "duration_minutes": 7.2,
   "auto_qa_ok": false,
   "auto_qa_errors": [
-    "max_scene_cue_drift_ms_exceeded:1182.0>650"
+    "max_scene_cue_drift_ms_exceeded:1140.0>650"
   ],
   "ffmpeg_skill_check_ok": true,
   "ffmpeg_skill_check_summary": "{\"status\": \"completed\", \"platform\": \"youtube\", \"mode\": \"builtin_ffprobe\", \"checks\": [{\"check\": \"resolution\", \"status\": \"PASS\", \"value\": \"3840x2160\", \"expected\": \">=1920x1080\"}, {\"check\": \"audio_stream\", \"status\": \"PASS\", \"value\": \"aac\"}, {\"check\": \"duration\", \"status\": \"PASS\", \"value\": \"434.63s\", \"expected\": \"30s..43200s\"}]}",
@@ -19,15 +19,15 @@
     "true_peak_dbtp": -1.5
   },
   "sync_audit": {
-    "subtitle_clauses": 178,
+    "subtitle_clauses": 180,
     "scene_count": 15,
     "locked_scenes": 13,
     "fallback_scenes": 2,
     "beats_locked": 9,
     "subtitle_overlaps": 0,
     "zero_overlap_ok": true,
-    "max_scene_cue_drift_ms": 1182.0,
-    "avg_scene_cue_drift_ms": 152.1
+    "max_scene_cue_drift_ms": 1140.0,
+    "avg_scene_cue_drift_ms": 83.9
   },
   "local_assets_mirror": {
     "assets_base": "/home/runner/work/frontier-tech-daily-youtube/frontier-tech-daily-youtube/build_tmp/local_assets",
@@ -38,6 +38,6 @@
   "qa_preview_mp4": "2026-12-28_04_daily_qa_preview.mp4",
   "thumb_A_editorial": "2026-12-28_04_daily_thumb_A.jpg",
   "thumb_B_data_shock": "2026-12-28_04_daily_thumb_B.jpg",
-  "staged_at_utc": "2026-12-28T15:44:29.685763+00:00",
+  "staged_at_utc": "2026-12-29T00:55:02.672734+00:00",
   "next_action": "Automated QA detected anomaly; inspect auto_qa_errors, 4x3 look_sheet, and 15s qa_preview_mp4, fix or sign APPROVED_TO_PUBLISH.json in Drive and re-run with reuse_existing=true."
 }

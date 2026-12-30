@@ -338,22 +338,35 @@ def _run_youtube_compliance_check(out_mp4: Path) -> tuple[bool, str]:
 
 
 def _generate_builtin_look_sheet(out_mp4: Path, look_png: Path) -> bool:
-    """内置 FFmpeg 4x3 (12格) 检视图兜底，避免 GitHub Actions 无本地 ffmpeg-skill 时 look_sheet 为空。"""
+    """内置 FFmpeg 快速关键帧抽帧 4x3 (12格) 检视图兜底（-ss 前置跳转，3秒内完成，避免全解码4K60超时）。"""
     try:
+        from PIL import Image
+        import tempfile
         dur = max(probe_dur(out_mp4), 12.0)
-        fps_expr = f"12/{dur:.3f}"
-        tmp_png = look_png.with_suffix(".tmp.png")
-        subprocess.run([
-            "ffmpeg", "-y", "-i", str(out_mp4),
-            "-vf", f"fps={fps_expr},scale=480:270:force_original_aspect_ratio=decrease,pad=480:270:(ow-iw)/2:(oh-ih)/2,tile=4x3",
-            "-frames:v", "1", str(tmp_png),
-        ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
-        if tmp_png.exists() and tmp_png.stat().st_size > 10_000:
-            os.replace(tmp_png, look_png)
-            print(f"[LOOK SHEET] Builtin FFmpeg 4x3 look_sheet generated -> {look_png.name}", flush=True)
-            return True
+        grid = Image.new("RGB", (480 * 4, 270 * 3), (12, 14, 18))
+        captured = 0
+        with tempfile.TemporaryDirectory(prefix="look_frames_") as td:
+            for idx in range(12):
+                ts = max(0.5, min(dur - 0.5, dur * (idx + 0.5) / 12.0))
+                fp = Path(td) / f"f_{idx:02d}.jpg"
+                subprocess.run([
+                    "ffmpeg", "-y", "-ss", f"{ts:.2f}", "-i", str(out_mp4),
+                    "-frames:v", "1", "-vf", "scale=480:270:force_original_aspect_ratio=decrease,pad=480:270:(ow-iw)/2:(oh-ih)/2",
+                    "-q:v", "3", str(fp),
+                ], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+                if fp.exists() and fp.stat().st_size > 1000:
+                    with Image.open(fp) as im:
+                        grid.paste(im.convert("RGB"), ((idx % 4) * 480, (idx // 4) * 270))
+                        captured += 1
+        if captured >= 6:
+            tmp_png = look_png.with_suffix(".tmp.png")
+            grid.save(tmp_png, format="PNG", optimize=True)
+            if tmp_png.exists() and tmp_png.stat().st_size > 10_000:
+                os.replace(tmp_png, look_png)
+                print(f"[LOOK SHEET] Fast keyframe 4x3 look_sheet generated ({captured}/12) -> {look_png.name}", flush=True)
+                return True
     except Exception as e:
-        print(f"[LOOK SHEET] Builtin FFmpeg fallback failed: {e}", flush=True)
+        print(f"[LOOK SHEET] Fast keyframe fallback failed: {e}", flush=True)
     return False
 
 
@@ -712,6 +725,9 @@ def _pack_single_date(
         "completed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }
     atomic_write_json(data_dir / f"{date_tag}_{track}_packed.json", record)
+    stale_staging = data_dir / f"{date_tag}_{track}_qa_staging.json"
+    if stale_staging.exists():
+        stale_staging.unlink(missing_ok=True)
     return True
 
 

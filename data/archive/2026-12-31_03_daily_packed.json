@@ -1,0 +1,38 @@
+{
+  "engine": "v9.1_4k60_10bit_turbo",
+  "track": "daily",
+  "date": "2026-12-31_03",
+  "parts_merged": 1,
+  "real_photos_used": 2,
+  "title": "华为营收首破1万亿昇腾950规模落地，存储转跌下嵌入式与端侧AI新机会",
+  "youtube_url": "https://youtu.be/QFuIEHp07R0",
+  "duration_minutes": 6.7,
+  "publish_mode": "auto_qa_pass",
+  "auto_qa_ok": true,
+  "auto_qa_errors": [],
+  "ffmpeg_skill_check_ok": true,
+  "ffmpeg_skill_check_summary": "{\"status\": \"completed\", \"platform\": \"youtube\", \"mode\": \"builtin_ffprobe\", \"checks\": [{\"check\": \"resolution\", \"status\": \"PASS\", \"value\": \"3840x2160\", \"expected\": \">=1920x1080\"}, {\"check\": \"audio_stream\", \"status\": \"PASS\", \"value\": \"aac\"}, {\"check\": \"duration\", \"status\": \"PASS\", \"value\": \"403.11s\", \"e",
+  "ebur128": {
+    "integrated_lufs": -14.1,
+    "true_peak_dbtp": -0.1
+  },
+  "sync_audit": {
+    "subtitle_clauses": 220,
+    "scene_count": 14,
+    "locked_scenes": 14,
+    "fallback_scenes": 0,
+    "beats_locked": 8,
+    "subtitle_overlaps": 0,
+    "zero_overlap_ok": true,
+    "max_scene_cue_drift_ms": 0.0,
+    "avg_scene_cue_drift_ms": 0.0
+  },
+  "look_sheet": "2026-12-31_03_daily_look.png",
+  "qa_preview_mp4": "2026-12-31_03_daily_qa_preview.mp4",
+  "theme_code": "03",
+  "drive_archive_status": "needs_drive_write_scope",
+  "drive_archive_target": "AI-Video-Final-Archive",
+  "drive_archive_file_id": null,
+  "dual_qa_approved": true,
+  "completed_at_utc": "2026-12-30T20:42:15.948726+00:00"
+}

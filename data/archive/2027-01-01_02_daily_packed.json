@@ -1,0 +1,38 @@
+{
+  "engine": "v9.1_4k60_10bit_turbo",
+  "track": "daily",
+  "date": "2027-01-01_02",
+  "parts_merged": 1,
+  "real_photos_used": 2,
+  "title": "英伟达回落至8.4倍前瞻PE！华尔街看高233美元背后，2027年毛利率与千亿季收生死考",
+  "youtube_url": "https://youtu.be/MDggiDP3tHY",
+  "duration_minutes": 6.9,
+  "publish_mode": "auto_qa_pass",
+  "auto_qa_ok": true,
+  "auto_qa_errors": [],
+  "ffmpeg_skill_check_ok": true,
+  "ffmpeg_skill_check_summary": "{\"status\": \"completed\", \"platform\": \"youtube\", \"mode\": \"builtin_ffprobe\", \"checks\": [{\"check\": \"resolution\", \"status\": \"PASS\", \"value\": \"3840x2160\", \"expected\": \">=1920x1080\"}, {\"check\": \"audio_stream\", \"status\": \"PASS\", \"value\": \"aac\"}, {\"check\": \"duration\", \"status\": \"PASS\", \"value\": \"412.71s\", \"e",
+  "ebur128": {
+    "integrated_lufs": -13.9,
+    "true_peak_dbtp": -0.8
+  },
+  "sync_audit": {
+    "subtitle_clauses": 182,
+    "scene_count": 14,
+    "locked_scenes": 14,
+    "fallback_scenes": 0,
+    "beats_locked": 10,
+    "subtitle_overlaps": 0,
+    "zero_overlap_ok": true,
+    "max_scene_cue_drift_ms": 0.0,
+    "avg_scene_cue_drift_ms": 0.0
+  },
+  "look_sheet": "2027-01-01_02_daily_look.png",
+  "qa_preview_mp4": "2027-01-01_02_daily_qa_preview.mp4",
+  "theme_code": "02",
+  "drive_archive_status": "needs_drive_write_scope",
+  "drive_archive_target": "AI-Video-Final-Archive",
+  "drive_archive_file_id": null,
+  "dual_qa_approved": true,
+  "completed_at_utc": "2026-12-31T20:10:31.291565+00:00"
+}
